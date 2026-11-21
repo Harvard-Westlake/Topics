@@ -12,4 +12,4 @@ Plan, build, and ship an educational widget, improve it from feedback, review a 
 | 0.3 | Widget Iteration from Feedback | [LearningWidget/WidgetIteration](../../LearningWidget/WidgetIteration/) | — |
 | 0.4 | Collaborative Peer Review | [LearningWidget/PeerReview](../../LearningWidget/PeerReview/) | — |
 | 0.5 | Widget Presentations *(no assignment)* | [LearningWidget/WidgetPresentations](../../LearningWidget/WidgetPresentations/) | — |
-| 0.6 | Unit Test | *placeholder — not yet filled in* | — |
+| 0.6 | The Learning Widget: Unit Test | *test `8f96f375fbcb2d9b` — content in the private Exams repo* | — |

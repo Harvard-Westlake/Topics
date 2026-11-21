@@ -394,7 +394,7 @@ function onPlaceholderKind(i, value) {
   if (!a || !a.placeholder) return;
   const wasDefault = a.title === 'Additional Day' || a.title === 'Test Day' || a.title === 'In-Class Page' || a.title === 'Quiz';
   if (value) a.kind = value; else delete a.kind;
-  if (value !== 'quiz') delete a.quiz_id;
+  delete a.quiz_id;   // a quiz id and a test id are never interchangeable
   if (wasDefault) {
     a.title = value === 'test' ? 'Test Day' : value === 'page' ? 'In-Class Page' : value === 'quiz' ? 'Quiz' : 'Additional Day';
   }
@@ -412,7 +412,7 @@ async function loadQuizzes() {
   } catch (e) {
     quizzes = [];
   }
-  if (assignments.some(a => a.kind === 'quiz')) {
+  if (assignments.some(a => a.kind === 'quiz' || a.kind === 'test')) {
     const checkedArr = snapshotChecked();
     renderLessonTable();
     reapplyRowState(checkedArr);
@@ -421,11 +421,16 @@ async function loadQuizzes() {
 
 function quizSelect(a, i) {
   const note = (text, red) => '<span style="font-size:11px;color:' + (red ? 'var(--red)' : 'var(--muted)') + '">' + text + '</span>';
-  if (quizzes === null) { loadQuizzes(); return note('loading quizzes…'); }
-  if (!quizzes.length) return note('no quizzes found — add &lt;Class&gt;/&lt;Topic&gt;/Quizzes/&lt;slug&gt;/quiz.meta.json in ../Exams');
+  if (quizzes === null) { loadQuizzes(); return note('loading…'); }
+  const isTest = a.kind === 'test';
+  const pool = quizzes.filter(q => !!q.is_test === isTest);
+  if (!pool.length) return note(isTest
+    ? 'no tests found — add &lt;Class&gt;/tests/&lt;slug&gt;/quiz.meta.json in ../Exams (the day is still reserved)'
+    : 'no quizzes found — add &lt;Class&gt;/&lt;Topic&gt;/Quizzes/&lt;slug&gt;/quiz.meta.json in ../Exams');
   const byTopic = {};
-  quizzes.forEach(q => (byTopic[q.topic] = byTopic[q.topic] || []).push(q));
-  let opts = '<option value=""' + (!a.quiz_id ? ' selected' : '') + '>— pick a quiz —</option>';
+  pool.forEach(q => (byTopic[q.topic] = byTopic[q.topic] || []).push(q));
+  let opts = '<option value=""' + (!a.quiz_id ? ' selected' : '') + '>' +
+    (isTest ? '— no test linked: only reserve the day —' : '— pick a quiz —') + '</option>';
   Object.keys(byTopic).sort().forEach(t => {
     opts += '<optgroup label="' + esc(t) + '">' + byTopic[t].map(q =>
       '<option value="' + esc(q.quiz_id) + '"' + (a.quiz_id === q.quiz_id ? ' selected' : '') + '>' +
@@ -441,9 +446,9 @@ function quizSelect(a, i) {
 
 function onPlaceholderQuiz(i, quizId) {
   const a = assignments[i];
-  if (!a || a.kind !== 'quiz') return;
+  if (!a || (a.kind !== 'quiz' && a.kind !== 'test')) return;
   const prev = quizzes && quizzes.find(q => q.quiz_id === a.quiz_id);
-  const wasDefault = a.title === 'Quiz' || (prev && a.title === quizTitle(prev));
+  const wasDefault = a.title === 'Quiz' || a.title === 'Test Day' || a.title === 'Unit Test' || (prev && a.title === quizTitle(prev));
   if (quizId) a.quiz_id = quizId; else delete a.quiz_id;
   const q = quizzes && quizzes.find(x => x.quiz_id === quizId);
   if (q && wasDefault) {
@@ -566,12 +571,12 @@ function onDurationChange(i, value) {
 
 function hasPoints(a) {
   // rows that become a graded Canvas assignment
-  if (a.placeholder) return a.kind === 'quiz';
+  if (a.placeholder) return a.kind === 'quiz' || (a.kind === 'test' && !!a.quiz_id);
   return !a.no_assignment;
 }
 
 function rowDefaultBase(a) {
-  if (a.placeholder && a.kind === 'quiz') {
+  if (a.placeholder && (a.kind === 'quiz' || a.kind === 'test')) {
     const q = (quizzes || []).find(x => x.quiz_id === a.quiz_id);
     return q && q.points ? q.points : 100;
   }
@@ -621,7 +626,7 @@ function renderLessonRow(a, i, unitNum) {
           'onchange="Planner.onPlaceholderKind(' + i + ', this.value)">' +
           '<option value=""' + (!a.kind ? ' selected' : '') + '>Assignment (fill in later)</option>' +
           '<option value="page"' + (a.kind === 'page' ? ' selected' : '') + '>Page — no homework</option>' +
-          '<option value="test"' + (a.kind === 'test' ? ' selected' : '') + '>Test day — reserve number</option>' +
+          '<option value="test"' + (a.kind === 'test' ? ' selected' : '') + '>Test day (Exams repo, or reserve)</option>' +
           '<option value="quiz"' + (a.kind === 'quiz' ? ' selected' : '') + '>Quiz (Exams repo)</option>' +
         '</select>' +
         '<button type="button" class="lesson-remove-btn" title="Remove this day" ' +
@@ -653,8 +658,9 @@ function renderLessonRow(a, i, unitNum) {
           '<span>+ Review</span>' +
         '</label>' +
       '</div>' +
-      (a.kind === 'quiz'
-        ? '<div class="quiz-panel" id="plquizpanel_' + i + '"><span>Quiz from the private Exams repo:</span>' + quizSelect(a, i) + '</div>'
+      (a.kind === 'quiz' || a.kind === 'test'
+        ? '<div class="quiz-panel" id="plquizpanel_' + i + '"><span>' + (a.kind === 'test' ? 'Test' : 'Quiz') +
+          ' from the private Exams repo:</span>' + quizSelect(a, i) + '</div>'
         : '') +
       '<div class="review-panel" id="plrpanel_' + i + '" style="display:none">' +
         '<div class="review-picker">' +
@@ -879,7 +885,7 @@ function checkedAssignments() {
       if (a.placeholder) {
         out.placeholder = true;
         if (a.kind) out.kind = a.kind;
-        if (a.kind === 'quiz' && a.quiz_id) out.quiz_id = a.quiz_id;
+        if ((a.kind === 'quiz' || a.kind === 'test') && a.quiz_id) out.quiz_id = a.quiz_id;
       } else {
         if (a.duration_override) out.duration_override = true;
         if (a.no_assignment) out.no_assignment = true;

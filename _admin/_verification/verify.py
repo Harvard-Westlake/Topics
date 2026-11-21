@@ -249,6 +249,10 @@ def generate_lessonplan(mod):
         if a.get("placeholder"):
             if a.get("kind") == "quiz":
                 src_cell = f"*quiz `{a.get('quiz_id') or '?'}` — content in the private Exams repo*"
+            elif a.get("kind") == "test" and a.get("quiz_id"):
+                src_cell = f"*test `{a['quiz_id']}` — content in the private Exams repo*"
+            elif a.get("kind") == "test":
+                src_cell = "*test day — reserved, no test linked yet*"
             else:
                 src_cell = "*placeholder — not yet filled in*"
         else:
@@ -277,7 +281,8 @@ def known_quiz_ids():
     global _KNOWN_QUIZ_IDS
     if _KNOWN_QUIZ_IDS is None:
         _KNOWN_QUIZ_IDS = set()
-        for meta in (ROOT.parent / "Exams").glob("*/*/Quizzes/*/quiz.meta.json"):
+        exams = ROOT.parent / "Exams"
+        for meta in list(exams.glob("*/*/Quizzes/*/quiz.meta.json")) + list(exams.glob("*/tests/*/quiz.meta.json")):
             try:
                 qid = json.loads(meta.read_text()).get("quiz_id")
             except (OSError, json.JSONDecodeError):
@@ -313,6 +318,9 @@ def check_modules(fix=False):
                     err(f"{rel}: quiz row '{a.get('title')}' has no quiz_id — pick the quiz in the Module Planner")
                 elif known_quiz_ids() and str(qid) not in known_quiz_ids():
                     warn(f"{rel}: quiz_id '{qid}' is not in the ../Exams checkout (stale checkout, or the quiz was removed)")
+            if a.get("placeholder") and a.get("kind") == "test" and a.get("quiz_id"):
+                if known_quiz_ids() and str(a["quiz_id"]) not in known_quiz_ids():
+                    warn(f"{rel}: test id '{a['quiz_id']}' is not in ../Exams/<Class>/tests/ (stale checkout, or the test was removed)")
             if not a.get("placeholder"):
                 label = f"{a.get('_module')}/{a.get('path')}"
                 lesson_dir = ROOT / a.get("_module", "") / a.get("path", "")

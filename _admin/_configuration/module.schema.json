@@ -119,12 +119,12 @@
               "test",
               "quiz"
             ],
-            "description": "Optional flag on a placeholder entry. \"page\": Canvas sync creates an unpublished Page (linked into the module) instead of an assignment — an in-class day with no homework. \"test\": the day number is reserved for a manually placed test; nothing is created on sync. \"quiz\": an in-class quiz whose content lives encrypted in the private Exams repo — \"quiz_id\" is required; sync creates an assignment carrying that id (or the real New Quiz when the teacher pushes it). Absent: plain Additional Day."
+            "description": "Optional flag on a placeholder entry. \"page\": Canvas sync creates an unpublished Page (linked into the module) instead of an assignment — an in-class day with no homework. \"test\": a test day. Without \"quiz_id\" the day number is only reserved and nothing is created on sync; with it, the row is tied to a test in the private Exams repo (<Class>/tests/<slug>/quiz.meta.json) and sync creates a dated assignment carrying that Test ID, with the test's title, points, and what it covers, never its questions. \"quiz\": an in-class quiz whose content lives encrypted in the private Exams repo — \"quiz_id\" is required; sync creates an assignment carrying that id (or the real New Quiz when the teacher pushes it). Absent: plain Additional Day."
           },
           "quiz_id": {
             "type": "string",
             "pattern": "^[0-9a-f]{8,64}$",
-            "description": "For \"kind\": \"quiz\" only. The opaque id from quiz.meta.json in the private Exams repo (<Class>/<Topic>/Quizzes/<slug>/). The link between this public repo and the encrypted quiz: the hub lists quizzes from the Exams checkout (EXAMS_DIR, default ../Exams) and matches this id."
+            "description": "For \"kind\": \"quiz\", and optionally \"test\" (then it is the id of a test under <Class>/tests/<slug>/). The opaque id from quiz.meta.json in the private Exams repo (<Class>/<Topic>/Quizzes/<slug>/). The link between this public repo and the encrypted quiz: the hub lists quizzes from the Exams checkout (EXAMS_DIR, default ../Exams) and matches this id."
           },
           "review": {
             "description": "Review fragment(s) to prepend to this assignment — a single reference (legacy saves), a list of references (multiple reviews stacked on one day, rendered as one block each in order), or null. Stored as references (not inline content) so the repo stays the single source of truth — the hub resolves them to markdown at import time.",

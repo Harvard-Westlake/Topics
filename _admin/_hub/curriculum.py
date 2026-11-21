@@ -242,7 +242,7 @@ def _edit_module(args, mutate):
     print(f"wrote _modules/{slug}.json:")
     for a in mod["assignments"]:
         sub = f".{a['sub']}" if a.get("sub") is not None else ""
-        tag = (f"  [quiz {a.get('quiz_id')}]" if a.get("kind") == "quiz" else
+        tag = (f"  [{a['kind']} {a.get('quiz_id')}]" if a.get("kind") in ("quiz", "test") and a.get("quiz_id") else
                "  (placeholder)" if a.get("placeholder") else f"  [{a.get('_module')}/{a.get('path')}]")
         print(f"  day {a['day']}{sub:<3} ×{a.get('duration', 1):<4} {a['title']}{tag}")
     regenerate_lessonplans()
@@ -265,7 +265,7 @@ def cmd_quizzes(_args):
         print("no quizzes — add <Class>/<Topic>/Quizzes/<slug>/quiz.meta.json in the Exams repo")
     for q in qs:
         state = "unlocked" if q["unlocked"] else ("locked" if q["locked"] else "no archive")
-        print(f"{q['quiz_id']}  {q['topic']:<16} {q['title'][:60]:<60} {q['points'] or '?':>4} pts  v{q.get('version') or '?':<12} {state}")
+        print(f"{q['quiz_id']}  {'TEST' if q.get('is_test') else 'quiz'}  {q['topic']:<16} {q['title'][:60]:<60} {q['points'] or '?':>4} pts  v{q.get('version') or '?':<12} {state}")
         if q.get("lesson"):
             print(f"{'':18}pairs with {q['lesson']}")
 
@@ -279,8 +279,10 @@ def cmd_insert_quiz(args):
         rows = mod.setdefault("assignments", [])
         if any(a.get("quiz_id") == q["quiz_id"] for a in rows):
             sys.exit(f"curriculum.py: quiz {q['quiz_id']} is already in _modules/{args.module}.json")
-        new = {"day": 0, "duration": args.duration, "title": args.title or f"Quiz: {q['title']}",
-               "path": "", "_module": "", "placeholder": True, "kind": "quiz", "quiz_id": q["quiz_id"],
+        kind = "test" if q.get("is_test") else "quiz"
+        new = {"day": 0, "duration": args.duration,
+               "title": args.title or (q["title"] if kind == "test" else f"Quiz: {q['title']}"),
+               "path": "", "_module": "", "placeholder": True, "kind": kind, "quiz_id": q["quiz_id"],
                "review": None}
         if args.after in (None, "start"):
             idx = 0

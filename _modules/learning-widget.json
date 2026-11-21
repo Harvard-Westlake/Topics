@@ -47,12 +47,13 @@
     {
       "day": 6,
       "duration": 1,
-      "title": "Unit Test",
+      "title": "The Learning Widget: Unit Test",
       "path": "",
       "_module": "",
       "placeholder": true,
       "kind": "test",
-      "review": null
+      "review": null,
+      "quiz_id": "8f96f375fbcb2d9b"
     }
   ]
 }
