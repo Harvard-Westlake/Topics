@@ -25,7 +25,7 @@ You built the widget, so you are the one person who cannot see it fresh. Iterati
 
 Because you built it, you already know which parts are buttons, what order to read things in, and what every label means. Your brain fills in every confusing spot without noticing. This is the **curse of knowledge**: the better you know your own design, the worse you are at seeing its problems.
 
-Fresh testers are walking [heatmaps](../../UserFlowAndLogging/). Watch where they hesitate, what they click that is not clickable, and where they ask "what now?" Write down their **exact words**, not your summary of them.
+Fresh testers are walking [heatmaps](../../../WebProgramming/UserFlowAndLogging/). Watch where they hesitate, what they click that is not clickable, and where they ask "what now?" Write down their **exact words**, not your summary of them.
 
 | You see | A fresh tester sees |
 |---|---|
@@ -49,7 +49,7 @@ Anyone reading your history can watch the feedback arrive, shrink, and disappear
 
 ## <font color="#388bfd">A Silent Console</font>
 
-Open your widget with [DevTools](../../DebuggingJavaScript/) and its Console showing:
+Open your widget with [DevTools](../../../WebProgramming/DebuggingJavaScript/) and its Console showing:
 
 - **0 errors when the page loads.**
 - **0 errors while it is used:** click every button, try every interaction, finish every path.

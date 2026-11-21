@@ -7,7 +7,7 @@
 
 ---
 
-![The Learning Widget path, four steps always in this order: 1 Topic, approved by your teacher; 2 PLAN.md, in your own words and committed first; 3 Build, on a branch, one piece at a time; 4 Ship, live on Firebase with a pull request open. Underneath, the Git history the project must show: a PLAN.md commit first, then several small widget-code commits, then the pull request. The plan comes before the first line of code, which is the proof the thinking is yours.](../assets/widget-phases.svg)
+![The Learning Widget path, four steps always in this order: 1 Topic, approved by your teacher; 2 PLAN.md, in your own words and committed first; 3 Build, on a branch, one piece at a time; 4 Ship, live on Firebase with a pull request open. Underneath, the Git history the project must show: a PLAN.md commit first, then several small widget-code commits, then the pull request. The plan comes before the first line of code, which is the proof the thinking is yours.](assets/widget-phases.svg)
 
 This is where everything in the unit comes together:
 
@@ -50,14 +50,14 @@ A strong plan answers:
 ## <font color="#388bfd">Building and Shipping</font>
 
 - **Branch first.** All widget code goes on a branch in your fork, never straight onto the default branch.
-- **Use the manager's loop** from [Intro to AI Coding](../../InterfacingWithAI/): Ask, Plan, then Agent one piece at a time in Codex CLI, and test each piece in the browser with the [console open](../../DebuggingJavaScript/).
-- **Make it remember.** Use what you learned about [persistence](../../PersistenceAndIntermediateWeb/) and [Firestore](../../DatabasesAndCollections/): a learner's progress should survive a reload.
+- **Use the manager's loop** from [Intro to AI Coding](../../WebProgramming/InterfacingWithAI/): Ask, Plan, then Agent one piece at a time in Codex CLI, and test each piece in the browser with the [console open](../../WebProgramming/DebuggingJavaScript/).
+- **Make it remember.** Use what you learned about [persistence](../../WebProgramming/PersistenceAndIntermediateWeb/) and [Firestore](../../WebProgramming/DatabasesAndCollections/): a learner's progress should survive a reload.
 - **Match the house style.** The look must match the styles at [learnhw.web.app/admin](https://learnhw.web.app/admin) exactly.
 - **Ship it.** Deploy to your Firebase site, link to it from a button on your main page, and open a pull request.
 
 ## <font color="#388bfd">What a Strong Widget Looks Like</font>
 
-The widget is not done when it deploys. It goes through [feedback](../../Playtesting/), [iteration](../../WidgetIteration/), a [peer review](../../PeerReview/), and a presentation. Build toward that from day one:
+The widget is not done when it deploys. It goes through [feedback](../../WebProgramming/Playtesting/), [iteration](../WidgetIteration/), a [peer review](../PeerReview/), and a presentation. Build toward that from day one:
 
 - Every flow works as described, with nothing that blocks the learner.
 - What it teaches is correct.
@@ -65,6 +65,18 @@ The widget is not done when it deploys. It goes through [feedback](../../Playtes
 - It is engaging, works on a phone, and is easy to navigate.
 - It looks like it belongs on learnhw.
 
+## <font color="#388bfd">☑️ Check for Understanding</font>
+
+- [ ] Say what your widget teaches and why it beats the way you were taught.
+- [ ] Explain why `PLAN.md` must be committed before any AI touches it.
+- [ ] Describe the path your code takes: branch, small tested pieces, deploy, pull request.
+
+## <font color="#388bfd">🚀 Stretch Goals</font>
+
+- [ ] Write a plan detailed enough that a classmate could build your widget from it without asking you a question.
+
 ---
 
-← Back to [lesson](../README.md)
+[Assignment](ASSIGNMENT.md)
+
+← Back to [The Learning Widget](../) | Next: [Widget Iteration from Feedback](../WidgetIteration/)

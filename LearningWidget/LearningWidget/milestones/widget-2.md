@@ -6,7 +6,7 @@
 
 ## Recall
 
-Build like a manager: small pieces, each tested in the browser before the next. See the [Learning Widget lesson](../README.md) and [Intro to AI Coding](../../InterfacingWithAI/README.md).
+Build like a manager: small pieces, each tested in the browser before the next. See the [Learning Widget lesson](../README.md) and [Intro to AI Coding](../../../WebProgramming/InterfacingWithAI/README.md).
 
 ---
 

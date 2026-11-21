@@ -81,4 +81,4 @@ A score without a moment behind it is an opinion, and nobody can fix an opinion.
 
 [Assignment](ASSIGNMENT.md)
 
-← [The Network Stack](../NetworkStack/) | Next: [The Learning Widget Project](../LearningWidget/)
+← [The Network Stack](../NetworkStack/) | Back to [Web Programming](../)

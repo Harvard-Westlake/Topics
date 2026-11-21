@@ -24,4 +24,4 @@ Today there is no new lesson. Every reviewer presents the widget they reviewed: 
 
 [Assignment](ASSIGNMENT.md)
 
-← [Collaborative Peer Review](../PeerReview/) | Back to [Web Programming](../)
+← [Collaborative Peer Review](../PeerReview/) | Back to [The Learning Widget](../)

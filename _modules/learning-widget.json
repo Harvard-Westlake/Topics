@@ -1,0 +1,58 @@
+{
+  "name": "The Learning Widget",
+  "slug": "learning-widget",
+  "description": "Plan, build, and ship an educational widget, improve it from feedback, review a partner's, then a unit test.",
+  "unit_number": 0,
+  "points_per_assignment": 10,
+  "scale_factor": 1.5,
+  "start_date": null,
+  "topic_names": [
+    "LearningWidget"
+  ],
+  "updated": "2026-11-21",
+  "assignments": [
+    {
+      "day": 1,
+      "duration": 2,
+      "title": "The Learning Widget Project",
+      "path": "LearningWidget",
+      "_module": "LearningWidget",
+      "review": null
+    },
+    {
+      "day": 3,
+      "duration": 1,
+      "title": "Widget Iteration from Feedback",
+      "path": "WidgetIteration",
+      "_module": "LearningWidget",
+      "review": null
+    },
+    {
+      "day": 4,
+      "duration": 1,
+      "title": "Collaborative Peer Review",
+      "path": "PeerReview",
+      "_module": "LearningWidget",
+      "review": null
+    },
+    {
+      "day": 5,
+      "duration": 1,
+      "title": "Widget Presentations",
+      "path": "WidgetPresentations",
+      "_module": "LearningWidget",
+      "review": null,
+      "no_assignment": true
+    },
+    {
+      "day": 6,
+      "duration": 1,
+      "title": "Unit Test",
+      "path": "",
+      "_module": "",
+      "placeholder": true,
+      "kind": "test",
+      "review": null
+    }
+  ]
+}

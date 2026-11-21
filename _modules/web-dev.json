@@ -90,40 +90,7 @@
       "_module": "WebProgramming",
       "review": null,
       "base_points": 50
-    },
-    {
-      "day": 10,
-      "duration": 2,
-      "title": "The Learning Widget Project",
-      "path": "LearningWidget",
-      "_module": "WebProgramming",
-      "review": null
-    },
-    {
-      "day": 12,
-      "duration": 1,
-      "title": "Widget Iteration from Feedback",
-      "path": "WidgetIteration",
-      "_module": "WebProgramming",
-      "review": null
-    },
-    {
-      "day": 13,
-      "duration": 1,
-      "title": "Collaborative Peer Review",
-      "path": "PeerReview",
-      "_module": "WebProgramming",
-      "review": null
-    },
-    {
-      "day": 14,
-      "duration": 1,
-      "title": "Widget Presentations",
-      "path": "WidgetPresentations",
-      "_module": "WebProgramming",
-      "review": null,
-      "no_assignment": true
     }
   ],
-  "updated": "2026-11-16"
+  "updated": "2026-11-21"
 }
