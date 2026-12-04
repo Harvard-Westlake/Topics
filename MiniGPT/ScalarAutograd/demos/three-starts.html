@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Starts</title>
+<!-- Project Strata, Chapter 6. One self-contained file: no network requests, nothing leaves this page. -->
+<style>
+  :root {
+    --paper: #f4f3ef; --card: #ffffff; --ink: #24292f; --muted: #67707b; --line: #d8d5cd; --grid: #ebe8e1;
+    --accent: #1f6feb; --accent-tint: #dbe9ff; --match: #b64a00; --match-tint: #ffe9d6; --mask: #eceae4;
+    --s1: #1f6feb; --s2: #b64a00; --s3: #8250df; --s4: #1a7f37;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+      --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+      --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+    --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+    --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); margin: 0; padding: 24px 20px 64px; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: var(--mono); font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 2px; text-wrap: balance; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; max-width: 70ch; }
+  .insight { border-left: 4px solid var(--match); background: var(--match-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 18px; max-width: 80ch; }
+  .insight b { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--match); display: block; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
+  .step h2 { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .step h2 .step-no { color: var(--accent); margin-right: 8px; }
+  .explain { color: var(--muted); font-size: 0.9rem; margin: 8px 0 12px; max-width: 80ch; }
+  .explain b, .explain code { color: var(--ink); }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .btn, .theme-btn, select, input[type="text"] { font-family: var(--mono); font-size: 0.85rem; padding: 7px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+  .btn, .theme-btn { cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn:disabled { color: var(--muted); cursor: default; border-color: var(--line); background: var(--mask); }
+  .theme-btn { border-color: var(--match); color: var(--match); white-space: nowrap; }
+  .theme-btn:hover { background: var(--match-tint); }
+  .btn:focus-visible, .theme-btn:focus-visible, select:focus-visible, input:focus-visible, svg:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  input[type="range"] { accent-color: var(--accent); width: 190px; }
+  .readouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .readout { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 132px; flex: 1 1 132px; max-width: 240px; }
+  .readout .name { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .readout .value { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .readout .more { font-size: 0.78rem; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 0.85rem; margin: 8px 0; }
+  .chip { border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; background: var(--card); white-space: pre; transition: background 0.25s, border-color 0.25s; }
+  .chip.hot { border-color: var(--match); background: var(--match-tint); }
+  .chip.cool { border-color: var(--accent); background: var(--accent-tint); }
+  .chip.faded { color: var(--muted); background: var(--mask); border-style: dashed; }
+  .bar-row { display: grid; grid-template-columns: var(--bar-label, 120px) 1fr 64px; gap: 10px; align-items: center; margin: 5px 0; font-family: var(--mono); font-size: 0.82rem; }
+  .bar-track { height: 14px; background: var(--mask); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); transition: width 0.25s; }
+  .bar-fill.second { background: var(--s2); } .bar-fill.third { background: var(--s3); }
+  .bar-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-row.star .name::after { content: " \2190  answer"; color: var(--match); font-weight: 700; }
+  table.num { border-collapse: collapse; font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  table.num th, table.num td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); }
+  table.num th { color: var(--muted); font-weight: 400; }
+  table.num th:first-child, table.num td:first-child { text-align: left; }
+  table.num td.changed { background: var(--match-tint); font-weight: 700; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .panel h3 { font-family: var(--mono); font-size: 0.8rem; margin: 0 0 6px; }
+  .note { font-size: 0.86rem; color: var(--muted); margin: 8px 0 0; max-width: 80ch; }
+  .verdict { font-family: var(--mono); font-size: 0.88rem; margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; }
+  .verdict b { color: var(--match); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--mono); font-size: 0.78rem; margin: 6px 0 2px; }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .chart { width: 100%; height: auto; display: block; }
+  .chart text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .chart .end-label { fill: var(--ink); }
+  .chart .axis { stroke: var(--line); stroke-width: 1; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .reference { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+  .chart .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .cross { stroke: var(--muted); stroke-width: 1; }
+  .tip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-family: var(--mono); font-size: 0.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15); white-space: nowrap; z-index: 5; }
+  .chart-wrap { position: relative; }
+  details.numbers { margin-top: 6px; font-size: 0.82rem; }
+  details.numbers summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.78rem; }
+  .heat { display: inline-grid; gap: 2px; font-family: var(--mono); font-size: 0.72rem; }
+  .heat .cell { width: 46px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 3px; font-variant-numeric: tabular-nums; }
+  .heat .cell.blocked { background: var(--mask); color: var(--muted); }
+  .heat .head { color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; }
+  .footnote { color: var(--muted); font-size: 0.82rem; margin-top: 18px; max-width: 80ch; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  .heat.six { grid-template-columns: 62px repeat(6, 38px); }
+  .heat.six .cell { width: 38px; height: 26px; font-size: 0.66rem; }
+  .heat .side { display: flex; align-items: center; color: var(--muted); font-size: 0.68rem; }
+  .three { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-top: 12px; }
+  .panel .facts { font-family: var(--mono); font-size: 0.78rem; margin: 8px 0 0; }
+  .panel .facts b { color: var(--match); }
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head">
+    <h1>Three Starts</h1>
+    <button type="button" class="theme-btn" id="themeBtn"></button>
+  </div>
+  <p class="subtitle">The same 49-dial network, the same flashcards, the same learning rate. The only difference is the numbers the dials hold before the first step.</p>
+  <p class="insight"><b>What this page shows</b>Blame is exact bookkeeping, so dials that start identical receive identical blame and stay identical forever. Start every dial at zero and almost no blame arrives at all. A network can only learn from a start that lets blame reach each dial differently, which is why the starting numbers are random on purpose.</p>
+  <div class="controls">
+    <span class="field">History</span>
+    <button type="button" class="btn history" data-history="alternating" aria-pressed="true">The alternating kitchen</button>
+    <button type="button" class="btn history" data-history="order" aria-pressed="false">The order history</button>
+    <button type="button" class="btn" id="newStart">New random start</button>
+    <span class="field" id="startName"></span>
+  </div>
+  <p class="note" id="historyNote"></p>
+
+  <section class="step">
+    <h2><span class="step-no">Step 1</span>Train all three</h2>
+    <p class="explain">Every step uses every flashcard at learning rate 0.5, exactly as in the lesson's training run. Lower loss is better.</p>
+    <div class="controls">
+      <button type="button" class="btn primary" id="play" aria-pressed="false">Play</button>
+      <button type="button" class="btn" id="step">One step</button>
+      <button type="button" class="btn" id="reset">Reset</button>
+    </div>
+    <div id="lossChart"></div>
+    <p class="verdict" id="verdict"></p>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-no">Step 2</span>Look inside: the four hidden neurons</h2>
+    <p class="explain">Each row is one hidden neuron's six weights (blue is positive, orange is negative). Compare the rows inside each start. Then check how many of the 49 dials received any blame on the last step.</p>
+    <div class="three" id="panels"></div>
+  </section>
+  <p class="footnote">On the order history one neuron's worth of work is nearly enough, so the all-the-same start loses very little there. On the alternating kitchen the answer sits two tokens back, and the difference shows in the loss. Some random starts stall too: random is necessary, not sufficient.</p>
+
+</main>
+<script>
+"use strict";
+// ---- Page helpers shared by every Project Strata animation ----
+const find = (selector, root = document) => root.querySelector(selector);
+function make(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name === 'class') element.className = value;
+    else if (name === 'text') element.textContent = value;
+    else if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else element.setAttribute(name, value);
+  }
+  for (const child of children.flat()) element.append(child);
+  return element;
+}
+const show = (number, places = 3) => Number.isFinite(number) ? number.toFixed(places) : 'not a number';
+const percent = (share, places = 1) => Number.isFinite(share) ? (share * 100).toFixed(places) + '%' : 'not a number';
+const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+(function themeButton() {
+  const button = find('#themeBtn'); if (!button) return;
+  const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const current = () => document.documentElement.getAttribute('data-theme') || (systemDark() ? 'dark' : 'light');
+  const label = () => { button.textContent = current() === 'dark' ? 'light theme' : 'dark theme'; };
+  button.addEventListener('click', () => { document.documentElement.setAttribute('data-theme', current() === 'dark' ? 'light' : 'dark'); label(); });
+  label();
+})();
+
+// Horizontal bars for a forecast or a set of weights. rows: [{name, value, star, tone}]
+function drawBars(host, rows, options = {}) {
+  host.replaceChildren(...rows.map((row) => {
+    const fill = make('div', { class: 'bar-fill' + (row.tone ? ' ' + row.tone : ''), style: `width:${Math.max(0, Math.min(1, row.value / (options.max || 1))) * 100}%` });
+    return make('div', { class: 'bar-row' + (row.star ? ' star' : ''), title: `${row.name}: ${options.asNumber ? show(row.value) : percent(row.value)}` },
+      make('span', { class: 'name', text: row.name }), make('div', { class: 'bar-track' }, fill),
+      make('span', { class: 'num', text: options.asNumber ? show(row.value) : percent(row.value) }));
+  }));
+}
+
+// A line chart. series: [{name, color, points: [[x, y], ...]}]. One y-axis, a legend, end labels, a crosshair and a table.
+function lineChart(host, options) {
+  const width = options.width || 640, height = options.height || 250, left = 46, right = options.rightRoom || 92, top = 12, bottom = 42;
+  const namespace = 'http://www.w3.org/2000/svg';
+  const draw = (tag, attributes) => { const node = document.createElementNS(namespace, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); return node; };
+  const wrap = make('div', { class: 'chart-wrap' });
+  const legend = make('div', { class: 'legend' });
+  const svg = draw('svg', { viewBox: `0 0 ${width} ${height}`, class: 'chart', role: 'img', tabindex: '0', 'aria-label': options.label });
+  const tip = make('div', { class: 'tip', hidden: '' });
+  const table = make('details', { class: 'numbers' }, make('summary', { text: 'Show the numbers' }), make('div', {}));
+  wrap.append(svg, tip); host.replaceChildren(legend, wrap, table);
+  let latest = [], crossAt = null;
+  const paint = () => {
+    const series = latest; svg.replaceChildren();
+    const xMax = options.xMax || Math.max(1, ...series.flatMap((one) => one.points.map((point) => point[0])));
+    const xMin = options.xMin || 0;
+    const yMax = options.yMax || tidyTop(Math.max(0.001, ...series.flatMap((one) => one.points.map((point) => point[1]).filter(Number.isFinite))));
+    const toX = (x) => left + (x - xMin) / (xMax - xMin || 1) * (width - left - right), toY = (y) => top + (1 - Math.min(y, yMax) / yMax) * (height - top - bottom);
+    const yTicks = options.yTicks || [0, 1, 2, 3, 4].map((tick) => 'auto' + tick);
+    for (const mark of yTicks) {
+      const y = typeof mark === 'string' ? yMax * Number(mark.slice(4)) / 4 : mark, tick = y === 0 ? 0 : 1;
+      svg.append(draw('line', { class: tick === 0 ? 'axis' : 'gridline', x1: left, x2: width - right, y1: toY(y), y2: toY(y) }));
+      const text = draw('text', { x: left - 6, y: toY(y) + 4, 'text-anchor': 'end' }); text.textContent = y.toFixed(options.yPlaces ?? 2); svg.append(text);
+    }
+    const xTicks = options.xTicks || [xMin, (xMin + xMax) / 2, xMax];
+    for (const x of xTicks) { const text = draw('text', { x: toX(x), y: height - 24, 'text-anchor': 'middle' }); text.textContent = options.xNames ? options.xNames[x] : Math.round(x); svg.append(text); }
+    const axisName = draw('text', { x: (left + width - right) / 2, y: height - 6, 'text-anchor': 'middle' }); axisName.textContent = options.xLabel || ''; svg.append(axisName);
+    for (const reference of (options.references || [])) {
+      svg.append(draw('line', { class: 'reference', x1: left, x2: width - right, y1: toY(reference.value), y2: toY(reference.value) }));
+      const text = draw('text', { x: left + 4, y: toY(reference.value) + 13 }); text.textContent = reference.name; svg.append(text);
+    }
+    const ends = [];
+    for (const one of series) {
+      const good = one.points.filter((point) => Number.isFinite(point[1])); if (!good.length) continue;
+      svg.append(draw('polyline', { class: 'series', stroke: one.color, points: good.map((point) => `${toX(point[0]).toFixed(1)},${toY(point[1]).toFixed(1)}`).join(' ') }));
+      const last = good[good.length - 1];
+      svg.append(draw('circle', { cx: toX(last[0]), cy: toY(last[1]), r: 4, fill: one.color, stroke: 'var(--card)', 'stroke-width': 2 }));
+      ends.push({ name: one.name, y: toY(last[1]), x: toX(last[0]), value: last[1] });
+    }
+    ends.sort((a, b) => a.y - b.y);
+    for (let index = 1; index < ends.length; index++) if (ends[index].y - ends[index - 1].y < 13) ends[index].y = ends[index - 1].y + 13;
+    const overflow = ends.length ? ends[ends.length - 1].y - (height - bottom - 2) : 0;
+    if (overflow > 0) for (const end of ends) end.y -= overflow;
+    if (series.length <= 4 && options.endLabels !== false) for (const end of ends) { const text = draw('text', { class: 'end-label', x: Math.min(end.x + 8, width - right + 6), y: end.y + 4 }); text.textContent = `${end.name} ${end.value.toFixed(options.yPlaces ?? 2)}`; svg.append(text); }
+    if (options.marker && options.marker() !== null) { const at = options.marker(); svg.append(draw('line', { x1: toX(at), x2: toX(at), y1: top, y2: height - bottom, stroke: 'var(--match)', 'stroke-width': 2 })); }
+    if (crossAt !== null) {
+      svg.append(draw('line', { class: 'cross', x1: toX(crossAt), x2: toX(crossAt), y1: top, y2: height - bottom }));
+      for (const one of series) { const near = nearest(one.points, crossAt); if (near && Number.isFinite(near[1])) svg.append(draw('circle', { cx: toX(near[0]), cy: toY(near[1]), r: 4, fill: one.color, stroke: 'var(--card)', 'stroke-width': 2 })); }
+    }
+    legend.replaceChildren(...(series.length > 1 ? series.map((one) => make('span', { class: 'key' }, make('span', { class: 'swatch', style: `background:${one.color}` }), one.name)) : []));
+    svg._toData = (pixelX) => xMin + (pixelX - left) / (width - left - right) * (xMax - xMin);
+    svg._span = [xMin, xMax];
+  };
+  const nearest = (points, x) => points.reduce((best, point) => (!best || Math.abs(point[0] - x) < Math.abs(best[0] - x)) ? point : best, null);
+  const showTip = (x, pixelLeft) => {
+    crossAt = Math.max(svg._span[0], Math.min(svg._span[1], x)); paint();
+    const lines = latest.map((one) => { const near = nearest(one.points, crossAt); return near ? `${one.name}: ${show(near[1], options.yPlaces ?? 3)}` : ''; }).filter(Boolean);
+    const near = latest.length ? nearest(latest[0].points, crossAt) : null;
+    tip.replaceChildren(make('div', { text: `${options.xLabel || 'x'} ${options.xNames && near ? options.xNames[near[0]] : (near ? Math.round(near[0]) : '')}` }), ...lines.map((line) => make('div', { text: line })));
+    tip.hidden = false; tip.style.left = Math.min(pixelLeft + 12, wrap.clientWidth - 150) + 'px'; tip.style.top = '8px';
+  };
+  svg.addEventListener('pointermove', (event) => { const box = svg.getBoundingClientRect(); showTip(svg._toData((event.clientX - box.left) / box.width * width), event.clientX - box.left); });
+  svg.addEventListener('pointerleave', () => { crossAt = null; tip.hidden = true; paint(); });
+  svg.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const step = (svg._span[1] - svg._span[0]) / 40 * (event.key === 'ArrowLeft' ? -1 : 1);
+    const next = (crossAt === null ? svg._span[0] : crossAt) + step; event.preventDefault();
+    showTip(next, (next - svg._span[0]) / (svg._span[1] - svg._span[0] || 1) * svg.getBoundingClientRect().width * 0.8);
+  });
+  svg.addEventListener('blur', () => { crossAt = null; tip.hidden = true; paint(); });
+  return {
+    update(series) {
+      latest = series; paint();
+      if (table.open) fillTable();
+    }
+  };
+  function fillTable() {
+    const xs = [...new Set(latest.flatMap((one) => one.points.map((point) => point[0])))].sort((a, b) => a - b);
+    const picked = xs.length > 24 ? xs.filter((_, index) => index % Math.ceil(xs.length / 24) === 0 || index === xs.length - 1) : xs;
+    const rows = picked.map((x) => make('tr', {}, make('td', { text: options.xNames ? options.xNames[x] : String(Math.round(x)) }), ...latest.map((one) => { const hit = one.points.find((point) => point[0] === x); return make('td', { text: hit ? show(hit[1], options.yPlaces ?? 3) : '' }); })));
+    table.lastElementChild.replaceChildren(make('table', { class: 'num' }, make('tr', {}, make('th', { text: options.xLabel || 'x' }), ...latest.map((one) => make('th', { text: one.name }))), ...rows));
+  }
+  table.addEventListener('toggle', () => { if (table.open) fillTable(); });
+}
+
+// Play / step / reset. work() does one unit of training or one animation beat and returns false when finished.
+function player(options) {
+  const playButton = options.playButton && find(options.playButton), stepButton = options.stepButton && find(options.stepButton), resetButton = options.resetButton && find(options.resetButton);
+  let running = false, handle = null;
+  const loop = () => {
+    if (!running) return;
+    let alive = true;
+    for (let repeat = 0; repeat < (options.perFrame ? options.perFrame() : 1) && alive; repeat++) alive = options.work() !== false;
+    options.paint();
+    if (!alive) { stop(); return; }
+    handle = options.delay ? setTimeout(loop, options.delay()) : requestAnimationFrame(loop);
+  };
+  const stop = () => { running = false; if (playButton) { playButton.textContent = options.playName || 'Play'; playButton.setAttribute('aria-pressed', 'false'); } };
+  const start = () => { running = true; playButton.textContent = 'Pause'; playButton.setAttribute('aria-pressed', 'true'); loop(); };
+  if (playButton) playButton.addEventListener('click', () => running ? stop() : start());
+  if (stepButton) stepButton.addEventListener('click', () => { stop(); options.work(); options.paint(); });
+  if (resetButton) resetButton.addEventListener('click', () => { stop(); options.reset(); options.paint(); });
+  const jump = /[#&]run=(\d+)/.exec(location.hash);                 // page.html#run=40 opens already 40 beats in
+  if (jump && !player.jumped) { player.jumped = true; for (let beat = 0; beat < Number(jump[1]); beat++) if (options.work() === false) break; options.paint(); }
+  return { stop, start, get running() { return running; } };
+}
+function tidyTop(largest) {                                        // round the top of the axis up to 1, 2, 2.5 or 5 times a power of ten
+  const power = Math.pow(10, Math.floor(Math.log10(largest)));
+  for (const multiple of [1, 1.2, 1.6, 2, 2.4, 3, 4, 6, 8, 10]) if (multiple * power >= largest * 1.02) return multiple * power;
+  return 10 * power;
+}
+const seriesColor = (number) => `var(--s${number})`;
+const heatColor = (share) => `color-mix(in srgb, var(--s1) ${Math.round(Math.max(0, Math.min(1, share)) * 100)}%, var(--card))`;
+const heatInk = (share) => share > 0.55 ? 'var(--card)' : 'var(--ink)';
+
+// Testing and deep-link hook: page.html#press=buttonId clicks that button once the page has loaded.
+window.addEventListener('load', () => { const press = /[#&]press=([\w,-]+)/.exec(location.hash); if (press) for (const id of press[1].split(',')) { const target = document.getElementById(id); if (target) target.click(); } });
+
+// ---- The order history from Chapters 4 to 6 (pizza = 0, pineapple = 1, pepperoni = 2) ----
+const HISTORY_WORDS = ['pizza', 'pineapple', 'pepperoni'];
+const TRAINING_HISTORY = [
+  1, 0, 1, 0, 2, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0,
+  1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 2, 0, 2, 0,
+  1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0,
+  1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0,
+  1, 0, 2, 0, 2, 0, 1, 0, 1, 0, 2, 0, 2, 0, 2, 0, 1, 0, 2, 0,
+  2, 0, 1, 0, 1, 0, 2, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0,
+  1, 0];
+const VALIDATION_HISTORY = [
+  1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0,
+  1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 0, 2, 0, 2, 0, 2, 0,
+  1, 0];
+function softmaxOf(scores) {
+  const max = Math.max(...scores), raised = scores.map((score) => Math.exp(score - max)), total = raised.reduce((sum, value) => sum + value, 0);
+  return raised.map((value) => value / total);
+}
+
+// ---- The Chapter 5 and 6 network: 3 stat cards x 2 slots, 3 cards joined, 4 hidden neurons, 3 scores. 49 dials. ----
+const NET = { tokens: 3, slots: 2, context: 3, hidden: 4 };
+function buildFeatureNet(start, seed) {            // start: 'random' | 'same' | 'zero'
+  let state = (seed || 1) >>> 0;
+  const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
+  const fill = (count) => Array.from({ length: count }, () => start === 'random' ? (random() * 2 - 1) * 0.7 : start === 'same' ? 0.5 : 0);
+  const joined = NET.context * NET.slots;
+  return { statCards: Array.from({ length: NET.tokens }, () => fill(NET.slots)), hiddenWeights: Array.from({ length: NET.hidden }, () => fill(joined)),
+    hiddenBiases: new Array(NET.hidden).fill(0), outputWeights: Array.from({ length: NET.tokens }, () => fill(NET.hidden)), outputBiases: new Array(NET.tokens).fill(0) };
+}
+function forecastFor(net, contextTokens) {
+  const joinedRow = contextTokens.flatMap((token) => net.statCards[token]);
+  const sums = net.hiddenWeights.map((weights, neuron) => weights.reduce((total, weight, slot) => total + weight * joinedRow[slot], net.hiddenBiases[neuron]));
+  const hidden = sums.map((sum) => Math.max(0, sum));
+  const scores = net.outputWeights.map((weights, token) => weights.reduce((total, weight, neuron) => total + weight * hidden[neuron], net.outputBiases[token]));
+  return { joinedRow, sums, hidden, scores, forecast: softmaxOf(scores) };
+}
+function flashcards(history) {
+  const cards = [];
+  for (let position = NET.context; position < history.length; position++) cards.push({ context: history.slice(position - NET.context, position), next: history[position] });
+  return cards;
+}
+function emptyBlame() {
+  return { statCards: Array.from({ length: NET.tokens }, () => new Array(NET.slots).fill(0)), hiddenWeights: Array.from({ length: NET.hidden }, () => new Array(NET.context * NET.slots).fill(0)),
+    hiddenBiases: new Array(NET.hidden).fill(0), outputWeights: Array.from({ length: NET.tokens }, () => new Array(NET.hidden).fill(0)), outputBiases: new Array(NET.tokens).fill(0) };
+}
+function addBlame(net, card, blame, share) {      // Chapter 6's backward pass, written out for this one network
+  const run = forecastFor(net, card.context);
+  const scoreBlame = run.forecast.map((probability, token) => (probability - (token === card.next ? 1 : 0)) * share);     // forecast minus answer sheet
+  const hiddenBlame = new Array(NET.hidden).fill(0);
+  for (let token = 0; token < NET.tokens; token++) {
+    blame.outputBiases[token] += scoreBlame[token];
+    for (let neuron = 0; neuron < NET.hidden; neuron++) { blame.outputWeights[token][neuron] += scoreBlame[token] * run.hidden[neuron]; hiddenBlame[neuron] += scoreBlame[token] * net.outputWeights[token][neuron]; }
+  }
+  for (let neuron = 0; neuron < NET.hidden; neuron++) {
+    const sumBlame = run.sums[neuron] > 0 ? hiddenBlame[neuron] : 0;                                                  // the gate passes blame only when it was open
+    blame.hiddenBiases[neuron] += sumBlame;
+    for (let slot = 0; slot < run.joinedRow.length; slot++) {
+      blame.hiddenWeights[neuron][slot] += sumBlame * run.joinedRow[slot];
+      blame.statCards[card.context[Math.floor(slot / NET.slots)]][slot % NET.slots] += sumBlame * net.hiddenWeights[neuron][slot];
+    }
+  }
+  return -Math.log(run.forecast[card.next]);
+}
+function nudgeNet(net, blame, learningRate) {
+  let moved = 0;
+  for (const group of Object.keys(blame)) {
+    const walk = (values, blames) => { for (let index = 0; index < values.length; index++) { if (Array.isArray(values[index])) walk(values[index], blames[index]); else { if (blames[index] !== 0) moved++; values[index] -= learningRate * blames[index]; } } };
+    walk(net[group], blame[group]);
+  }
+  return moved;
+}
+function trainNetOnce(net, cards, learningRate) { const blame = emptyBlame(); for (const card of cards) addBlame(net, card, blame, 1 / cards.length); return nudgeNet(net, blame, learningRate); }
+function netLoss(net, cards) { return cards.reduce((total, card) => total - Math.log(forecastFor(net, card.context).forecast[card.next]), 0) / cards.length; }
+function cardDistance(net, first, second) { return Math.hypot(net.statCards[first][0] - net.statCards[second][0], net.statCards[first][1] - net.statCards[second][1]); }
+
+const HISTORIES = {
+  alternating: { tokens: Array.from({ length: 122 }, (_, position) => position % 2 === 1 ? 0 : (position % 4 === 0 ? 1 : 2)),
+    note: 'This kitchen alternates toppings: pineapple, pizza, pepperoni, pizza, pineapple … The right topping after pizza is the one that was not just used, two tokens back.' },
+  order: { tokens: TRAINING_HISTORY, note: 'The lesson’s order history: after pizza comes pineapple two times in three, and only the last token matters.' },
+};
+const STARTS = [{ kind: 'random', name: 'random', color: seriesColor(1) }, { kind: 'same', name: 'all the same (0.5)', color: seriesColor(2) }, { kind: 'zero', name: 'all zero', color: seriesColor(3) }];
+const RANDOM_SEEDS = [6, 7, 2, 4, 1, 5, 3, 8];
+let historyName = 'alternating', seedIndex = 0, cards, nets, stepsTaken, trail, lastMoved;
+function floors() {
+  const lastToken = [0, 1, 2].map(() => [0, 0, 0]), overall = [0, 0, 0];
+  for (const card of cards) { lastToken[card.context[2]][card.next]++; overall[card.next]++; }
+  const tableFloor = cards.reduce((total, card) => { const row = lastToken[card.context[2]]; return total - Math.log(row[card.next] / (row[0] + row[1] + row[2])); }, 0) / cards.length;
+  const frequencyFloor = cards.reduce((total, card) => total - Math.log(overall[card.next] / cards.length), 0) / cards.length;
+  return { tableFloor, frequencyFloor };
+}
+function startOver() {
+  cards = flashcards(HISTORIES[historyName].tokens);
+  nets = STARTS.map((start) => buildFeatureNet(start.kind, RANDOM_SEEDS[seedIndex]));
+  stepsTaken = 0; trail = [{ step: 0, losses: nets.map((net) => netLoss(net, cards)) }]; lastMoved = [null, null, null];
+}
+function trainAll() {
+  lastMoved = nets.map((net) => trainNetOnce(net, cards, 0.5)); stepsTaken++;
+  trail.push({ step: stepsTaken, losses: nets.map((net) => netLoss(net, cards)) });
+  return stepsTaken < 300;
+}
+function differentNeurons(net) {
+  const prints = net.hiddenWeights.map((weights, neuron) => [...weights, net.hiddenBiases[neuron], ...net.outputWeights.map((row) => row[neuron])].map((value) => value.toFixed(6)).join(','));
+  return new Set(prints).size;
+}
+const weightColor = (weight, largest) => `color-mix(in srgb, var(${weight >= 0 ? '--s1' : '--s2'}) ${Math.round(Math.min(1, Math.abs(weight) / largest) * 85)}%, var(--card))`;
+let lossChart = null;
+function paint() {
+  find('#historyNote').textContent = HISTORIES[historyName].note; find('#startName').textContent = `random start #${seedIndex + 1} of ${RANDOM_SEEDS.length}`;
+  const { tableFloor, frequencyFloor } = floors();
+  lossChart = lineChart(find('#lossChart'), { label: 'Training loss for the three starts after each step', xLabel: 'steps taken', yMax: 1.4, yPlaces: 2, height: 270, rightRoom: 170,
+    references: [{ name: 'guessing from overall frequency ' + frequencyFloor.toFixed(3), value: frequencyFloor }, { name: 'best a one-token-back table can do ' + tableFloor.toFixed(3), value: tableFloor }] });
+  lossChart.update(STARTS.map((start, which) => ({ name: start.name, color: start.color, points: trail.map((entry) => [entry.step, entry.losses[which]]) })));
+  const latest = trail[trail.length - 1].losses, largest = Math.max(1, ...nets.flatMap((net) => net.hiddenWeights.flat().map(Math.abs)));
+  find('#panels').replaceChildren(...STARTS.map((start, which) => {
+    const net = nets[which], cells = [make('div', { class: 'head' }), ...[1, 2, 3, 4, 5, 6].map((slot) => make('div', { class: 'head', text: 'w' + slot }))];
+    net.hiddenWeights.forEach((weights, neuron) => { cells.push(make('div', { class: 'side', text: 'neuron ' + neuron })); weights.forEach((weight) => cells.push(make('div', { class: 'cell', style: `background:${weightColor(weight, largest)}`, title: `weight ${weight.toFixed(4)}`, text: weight.toFixed(2) }))); });
+    const different = differentNeurons(net);
+    return make('div', { class: 'panel' }, make('h3', {}, make('span', { class: 'swatch', style: `display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle;background:${start.color}` }), 'Start: ' + start.name),
+      make('div', { class: 'heat six' }, ...cells),
+      make('p', { class: 'facts' }, 'loss ', make('b', { text: show(latest[which], 4) }), ' · different neurons ', make('b', { text: `${different} of 4` }), make('br'), 'dials that got blame last step ', make('b', { text: lastMoved[which] === null ? 'none yet' : `${lastMoved[which]} of 49` })));
+  }));
+  find('#verdict').replaceChildren(stepsTaken < 10 ? 'Predict before you press Play: which start ends lowest, and which never moves?' : make('span', {},
+    `After ${stepsTaken} steps: random `, make('b', { text: show(latest[0], 4) }), ', all the same ', make('b', { text: show(latest[1], 4) }), ', all zero ', make('b', { text: show(latest[2], 4) }), '. ',
+    latest[2] > frequencyFloor - 0.02 ? 'The all-zero start is pinned at the frequency-only guess: only its three output biases ever receive blame. ' : '',
+    differentNeurons(nets[1]) === 1 ? 'The all-the-same start has four neurons that are still one neuron. ' : '',
+    historyName === 'alternating' && latest[0] > tableFloor - 0.05 && stepsTaken > 120 ? 'This random start has stalled at the table’s floor. Try another: random is necessary, not sufficient.' : ''));
+}
+for (const button of document.querySelectorAll('.history')) button.addEventListener('click', () => { historyName = button.dataset.history; for (const other of document.querySelectorAll('.history')) other.setAttribute('aria-pressed', String(other === button)); control.stop(); startOver(); paint(); });
+find('#newStart').addEventListener('click', () => { seedIndex = (seedIndex + 1) % RANDOM_SEEDS.length; control.stop(); startOver(); paint(); });
+startOver();
+const control = player({ playButton: '#play', stepButton: '#step', resetButton: '#reset', work: trainAll, paint, reset: startOver, perFrame: () => 2 });
+paint();
+
+</script>
+</body>
+</html>

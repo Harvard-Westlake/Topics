@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared Cards</title>
+<!-- Project Strata, Chapter 5. One self-contained file: no network requests, nothing leaves this page. -->
+<style>
+  :root {
+    --paper: #f4f3ef; --card: #ffffff; --ink: #24292f; --muted: #67707b; --line: #d8d5cd; --grid: #ebe8e1;
+    --accent: #1f6feb; --accent-tint: #dbe9ff; --match: #b64a00; --match-tint: #ffe9d6; --mask: #eceae4;
+    --s1: #1f6feb; --s2: #b64a00; --s3: #8250df; --s4: #1a7f37;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+      --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+      --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+    --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+    --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); margin: 0; padding: 24px 20px 64px; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: var(--mono); font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 2px; text-wrap: balance; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; max-width: 70ch; }
+  .insight { border-left: 4px solid var(--match); background: var(--match-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 18px; max-width: 80ch; }
+  .insight b { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--match); display: block; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
+  .step h2 { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .step h2 .step-no { color: var(--accent); margin-right: 8px; }
+  .explain { color: var(--muted); font-size: 0.9rem; margin: 8px 0 12px; max-width: 80ch; }
+  .explain b, .explain code { color: var(--ink); }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .btn, .theme-btn, select, input[type="text"] { font-family: var(--mono); font-size: 0.85rem; padding: 7px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+  .btn, .theme-btn { cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn:disabled { color: var(--muted); cursor: default; border-color: var(--line); background: var(--mask); }
+  .theme-btn { border-color: var(--match); color: var(--match); white-space: nowrap; }
+  .theme-btn:hover { background: var(--match-tint); }
+  .btn:focus-visible, .theme-btn:focus-visible, select:focus-visible, input:focus-visible, svg:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  input[type="range"] { accent-color: var(--accent); width: 190px; }
+  .readouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .readout { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 132px; flex: 1 1 132px; max-width: 240px; }
+  .readout .name { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .readout .value { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .readout .more { font-size: 0.78rem; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 0.85rem; margin: 8px 0; }
+  .chip { border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; background: var(--card); white-space: pre; transition: background 0.25s, border-color 0.25s; }
+  .chip.hot { border-color: var(--match); background: var(--match-tint); }
+  .chip.cool { border-color: var(--accent); background: var(--accent-tint); }
+  .chip.faded { color: var(--muted); background: var(--mask); border-style: dashed; }
+  .bar-row { display: grid; grid-template-columns: var(--bar-label, 120px) 1fr 64px; gap: 10px; align-items: center; margin: 5px 0; font-family: var(--mono); font-size: 0.82rem; }
+  .bar-track { height: 14px; background: var(--mask); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); transition: width 0.25s; }
+  .bar-fill.second { background: var(--s2); } .bar-fill.third { background: var(--s3); }
+  .bar-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-row.star .name::after { content: " \2190  answer"; color: var(--match); font-weight: 700; }
+  table.num { border-collapse: collapse; font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  table.num th, table.num td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); }
+  table.num th { color: var(--muted); font-weight: 400; }
+  table.num th:first-child, table.num td:first-child { text-align: left; }
+  table.num td.changed { background: var(--match-tint); font-weight: 700; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .panel h3 { font-family: var(--mono); font-size: 0.8rem; margin: 0 0 6px; }
+  .note { font-size: 0.86rem; color: var(--muted); margin: 8px 0 0; max-width: 80ch; }
+  .verdict { font-family: var(--mono); font-size: 0.88rem; margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; }
+  .verdict b { color: var(--match); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--mono); font-size: 0.78rem; margin: 6px 0 2px; }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .chart { width: 100%; height: auto; display: block; }
+  .chart text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .chart .end-label { fill: var(--ink); }
+  .chart .axis { stroke: var(--line); stroke-width: 1; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .reference { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+  .chart .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .cross { stroke: var(--muted); stroke-width: 1; }
+  .tip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-family: var(--mono); font-size: 0.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15); white-space: nowrap; z-index: 5; }
+  .chart-wrap { position: relative; }
+  details.numbers { margin-top: 6px; font-size: 0.82rem; }
+  details.numbers summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.78rem; }
+  .heat { display: inline-grid; gap: 2px; font-family: var(--mono); font-size: 0.72rem; }
+  .heat .cell { width: 46px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 3px; font-variant-numeric: tabular-nums; }
+  .heat .cell.blocked { background: var(--mask); color: var(--muted); }
+  .heat .head { color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; }
+  .footnote { color: var(--muted); font-size: 0.82rem; margin-top: 18px; max-width: 80ch; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head">
+    <h1>Shared Cards</h1>
+    <button type="button" class="theme-btn" id="themeBtn"></button>
+  </div>
+  <p class="subtitle">Chapter 4's table and Chapter 5's network read the same history. Give each the same single flashcard, then train both and watch the stat cards move.</p>
+  <p class="insight"><b>What this page shows</b>In a table every row learns alone, so one flashcard changes one row. In a network the dials are shared, so one flashcard shifts the forecast for contexts it never mentioned. Sharing is what lets one example teach many, and it is also what lets one example disturb many.</p>
+  <div class="controls">
+    <span class="field">History</span>
+    <button type="button" class="btn history" data-history="order" aria-pressed="true">The order history</button>
+    <button type="button" class="btn history" data-history="alternating" aria-pressed="false">The alternating kitchen</button>
+    <button type="button" class="btn" id="newStart">New starting dials</button>
+    <span class="field" id="startName"></span>
+  </div>
+  <p class="note" id="historyNote"></p>
+
+  <section class="step">
+    <h2><span class="step-no">Step 1</span>One flashcard, one nudge</h2>
+    <p class="explain">Both learners are graded on the same single flashcard and nudged once (learning rate 0.5). The grid shows, for every context in the history, the chance each learner gives to the correct next token, before and after. Orange cells moved.</p>
+    <div class="controls"><button type="button" class="btn primary" id="oneNudge">Nudge both on this flashcard</button> <span class="chips" id="flashcard" style="margin:0"></span></div>
+    <div style="overflow-x:auto"><table class="num" id="nudgeTable"></table></div>
+    <p class="verdict" id="nudgeVerdict"></p>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-no">Step 2</span>Train both, and watch the cards</h2>
+    <p class="explain">Now every flashcard, every step. The plane shows the network's three stat cards: each token is a point with two slots. Nobody places them. Blame from Chapter 6 moves them, and tokens that are used the same way drift together.</p>
+    <div class="controls">
+      <button type="button" class="btn primary" id="play" aria-pressed="false">Play</button>
+      <button type="button" class="btn" id="step">One step</button>
+      <button type="button" class="btn" id="reset">Reset</button>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>The stat-card plane</h3><svg id="plane" class="chart" viewBox="0 0 360 300" role="img" aria-label="The three stat cards as points in a plane"></svg><div class="readouts" id="distances"></div></div>
+      <div class="panel"><h3>Loss on the training flashcards</h3><div id="lossChart"></div><p class="note" id="lossNote"></p></div>
+    </div>
+    <p class="verdict" id="trainVerdict"></p>
+  </section>
+  <p class="footnote">The network here is the lesson's: 3 stat cards of 2 slots, 3 cards joined, 4 hidden neurons, 49 dials. It starts from random dials made on this page, so its numbers differ from the frozen fixture in your starter. The table is Chapter 4's: 9 scores, one row per current token.</p>
+
+</main>
+<script>
+"use strict";
+// ---- Page helpers shared by every Project Strata animation ----
+const find = (selector, root = document) => root.querySelector(selector);
+function make(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name === 'class') element.className = value;
+    else if (name === 'text') element.textContent = value;
+    else if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else element.setAttribute(name, value);
+  }
+  for (const child of children.flat()) element.append(child);
+  return element;
+}
+const show = (number, places = 3) => Number.isFinite(number) ? number.toFixed(places) : 'not a number';
+const percent = (share, places = 1) => Number.isFinite(share) ? (share * 100).toFixed(places) + '%' : 'not a number';
+const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+(function themeButton() {
+  const button = find('#themeBtn'); if (!button) return;
+  const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const current = () => document.documentElement.getAttribute('data-theme') || (systemDark() ? 'dark' : 'light');
+  const label = () => { button.textContent = current() === 'dark' ? 'light theme' : 'dark theme'; };
+  button.addEventListener('click', () => { document.documentElement.setAttribute('data-theme', current() === 'dark' ? 'light' : 'dark'); label(); });
+  label();
+})();
+
+// Horizontal bars for a forecast or a set of weights. rows: [{name, value, star, tone}]
+function drawBars(host, rows, options = {}) {
+  host.replaceChildren(...rows.map((row) => {
+    const fill = make('div', { class: 'bar-fill' + (row.tone ? ' ' + row.tone : ''), style: `width:${Math.max(0, Math.min(1, row.value / (options.max || 1))) * 100}%` });
+    return make('div', { class: 'bar-row' + (row.star ? ' star' : ''), title: `${row.name}: ${options.asNumber ? show(row.value) : percent(row.value)}` },
+      make('span', { class: 'name', text: row.name }), make('div', { class: 'bar-track' }, fill),
+      make('span', { class: 'num', text: options.asNumber ? show(row.value) : percent(row.value) }));
+  }));
+}
+
+// A line chart. series: [{name, color, points: [[x, y], ...]}]. One y-axis, a legend, end labels, a crosshair and a table.
+function lineChart(host, options) {
+  const width = options.width || 640, height = options.height || 250, left = 46, right = options.rightRoom || 92, top = 12, bottom = 42;
+  const namespace = 'http://www.w3.org/2000/svg';
+  const draw = (tag, attributes) => { const node = document.createElementNS(namespace, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); return node; };
+  const wrap = make('div', { class: 'chart-wrap' });
+  const legend = make('div', { class: 'legend' });
+  const svg = draw('svg', { viewBox: `0 0 ${width} ${height}`, class: 'chart', role: 'img', tabindex: '0', 'aria-label': options.label });
+  const tip = make('div', { class: 'tip', hidden: '' });
+  const table = make('details', { class: 'numbers' }, make('summary', { text: 'Show the numbers' }), make('div', {}));
+  wrap.append(svg, tip); host.replaceChildren(legend, wrap, table);
+  let latest = [], crossAt = null;
+  const paint = () => {
+    const series = latest; svg.replaceChildren();
+    const xMax = options.xMax || Math.max(1, ...series.flatMap((one) => one.points.map((point) => point[0])));
+    const xMin = options.xMin || 0;
+    const yMax = options.yMax || tidyTop(Math.max(0.001, ...series.flatMap((one) => one.points.map((point) => point[1]).filter(Number.isFinite))));
+    const toX = (x) => left + (x - xMin) / (xMax - xMin || 1) * (width - left - right), toY = (y) => top + (1 - Math.min(y, yMax) / yMax) * (height - top - bottom);
+    const yTicks = options.yTicks || [0, 1, 2, 3, 4].map((tick) => 'auto' + tick);
+    for (const mark of yTicks) {
+      const y = typeof mark === 'string' ? yMax * Number(mark.slice(4)) / 4 : mark, tick = y === 0 ? 0 : 1;
+      svg.append(draw('line', { class: tick === 0 ? 'axis' : 'gridline', x1: left, x2: width - right, y1: toY(y), y2: toY(y) }));
+      const text = draw('text', { x: left - 6, y: toY(y) + 4, 'text-anchor': 'end' }); text.textContent = y.toFixed(options.yPlaces ?? 2); svg.append(text);
+    }
+    const xTicks = options.xTicks || [xMin, (xMin + xMax) / 2, xMax];
+    for (const x of xTicks) { const text = draw('text', { x: toX(x), y: height - 24, 'text-anchor': 'middle' }); text.textContent = options.xNames ? options.xNames[x] : Math.round(x); svg.append(text); }
+    const axisName = draw('text', { x: (left + width - right) / 2, y: height - 6, 'text-anchor': 'middle' }); axisName.textContent = options.xLabel || ''; svg.append(axisName);
+    for (const reference of (options.references || [])) {
+      svg.append(draw('line', { class: 'reference', x1: left, x2: width - right, y1: toY(reference.value), y2: toY(reference.value) }));
+      const text = draw('text', { x: left + 4, y: toY(reference.value) + 13 }); text.textContent = reference.name; svg.append(text);
+    }
+    const ends = [];
+    for (const one of series) {
+      const good = one.points.filter((point) => Number.isFinite(point[1])); if (!good.length) continue;
+      svg.append(draw('polyline', { class: 'series', stroke: one.color, points: good.map((point) => `${toX(point[0]).toFixed(1)},${toY(point[1]).toFixed(1)}`).join(' ') }));
+      const last = good[good.length - 1];
+      svg.append(draw('circle', { cx: toX(last[0]), cy: toY(last[1]), r: 4, fill: one.color, stroke: 'var(--card)', 'stroke-width': 2 }));
+      ends.push({ name: one.name, y: toY(last[1]), x: toX(last[0]), value: last[1] });
+    }
+    ends.sort((a, b) => a.y - b.y);
+    for (let index = 1; index < ends.length; index++) if (ends[index].y - ends[index - 1].y < 13) ends[index].y = ends[index - 1].y + 13;
+    const overflow = ends.length ? ends[ends.length - 1].y - (height - bottom - 2) : 0;
+    if (overflow > 0) for (const end of ends) end.y -= overflow;
+    if (series.length <= 4 && options.endLabels !== false) for (const end of ends) { const text = draw('text', { class: 'end-label', x: Math.min(end.x + 8, width - right + 6), y: end.y + 4 }); text.textContent = `${end.name} ${end.value.toFixed(options.yPlaces ?? 2)}`; svg.append(text); }
+    if (options.marker && options.marker() !== null) { const at = options.marker(); svg.append(draw('line', { x1: toX(at), x2: toX(at), y1: top, y2: height - bottom, stroke: 'var(--match)', 'stroke-width': 2 })); }
+    if (crossAt !== null) {
+      svg.append(draw('line', { class: 'cross', x1: toX(crossAt), x2: toX(crossAt), y1: top, y2: height - bottom }));
+      for (const one of series) { const near = nearest(one.points, crossAt); if (near && Number.isFinite(near[1])) svg.append(draw('circle', { cx: toX(near[0]), cy: toY(near[1]), r: 4, fill: one.color, stroke: 'var(--card)', 'stroke-width': 2 })); }
+    }
+    legend.replaceChildren(...(series.length > 1 ? series.map((one) => make('span', { class: 'key' }, make('span', { class: 'swatch', style: `background:${one.color}` }), one.name)) : []));
+    svg._toData = (pixelX) => xMin + (pixelX - left) / (width - left - right) * (xMax - xMin);
+    svg._span = [xMin, xMax];
+  };
+  const nearest = (points, x) => points.reduce((best, point) => (!best || Math.abs(point[0] - x) < Math.abs(best[0] - x)) ? point : best, null);
+  const showTip = (x, pixelLeft) => {
+    crossAt = Math.max(svg._span[0], Math.min(svg._span[1], x)); paint();
+    const lines = latest.map((one) => { const near = nearest(one.points, crossAt); return near ? `${one.name}: ${show(near[1], options.yPlaces ?? 3)}` : ''; }).filter(Boolean);
+    const near = latest.length ? nearest(latest[0].points, crossAt) : null;
+    tip.replaceChildren(make('div', { text: `${options.xLabel || 'x'} ${options.xNames && near ? options.xNames[near[0]] : (near ? Math.round(near[0]) : '')}` }), ...lines.map((line) => make('div', { text: line })));
+    tip.hidden = false; tip.style.left = Math.min(pixelLeft + 12, wrap.clientWidth - 150) + 'px'; tip.style.top = '8px';
+  };
+  svg.addEventListener('pointermove', (event) => { const box = svg.getBoundingClientRect(); showTip(svg._toData((event.clientX - box.left) / box.width * width), event.clientX - box.left); });
+  svg.addEventListener('pointerleave', () => { crossAt = null; tip.hidden = true; paint(); });
+  svg.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const step = (svg._span[1] - svg._span[0]) / 40 * (event.key === 'ArrowLeft' ? -1 : 1);
+    const next = (crossAt === null ? svg._span[0] : crossAt) + step; event.preventDefault();
+    showTip(next, (next - svg._span[0]) / (svg._span[1] - svg._span[0] || 1) * svg.getBoundingClientRect().width * 0.8);
+  });
+  svg.addEventListener('blur', () => { crossAt = null; tip.hidden = true; paint(); });
+  return {
+    update(series) {
+      latest = series; paint();
+      if (table.open) fillTable();
+    }
+  };
+  function fillTable() {
+    const xs = [...new Set(latest.flatMap((one) => one.points.map((point) => point[0])))].sort((a, b) => a - b);
+    const picked = xs.length > 24 ? xs.filter((_, index) => index % Math.ceil(xs.length / 24) === 0 || index === xs.length - 1) : xs;
+    const rows = picked.map((x) => make('tr', {}, make('td', { text: options.xNames ? options.xNames[x] : String(Math.round(x)) }), ...latest.map((one) => { const hit = one.points.find((point) => point[0] === x); return make('td', { text: hit ? show(hit[1], options.yPlaces ?? 3) : '' }); })));
+    table.lastElementChild.replaceChildren(make('table', { class: 'num' }, make('tr', {}, make('th', { text: options.xLabel || 'x' }), ...latest.map((one) => make('th', { text: one.name }))), ...rows));
+  }
+  table.addEventListener('toggle', () => { if (table.open) fillTable(); });
+}
+
+// Play / step / reset. work() does one unit of training or one animation beat and returns false when finished.
+function player(options) {
+  const playButton = options.playButton && find(options.playButton), stepButton = options.stepButton && find(options.stepButton), resetButton = options.resetButton && find(options.resetButton);
+  let running = false, handle = null;
+  const loop = () => {
+    if (!running) return;
+    let alive = true;
+    for (let repeat = 0; repeat < (options.perFrame ? options.perFrame() : 1) && alive; repeat++) alive = options.work() !== false;
+    options.paint();
+    if (!alive) { stop(); return; }
+    handle = options.delay ? setTimeout(loop, options.delay()) : requestAnimationFrame(loop);
+  };
+  const stop = () => { running = false; if (playButton) { playButton.textContent = options.playName || 'Play'; playButton.setAttribute('aria-pressed', 'false'); } };
+  const start = () => { running = true; playButton.textContent = 'Pause'; playButton.setAttribute('aria-pressed', 'true'); loop(); };
+  if (playButton) playButton.addEventListener('click', () => running ? stop() : start());
+  if (stepButton) stepButton.addEventListener('click', () => { stop(); options.work(); options.paint(); });
+  if (resetButton) resetButton.addEventListener('click', () => { stop(); options.reset(); options.paint(); });
+  const jump = /[#&]run=(\d+)/.exec(location.hash);                 // page.html#run=40 opens already 40 beats in
+  if (jump && !player.jumped) { player.jumped = true; for (let beat = 0; beat < Number(jump[1]); beat++) if (options.work() === false) break; options.paint(); }
+  return { stop, start, get running() { return running; } };
+}
+function tidyTop(largest) {                                        // round the top of the axis up to 1, 2, 2.5 or 5 times a power of ten
+  const power = Math.pow(10, Math.floor(Math.log10(largest)));
+  for (const multiple of [1, 1.2, 1.6, 2, 2.4, 3, 4, 6, 8, 10]) if (multiple * power >= largest * 1.02) return multiple * power;
+  return 10 * power;
+}
+const seriesColor = (number) => `var(--s${number})`;
+const heatColor = (share) => `color-mix(in srgb, var(--s1) ${Math.round(Math.max(0, Math.min(1, share)) * 100)}%, var(--card))`;
+const heatInk = (share) => share > 0.55 ? 'var(--card)' : 'var(--ink)';
+
+// Testing and deep-link hook: page.html#press=buttonId clicks that button once the page has loaded.
+window.addEventListener('load', () => { const press = /[#&]press=([\w,-]+)/.exec(location.hash); if (press) for (const id of press[1].split(',')) { const target = document.getElementById(id); if (target) target.click(); } });
+
+// ---- The order history from Chapters 4 to 6 (pizza = 0, pineapple = 1, pepperoni = 2) ----
+const HISTORY_WORDS = ['pizza', 'pineapple', 'pepperoni'];
+const TRAINING_HISTORY = [
+  1, 0, 1, 0, 2, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0,
+  1, 0, 2, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 2, 0, 2, 0,
+  1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0,
+  1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0,
+  1, 0, 2, 0, 2, 0, 1, 0, 1, 0, 2, 0, 2, 0, 2, 0, 1, 0, 2, 0,
+  2, 0, 1, 0, 1, 0, 2, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0,
+  1, 0];
+const VALIDATION_HISTORY = [
+  1, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 2, 0,
+  1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 0, 2, 0, 2, 0, 2, 0,
+  1, 0];
+function softmaxOf(scores) {
+  const max = Math.max(...scores), raised = scores.map((score) => Math.exp(score - max)), total = raised.reduce((sum, value) => sum + value, 0);
+  return raised.map((value) => value / total);
+}
+
+// ---- The Chapter 5 and 6 network: 3 stat cards x 2 slots, 3 cards joined, 4 hidden neurons, 3 scores. 49 dials. ----
+const NET = { tokens: 3, slots: 2, context: 3, hidden: 4 };
+function buildFeatureNet(start, seed) {            // start: 'random' | 'same' | 'zero'
+  let state = (seed || 1) >>> 0;
+  const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
+  const fill = (count) => Array.from({ length: count }, () => start === 'random' ? (random() * 2 - 1) * 0.7 : start === 'same' ? 0.5 : 0);
+  const joined = NET.context * NET.slots;
+  return { statCards: Array.from({ length: NET.tokens }, () => fill(NET.slots)), hiddenWeights: Array.from({ length: NET.hidden }, () => fill(joined)),
+    hiddenBiases: new Array(NET.hidden).fill(0), outputWeights: Array.from({ length: NET.tokens }, () => fill(NET.hidden)), outputBiases: new Array(NET.tokens).fill(0) };
+}
+function forecastFor(net, contextTokens) {
+  const joinedRow = contextTokens.flatMap((token) => net.statCards[token]);
+  const sums = net.hiddenWeights.map((weights, neuron) => weights.reduce((total, weight, slot) => total + weight * joinedRow[slot], net.hiddenBiases[neuron]));
+  const hidden = sums.map((sum) => Math.max(0, sum));
+  const scores = net.outputWeights.map((weights, token) => weights.reduce((total, weight, neuron) => total + weight * hidden[neuron], net.outputBiases[token]));
+  return { joinedRow, sums, hidden, scores, forecast: softmaxOf(scores) };
+}
+function flashcards(history) {
+  const cards = [];
+  for (let position = NET.context; position < history.length; position++) cards.push({ context: history.slice(position - NET.context, position), next: history[position] });
+  return cards;
+}
+function emptyBlame() {
+  return { statCards: Array.from({ length: NET.tokens }, () => new Array(NET.slots).fill(0)), hiddenWeights: Array.from({ length: NET.hidden }, () => new Array(NET.context * NET.slots).fill(0)),
+    hiddenBiases: new Array(NET.hidden).fill(0), outputWeights: Array.from({ length: NET.tokens }, () => new Array(NET.hidden).fill(0)), outputBiases: new Array(NET.tokens).fill(0) };
+}
+function addBlame(net, card, blame, share) {      // Chapter 6's backward pass, written out for this one network
+  const run = forecastFor(net, card.context);
+  const scoreBlame = run.forecast.map((probability, token) => (probability - (token === card.next ? 1 : 0)) * share);     // forecast minus answer sheet
+  const hiddenBlame = new Array(NET.hidden).fill(0);
+  for (let token = 0; token < NET.tokens; token++) {
+    blame.outputBiases[token] += scoreBlame[token];
+    for (let neuron = 0; neuron < NET.hidden; neuron++) { blame.outputWeights[token][neuron] += scoreBlame[token] * run.hidden[neuron]; hiddenBlame[neuron] += scoreBlame[token] * net.outputWeights[token][neuron]; }
+  }
+  for (let neuron = 0; neuron < NET.hidden; neuron++) {
+    const sumBlame = run.sums[neuron] > 0 ? hiddenBlame[neuron] : 0;                                                  // the gate passes blame only when it was open
+    blame.hiddenBiases[neuron] += sumBlame;
+    for (let slot = 0; slot < run.joinedRow.length; slot++) {
+      blame.hiddenWeights[neuron][slot] += sumBlame * run.joinedRow[slot];
+      blame.statCards[card.context[Math.floor(slot / NET.slots)]][slot % NET.slots] += sumBlame * net.hiddenWeights[neuron][slot];
+    }
+  }
+  return -Math.log(run.forecast[card.next]);
+}
+function nudgeNet(net, blame, learningRate) {
+  let moved = 0;
+  for (const group of Object.keys(blame)) {
+    const walk = (values, blames) => { for (let index = 0; index < values.length; index++) { if (Array.isArray(values[index])) walk(values[index], blames[index]); else { if (blames[index] !== 0) moved++; values[index] -= learningRate * blames[index]; } } };
+    walk(net[group], blame[group]);
+  }
+  return moved;
+}
+function trainNetOnce(net, cards, learningRate) { const blame = emptyBlame(); for (const card of cards) addBlame(net, card, blame, 1 / cards.length); return nudgeNet(net, blame, learningRate); }
+function netLoss(net, cards) { return cards.reduce((total, card) => total - Math.log(forecastFor(net, card.context).forecast[card.next]), 0) / cards.length; }
+function cardDistance(net, first, second) { return Math.hypot(net.statCards[first][0] - net.statCards[second][0], net.statCards[first][1] - net.statCards[second][1]); }
+
+const HISTORIES = {
+  order: { tokens: TRAINING_HISTORY, note: 'The lesson’s order history. After pizza comes pineapple two times in three. One token back tells you everything there is to know.' },
+  alternating: { tokens: Array.from({ length: 122 }, (_, position) => position % 2 === 1 ? 0 : (position % 4 === 0 ? 1 : 2)),
+    note: 'A new kitchen that alternates: pineapple, pizza, pepperoni, pizza, pineapple … After pizza, the next topping is whichever one was not just used. The answer sits two tokens back.' },
+};
+const START_SEEDS = [6, 1, 2, 4, 3, 7, 5, 8];
+let historyName = 'order', startIndex = 0, cards, net, tableScores, stepsTaken, trail, cardTrail, nudgeReport = null;
+const tableForecast = (context) => softmaxOf(tableScores[context[context.length - 1]]);     // the table only reads the last token
+const tableLossNow = () => cards.reduce((total, card) => total - Math.log(tableForecast(card.context)[card.next]), 0) / cards.length;
+function tableStep(batch, learningRate) {
+  const blame = [0, 1, 2].map(() => [0, 0, 0]);
+  for (const card of batch) { const forecast = tableForecast(card.context), current = card.context[card.context.length - 1]; for (let next = 0; next < 3; next++) blame[current][next] += (forecast[next] - (next === card.next ? 1 : 0)) / batch.length; }
+  let moved = 0;
+  for (let current = 0; current < 3; current++) for (let next = 0; next < 3; next++) { if (blame[current][next] !== 0) moved++; tableScores[current][next] -= learningRate * blame[current][next]; }
+  return moved;
+}
+function distinctContexts() {
+  const seen = new Map();
+  for (const card of cards) { const key = card.context.join(','); if (!seen.has(key)) seen.set(key, { context: card.context, tally: [0, 0, 0] }); seen.get(key).tally[card.next]++; }
+  return [...seen.values()].map((entry) => ({ context: entry.context, usual: entry.tally.indexOf(Math.max(...entry.tally)) }));
+}
+function tableFloor() {
+  const tally = [0, 1, 2].map(() => [0, 0, 0]); for (const card of cards) tally[card.context[2]][card.next]++;
+  return cards.reduce((total, card) => { const row = tally[card.context[2]]; return total - Math.log(row[card.next] / (row[0] + row[1] + row[2])); }, 0) / cards.length;
+}
+function startOver() {
+  cards = flashcards(HISTORIES[historyName].tokens); net = buildFeatureNet('random', START_SEEDS[startIndex]); tableScores = [0, 1, 2].map(() => [0, 0, 0]);
+  stepsTaken = 0; trail = [{ step: 0, network: netLoss(net, cards), table: tableLossNow() }]; cardTrail = [net.statCards.map((card) => [...card])]; nudgeReport = null;
+}
+function oneNudge() {
+  const card = cards.find((candidate) => candidate.context[2] === 1) || cards[0];             // a flashcard whose last token is pineapple
+  const contexts = distinctContexts();
+  const before = contexts.map((entry) => ({ table: tableForecast(entry.context)[entry.usual], network: forecastFor(net, entry.context).forecast[entry.usual] }));
+  const tableMoved = tableStep([card], 0.5), blame = emptyBlame(); addBlame(net, card, blame, 1); const networkMoved = nudgeNet(net, blame, 0.5);
+  const after = contexts.map((entry) => ({ table: tableForecast(entry.context)[entry.usual], network: forecastFor(net, entry.context).forecast[entry.usual] }));
+  nudgeReport = { card, contexts, before, after, tableMoved, networkMoved };
+  stepsTaken++; trail.push({ step: stepsTaken, network: netLoss(net, cards), table: tableLossNow() }); cardTrail.push(net.statCards.map((one) => [...one]));
+}
+function trainBoth() {
+  tableStep(cards, 0.5); trainNetOnce(net, cards, 0.5); stepsTaken++;
+  trail.push({ step: stepsTaken, network: netLoss(net, cards), table: tableLossNow() }); cardTrail.push(net.statCards.map((card) => [...card]));
+  return stepsTaken < 400;
+}
+const words = (context) => context.map((token) => HISTORY_WORDS[token]).join(' ');
+const lossChart = lineChart(find('#lossChart'), { label: 'Training loss of the network and the table after each step', xLabel: 'steps taken', yPlaces: 2, width: 420, height: 250, rightRoom: 104 });
+function paintPlane() {
+  const svg = find('#plane'), namespace = 'http://www.w3.org/2000/svg';
+  const draw = (tag, attributes, text) => { const node = document.createElementNS(namespace, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); if (text) node.textContent = text; return node; };
+  const reach = Math.max(1.5, ...cardTrail.flat().flat().map(Math.abs)) * 1.15, toX = (value) => 180 + value / reach * 150, toY = (value) => 150 - value / reach * 125;
+  svg.replaceChildren(draw('line', { class: 'axis', x1: 30, x2: 330, y1: 150, y2: 150 }), draw('line', { class: 'axis', x1: 180, x2: 180, y1: 25, y2: 275 }), draw('text', { x: 332, y: 146, 'text-anchor': 'end' }, 'slot 0'), draw('text', { x: 184, y: 34 }, 'slot 1'));
+  HISTORY_WORDS.forEach((word, token) => {
+    const path = cardTrail.filter((_, index) => index % Math.ceil(cardTrail.length / 80) === 0 || index === cardTrail.length - 1).map((snapshot) => `${toX(snapshot[token][0]).toFixed(1)},${toY(snapshot[token][1]).toFixed(1)}`).join(' ');
+    svg.append(draw('polyline', { points: path, fill: 'none', stroke: seriesColor(token + 1), 'stroke-width': 1, opacity: 0.55 }));
+    const now = net.statCards[token];
+    svg.append(draw('circle', { cx: toX(now[0]), cy: toY(now[1]), r: 6, fill: seriesColor(token + 1), stroke: 'var(--card)', 'stroke-width': 2 }));
+    const onRight = toX(now[0]) > 200;
+    svg.append(draw('text', { class: 'end-label', x: toX(now[0]) + (onRight ? -10 : 10), y: toY(now[1]) + (token === 2 ? 16 : -8), 'text-anchor': onRight ? 'end' : 'start' }, word));
+  });
+}
+function paint() {
+  find('#historyNote').textContent = HISTORIES[historyName].note; find('#startName').textContent = `starting dials #${startIndex + 1} of ${START_SEEDS.length}`;
+  const sample = cards.find((candidate) => candidate.context[2] === 1) || cards[0];
+  find('#flashcard').replaceChildren(...sample.context.map((token) => make('span', { class: 'chip cool', text: HISTORY_WORDS[token] })), make('span', { class: 'chip hot', text: '→ ' + HISTORY_WORDS[sample.next] }));
+  if (!nudgeReport) { find('#nudgeTable').replaceChildren(); find('#nudgeVerdict').textContent = 'Before you press: predict. Which contexts will the table change its mind about? Which will the network?'; }
+  else {
+    const report = nudgeReport, moved = (from, to) => Math.abs(from - to) > 1e-12;
+    const cell = (from, to) => make('td', { class: moved(from, to) ? 'changed' : '', text: `${show(from)} → ${show(to)}` });
+    find('#nudgeTable').replaceChildren(make('tr', {}, ...['context', 'correct next', 'table: before → after', 'network: before → after'].map((name) => make('th', { text: name }))),
+      ...report.contexts.map((entry, row) => make('tr', {}, make('td', { text: words(entry.context) }), make('td', { text: HISTORY_WORDS[entry.usual] }), cell(report.before[row].table, report.after[row].table), cell(report.before[row].network, report.after[row].network))));
+    const tableRows = report.contexts.filter((_, row) => moved(report.before[row].table, report.after[row].table)).length, networkRows = report.contexts.filter((_, row) => moved(report.before[row].network, report.after[row].network)).length;
+    const hurt = report.contexts.filter((_, row) => report.after[row].network < report.before[row].network - 1e-12).length;
+    find('#nudgeVerdict').replaceChildren('The table moved ', make('b', { text: `${report.tableMoved} of 9 scores` }), `, all in one row, so ${tableRows} of ${report.contexts.length} contexts changed. The network moved `, make('b', { text: `${report.networkMoved} of 49 dials` }), ` and ${networkRows} of ${report.contexts.length} contexts changed: ${networkRows - hurt} got better, ${hurt} got worse. One example reached contexts it never mentioned.`);
+  }
+  paintPlane();
+  const pair = [[1, 2, 'pineapple to pepperoni'], [0, 1, 'pizza to pineapple'], [0, 2, 'pizza to pepperoni']];
+  find('#distances').replaceChildren(...pair.map(([first, second, name]) => make('div', { class: 'readout' }, make('div', { class: 'name', text: name }), make('div', { class: 'value', text: show(cardDistance(net, first, second)) }))));
+  const floor = tableFloor(), latest = trail[trail.length - 1];
+  lossChart.update([{ name: 'network', color: seriesColor(1), points: trail.map((entry) => [entry.step, entry.network]) }, { name: 'table', color: seriesColor(2), points: trail.map((entry) => [entry.step, entry.table]) }]);
+  find('#lossNote').textContent = `The best any one-token-back table can do on this history is ${show(floor, 4)}.`;
+  const cousins = cardDistance(net, 1, 2) < cardDistance(net, 0, 1) && cardDistance(net, 1, 2) < cardDistance(net, 0, 2);
+  find('#trainVerdict').replaceChildren(stepsTaken < 5 ? 'Press Play and watch the three points.' : make('span', {},
+    cousins ? make('b', { text: 'The cousins found each other. ' }) : 'The cards are still spreading out. ', cousins ? 'Pineapple and pepperoni are the two closest cards: both are toppings, used the same way, and nobody told the network that. ' : '',
+    historyName === 'order' ? `On this history the network (${show(latest.network, 4)}) cannot get below the best a table can do (${show(floor, 4)}): there is nothing beyond the last token to use.`
+      : (latest.network < floor - 0.05 ? `The network (${show(latest.network, 4)}) is now below the table’s floor of ${show(floor, 4)}. It is using a token the table cannot see.` : `The network (${show(latest.network, 4)}) has not beaten the table’s floor of ${show(floor, 4)}. Some starting dials never do: try New starting dials.`)));
+}
+for (const button of document.querySelectorAll('.history')) button.addEventListener('click', () => { historyName = button.dataset.history; for (const other of document.querySelectorAll('.history')) other.setAttribute('aria-pressed', String(other === button)); control.stop(); startOver(); paint(); });
+find('#newStart').addEventListener('click', () => { startIndex = (startIndex + 1) % START_SEEDS.length; control.stop(); startOver(); paint(); });
+find('#oneNudge').addEventListener('click', () => { control.stop(); oneNudge(); paint(); });
+startOver();
+const control = player({ playButton: '#play', stepButton: '#step', resetButton: '#reset', work: trainBoth, paint, reset: startOver, perFrame: () => 2 });
+paint();
+
+</script>
+</body>
+</html>

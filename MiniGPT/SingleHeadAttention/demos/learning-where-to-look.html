@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Where to Look</title>
+<!-- Project Strata, Chapter 7. One self-contained file: no network requests, nothing leaves this page. -->
+<style>
+  :root {
+    --paper: #f4f3ef; --card: #ffffff; --ink: #24292f; --muted: #67707b; --line: #d8d5cd; --grid: #ebe8e1;
+    --accent: #1f6feb; --accent-tint: #dbe9ff; --match: #b64a00; --match-tint: #ffe9d6; --mask: #eceae4;
+    --s1: #1f6feb; --s2: #b64a00; --s3: #8250df; --s4: #1a7f37;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+      --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+      --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+    --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+    --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); margin: 0; padding: 24px 20px 64px; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: var(--mono); font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 2px; text-wrap: balance; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; max-width: 70ch; }
+  .insight { border-left: 4px solid var(--match); background: var(--match-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 18px; max-width: 80ch; }
+  .insight b { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--match); display: block; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
+  .step h2 { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .step h2 .step-no { color: var(--accent); margin-right: 8px; }
+  .explain { color: var(--muted); font-size: 0.9rem; margin: 8px 0 12px; max-width: 80ch; }
+  .explain b, .explain code { color: var(--ink); }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .btn, .theme-btn, select, input[type="text"] { font-family: var(--mono); font-size: 0.85rem; padding: 7px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+  .btn, .theme-btn { cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn:disabled { color: var(--muted); cursor: default; border-color: var(--line); background: var(--mask); }
+  .theme-btn { border-color: var(--match); color: var(--match); white-space: nowrap; }
+  .theme-btn:hover { background: var(--match-tint); }
+  .btn:focus-visible, .theme-btn:focus-visible, select:focus-visible, input:focus-visible, svg:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  input[type="range"] { accent-color: var(--accent); width: 190px; }
+  .readouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .readout { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 132px; flex: 1 1 132px; max-width: 240px; }
+  .readout .name { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .readout .value { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .readout .more { font-size: 0.78rem; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 0.85rem; margin: 8px 0; }
+  .chip { border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; background: var(--card); white-space: pre; transition: background 0.25s, border-color 0.25s; }
+  .chip.hot { border-color: var(--match); background: var(--match-tint); }
+  .chip.cool { border-color: var(--accent); background: var(--accent-tint); }
+  .chip.faded { color: var(--muted); background: var(--mask); border-style: dashed; }
+  .bar-row { display: grid; grid-template-columns: var(--bar-label, 120px) 1fr 64px; gap: 10px; align-items: center; margin: 5px 0; font-family: var(--mono); font-size: 0.82rem; }
+  .bar-track { height: 14px; background: var(--mask); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); transition: width 0.25s; }
+  .bar-fill.second { background: var(--s2); } .bar-fill.third { background: var(--s3); }
+  .bar-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-row.star .name::after { content: " \2190  answer"; color: var(--match); font-weight: 700; }
+  table.num { border-collapse: collapse; font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  table.num th, table.num td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); }
+  table.num th { color: var(--muted); font-weight: 400; }
+  table.num th:first-child, table.num td:first-child { text-align: left; }
+  table.num td.changed { background: var(--match-tint); font-weight: 700; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .panel h3 { font-family: var(--mono); font-size: 0.8rem; margin: 0 0 6px; }
+  .note { font-size: 0.86rem; color: var(--muted); margin: 8px 0 0; max-width: 80ch; }
+  .verdict { font-family: var(--mono); font-size: 0.88rem; margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; }
+  .verdict b { color: var(--match); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--mono); font-size: 0.78rem; margin: 6px 0 2px; }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .chart { width: 100%; height: auto; display: block; }
+  .chart text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+  .chart .end-label { fill: var(--ink); }
+  .chart .axis { stroke: var(--line); stroke-width: 1; }
+  .chart .gridline { stroke: var(--grid); stroke-width: 1; }
+  .chart .reference { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+  .chart .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .cross { stroke: var(--muted); stroke-width: 1; }
+  .tip { position: absolute; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-family: var(--mono); font-size: 0.75rem; box-shadow: 0 2px 8px rgba(0,0,0,0.15); white-space: nowrap; z-index: 5; }
+  .chart-wrap { position: relative; }
+  details.numbers { margin-top: 6px; font-size: 0.82rem; }
+  details.numbers summary { cursor: pointer; color: var(--muted); font-family: var(--mono); font-size: 0.78rem; }
+  .heat { display: inline-grid; gap: 2px; font-family: var(--mono); font-size: 0.72rem; }
+  .heat .cell { width: 46px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 3px; font-variant-numeric: tabular-nums; }
+  .heat .cell.blocked { background: var(--mask); color: var(--muted); }
+  .heat .head { color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; }
+  .footnote { color: var(--muted); font-size: 0.82rem; margin-top: 18px; max-width: 80ch; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head">
+    <h1>Learning Where to Look</h1>
+    <button type="button" class="theme-btn" id="themeBtn"></button>
+  </div>
+  <p class="subtitle">In Chapter 3 you wrote the spotlight's scores by hand. Here the same next-token loss that trained your table writes them instead.</p>
+  <p class="insight"><b>What this page shows</b>The text supplies the correct next token and nothing else. No one labels where to look. Blame flows from the forecast, back through the blend, into the scores, and the head learns where to look as a side effect of being less surprised. What it stores is a procedure for reading the ticket, and the facts stay in the ticket.</p>
+  <section class="step">
+    <h2><span class="step-no">Step 1</span>One wrong guess, one nudge, by hand</h2>
+    <p class="explain">The smallest head there is: <b>one dial</b>. Two earlier positions hold a topping each. The dial is how much more the asking position scores the first one than the second. The blend of what it hears becomes its forecast. Everything starts even.</p>
+    <div class="chips" id="handTable"></div>
+    <div class="controls">
+      <button type="button" class="btn primary" id="handStep">Take one step</button>
+      <button type="button" class="btn" id="handReset">Reset</button>
+      <span class="field">The next token really was</span>
+      <button type="button" class="btn truth" data-truth="first" aria-pressed="true">pineapple</button>
+      <button type="button" class="btn truth" data-truth="second" aria-pressed="false">pepperoni</button>
+    </div>
+    <div class="two">
+      <div class="panel"><h3>Where the asking position looks</h3><div id="handLook" style="--bar-label: 190px"></div></div>
+      <div class="panel"><h3>Its forecast for the next token</h3><div id="handForecast" style="--bar-label: 150px"></div></div>
+    </div>
+    <p class="verdict" id="handChain"></p>
+    <div style="overflow-x:auto"><table class="num" id="handTrace" style="margin-top:10px"></table></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-no">Step 2</span>The real head: 457 dials, the same idea</h2>
+    <p class="explain">One attention head with learned token cards, position cards, and query, key and value projections. It trains on tickets where order A is always written first, graded only on the token after the question. Three pairs of toppings never share a training ticket. Plain gradient descent, learning rate 0.5.</p>
+    <div class="controls">
+      <button type="button" class="btn primary" id="play" aria-pressed="false">Play</button>
+      <button type="button" class="btn" id="step">One step</button>
+      <button type="button" class="btn" id="reset">Reset</button>
+    </div>
+    <div class="readouts" id="headReadouts"></div>
+    <div id="headChart"></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-no">Step 3</span>Ask it something</h2>
+    <p class="explain">Build a ticket. Nothing on this panel changes a dial: the head only reads. Train it in Step 2 first, then try the three probes.</p>
+    <div class="controls">
+      <label class="field">First order <select id="firstLabel"><option value="0">A</option><option value="1">B</option></select></label>
+      <label class="field">its topping <select id="firstTopping"></select></label>
+      <label class="field">second topping <select id="secondTopping"></select></label>
+      <label class="field">ask about <select id="askedLabel"><option value="0">A</option><option value="1">B</option></select></label>
+    </div>
+    <div class="controls">
+      <button type="button" class="btn" id="probeSwap">Swap the two toppings</button>
+      <button type="button" class="btn" id="probeUnseen">A pairing it never trained on</button>
+      <button type="button" class="btn" id="probeShuffle">Write order B first</button>
+    </div>
+    <div class="chips" id="ticketChips"></div>
+    <div class="two">
+      <div class="panel"><h3>Where the asking position looks</h3><div id="look" style="--bar-label: 190px"></div></div>
+      <div class="panel"><h3>Its forecast for the next token</h3><div id="forecast" style="--bar-label: 150px"></div></div>
+    </div>
+    <p class="verdict" id="probeVerdict"></p>
+  </section>
+  <p class="footnote">Step 1 uses a learning rate of 1 so the arithmetic is easy to follow: the first step moves the dial by exactly 0.25. Try the same learning rate on the real head in your own code and some starts blow up, which is where Chapter 9 picks up.</p>
+
+</main>
+<script>
+"use strict";
+// ---- Page helpers shared by every Project Strata animation ----
+const find = (selector, root = document) => root.querySelector(selector);
+function make(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name === 'class') element.className = value;
+    else if (name === 'text') element.textContent = value;
+    else if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else element.setAttribute(name, value);
+  }
+  for (const child of children.flat()) element.append(child);
+  return element;
+}
+const show = (number, places = 3) => Number.isFinite(number) ? number.toFixed(places) : 'not a number';
+const percent = (share, places = 1) => Number.isFinite(share) ? (share * 100).toFixed(places) + '%' : 'not a number';
+const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+(function themeButton() {
+  const button = find('#themeBtn'); if (!button) return;
+  const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const current = () => document.documentElement.getAttribute('data-theme') || (systemDark() ? 'dark' : 'light');
+  const label = () => { button.textContent = current() === 'dark' ? 'light theme' : 'dark theme'; };
+  button.addEventListener('click', () => { document.documentElement.setAttribute('data-theme', current() === 'dark' ? 'light' : 'dark'); label(); });
+  label();
+})();
+
+// Horizontal bars for a forecast or a set of weights. rows: [{name, value, star, tone}]
+function drawBars(host, rows, options = {}) {
+  host.replaceChildren(...rows.map((row) => {
+    const fill = make('div', { class: 'bar-fill' + (row.tone ? ' ' + row.tone : ''), style: `width:${Math.max(0, Math.min(1, row.value / (options.max || 1))) * 100}%` });
+    return make('div', { class: 'bar-row' + (row.star ? ' star' : ''), title: `${row.name}: ${options.asNumber ? show(row.value) : percent(row.value)}` },
+      make('span', { class: 'name', text: row.name }), make('div', { class: 'bar-track' }, fill),
+      make('span', { class: 'num', text: options.asNumber ? show(row.value) : percent(row.value) }));
+  }));
+}
+
+// A line chart. series: [{name, color, points: [[x, y], ...]}]. One y-axis, a legend, end labels, a crosshair and a table.
+function lineChart(host, options) {
+  const width = options.width || 640, height = options.height || 250, left = 46, right = options.rightRoom || 92, top = 12, bottom = 42;
+  const namespace = 'http://www.w3.org/2000/svg';
+  const draw = (tag, attributes) => { const node = document.createElementNS(namespace, tag); for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value); return node; };
+  const wrap = make('div', { class: 'chart-wrap' });
+  const legend = make('div', { class: 'legend' });
+  const svg = draw('svg', { viewBox: `0 0 ${width} ${height}`, class: 'chart', role: 'img', tabindex: '0', 'aria-label': options.label });
+  const tip = make('div', { class: 'tip', hidden: '' });
+  const table = make('details', { class: 'numbers' }, make('summary', { text: 'Show the numbers' }), make('div', {}));
+  wrap.append(svg, tip); host.replaceChildren(legend, wrap, table);
+  let latest = [], crossAt = null;
+  const paint = () => {
+    const series = latest; svg.replaceChildren();
+    const xMax = options.xMax || Math.max(1, ...series.flatMap((one) => one.points.map((point) => point[0])));
+    const xMin = options.xMin || 0;
+    const yMax = options.yMax || tidyTop(Math.max(0.001, ...series.flatMap((one) => one.points.map((point) => point[1]).filter(Number.isFinite))));
+    const toX = (x) => left + (x - xMin) / (xMax - xMin || 1) * (width - left - right), toY = (y) => top + (1 - Math.min(y, yMax) / yMax) * (height - top - bottom);
+    const yTicks = options.yTicks || [0, 1, 2, 3, 4].map((tick) => 'auto' + tick);
+    for (const mark of yTicks) {
+      const y = typeof mark === 'string' ? yMax * Number(mark.slice(4)) / 4 : mark, tick = y === 0 ? 0 : 1;
+      svg.append(draw('line', { class: tick === 0 ? 'axis' : 'gridline', x1: left, x2: width - right, y1: toY(y), y2: toY(y) }));
+      const text = draw('text', { x: left - 6, y: toY(y) + 4, 'text-anchor': 'end' }); text.textContent = y.toFixed(options.yPlaces ?? 2); svg.append(text);
+    }
+    const xTicks = options.xTicks || [xMin, (xMin + xMax) / 2, xMax];
+    for (const x of xTicks) { const text = draw('text', { x: toX(x), y: height - 24, 'text-anchor': 'middle' }); text.textContent = options.xNames ? options.xNames[x] : Math.round(x); svg.append(text); }
+    const axisName = draw('text', { x: (left + width - right) / 2, y: height - 6, 'text-anchor': 'middle' }); axisName.textContent = options.xLabel || ''; svg.append(axisName);
+    for (const reference of (options.references || [])) {
+      svg.append(draw('line', { class: 'reference', x1: left, x2: width - right, y1: toY(reference.value), y2: toY(reference.value) }));
+      const text = draw('text', { x: left + 4, y: toY(reference.value) + 13 }); text.textContent = reference.name; svg.append(text);
+    }
+    const ends = [];
+    for (const one of series) {
+      const good = one.points.filter((point) => Number.isFinite(point[1])); if (!good.length) continue;
+      svg.append(draw('polyline', { class: 'series', stroke: one.color, points: good.map((point) => `${toX(point[0]).toFixed(1)},${toY(point[1]).toFixed(1)}`).join(' ') }));
+      const last = good[good.length - 1];
+      svg.append(draw('circle', { cx: toX(last[0]), cy: toY(last[1]), r: 4, fill: one.color, stroke: 'var(--card)', 'stroke-width': 2 }));
+      ends.push({ name: one.name, y: toY(last[1]), x: toX(last[0]), value: last[1] });
+    }
+    ends.sort((a, b) => a.y - b.y);
+    for (let index = 1; index < ends.length; index++) if (ends[index].y - ends[index - 1].y < 13) ends[index].y = ends[index - 1].y + 13;
+    const overflow = ends.length ? ends[ends.length - 1].y - (height - bottom - 2) : 0;
+    if (overflow > 0) for (const end of ends) end.y -= overflow;
+    if (series.length <= 4 && options.endLabels !== false) for (const end of ends) { const text = draw('text', { class: 'end-label', x: Math.min(end.x + 8, width - right + 6), y: end.y + 4 }); text.textContent = `${end.name} ${end.value.toFixed(options.yPlaces ?? 2)}`; svg.append(text); }
+    if (options.marker && options.marker() !== null) { const at = options.marker(); svg.append(draw('line', { x1: toX(at), x2: toX(at), y1: top, y2: height - bottom, stroke: 'var(--match)', 'stroke-width': 2 })); }
+    if (crossAt !== null) {
+      svg.append(draw('line', { class: 'cross', x1: toX(crossAt), x2: toX(crossAt), y1: top, y2: height - bottom }));
+      for (const one of series) { const near = nearest(one.points, crossAt); if (near && Number.isFinite(near[1])) svg.append(draw('circle', { cx: toX(near[0]), cy: toY(near[1]), r: 4, fill: one.color, stroke: 'var(--card)', 'stroke-width': 2 })); }
+    }
+    legend.replaceChildren(...(series.length > 1 ? series.map((one) => make('span', { class: 'key' }, make('span', { class: 'swatch', style: `background:${one.color}` }), one.name)) : []));
+    svg._toData = (pixelX) => xMin + (pixelX - left) / (width - left - right) * (xMax - xMin);
+    svg._span = [xMin, xMax];
+  };
+  const nearest = (points, x) => points.reduce((best, point) => (!best || Math.abs(point[0] - x) < Math.abs(best[0] - x)) ? point : best, null);
+  const showTip = (x, pixelLeft) => {
+    crossAt = Math.max(svg._span[0], Math.min(svg._span[1], x)); paint();
+    const lines = latest.map((one) => { const near = nearest(one.points, crossAt); return near ? `${one.name}: ${show(near[1], options.yPlaces ?? 3)}` : ''; }).filter(Boolean);
+    const near = latest.length ? nearest(latest[0].points, crossAt) : null;
+    tip.replaceChildren(make('div', { text: `${options.xLabel || 'x'} ${options.xNames && near ? options.xNames[near[0]] : (near ? Math.round(near[0]) : '')}` }), ...lines.map((line) => make('div', { text: line })));
+    tip.hidden = false; tip.style.left = Math.min(pixelLeft + 12, wrap.clientWidth - 150) + 'px'; tip.style.top = '8px';
+  };
+  svg.addEventListener('pointermove', (event) => { const box = svg.getBoundingClientRect(); showTip(svg._toData((event.clientX - box.left) / box.width * width), event.clientX - box.left); });
+  svg.addEventListener('pointerleave', () => { crossAt = null; tip.hidden = true; paint(); });
+  svg.addEventListener('keydown', (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const step = (svg._span[1] - svg._span[0]) / 40 * (event.key === 'ArrowLeft' ? -1 : 1);
+    const next = (crossAt === null ? svg._span[0] : crossAt) + step; event.preventDefault();
+    showTip(next, (next - svg._span[0]) / (svg._span[1] - svg._span[0] || 1) * svg.getBoundingClientRect().width * 0.8);
+  });
+  svg.addEventListener('blur', () => { crossAt = null; tip.hidden = true; paint(); });
+  return {
+    update(series) {
+      latest = series; paint();
+      if (table.open) fillTable();
+    }
+  };
+  function fillTable() {
+    const xs = [...new Set(latest.flatMap((one) => one.points.map((point) => point[0])))].sort((a, b) => a - b);
+    const picked = xs.length > 24 ? xs.filter((_, index) => index % Math.ceil(xs.length / 24) === 0 || index === xs.length - 1) : xs;
+    const rows = picked.map((x) => make('tr', {}, make('td', { text: options.xNames ? options.xNames[x] : String(Math.round(x)) }), ...latest.map((one) => { const hit = one.points.find((point) => point[0] === x); return make('td', { text: hit ? show(hit[1], options.yPlaces ?? 3) : '' }); })));
+    table.lastElementChild.replaceChildren(make('table', { class: 'num' }, make('tr', {}, make('th', { text: options.xLabel || 'x' }), ...latest.map((one) => make('th', { text: one.name }))), ...rows));
+  }
+  table.addEventListener('toggle', () => { if (table.open) fillTable(); });
+}
+
+// Play / step / reset. work() does one unit of training or one animation beat and returns false when finished.
+function player(options) {
+  const playButton = options.playButton && find(options.playButton), stepButton = options.stepButton && find(options.stepButton), resetButton = options.resetButton && find(options.resetButton);
+  let running = false, handle = null;
+  const loop = () => {
+    if (!running) return;
+    let alive = true;
+    for (let repeat = 0; repeat < (options.perFrame ? options.perFrame() : 1) && alive; repeat++) alive = options.work() !== false;
+    options.paint();
+    if (!alive) { stop(); return; }
+    handle = options.delay ? setTimeout(loop, options.delay()) : requestAnimationFrame(loop);
+  };
+  const stop = () => { running = false; if (playButton) { playButton.textContent = options.playName || 'Play'; playButton.setAttribute('aria-pressed', 'false'); } };
+  const start = () => { running = true; playButton.textContent = 'Pause'; playButton.setAttribute('aria-pressed', 'true'); loop(); };
+  if (playButton) playButton.addEventListener('click', () => running ? stop() : start());
+  if (stepButton) stepButton.addEventListener('click', () => { stop(); options.work(); options.paint(); });
+  if (resetButton) resetButton.addEventListener('click', () => { stop(); options.reset(); options.paint(); });
+  const jump = /[#&]run=(\d+)/.exec(location.hash);                 // page.html#run=40 opens already 40 beats in
+  if (jump && !player.jumped) { player.jumped = true; for (let beat = 0; beat < Number(jump[1]); beat++) if (options.work() === false) break; options.paint(); }
+  return { stop, start, get running() { return running; } };
+}
+function tidyTop(largest) {                                        // round the top of the axis up to 1, 2, 2.5 or 5 times a power of ten
+  const power = Math.pow(10, Math.floor(Math.log10(largest)));
+  for (const multiple of [1, 1.2, 1.6, 2, 2.4, 3, 4, 6, 8, 10]) if (multiple * power >= largest * 1.02) return multiple * power;
+  return 10 * power;
+}
+const seriesColor = (number) => `var(--s${number})`;
+const heatColor = (share) => `color-mix(in srgb, var(--s1) ${Math.round(Math.max(0, Math.min(1, share)) * 100)}%, var(--card))`;
+const heatInk = (share) => share > 0.55 ? 'var(--card)' : 'var(--ink)';
+
+// Testing and deep-link hook: page.html#press=buttonId clicks that button once the page has loaded.
+window.addEventListener('load', () => { const press = /[#&]press=([\w,-]+)/.exec(location.hash); if (press) for (const id of press[1].split(',')) { const target = document.getElementById(id); if (target) target.click(); } });
+
+// ---- Tiny transformer engine shared by the Chapter 7, 9, 10 and 11 pages ----
+// Every number is a plain double. A "grid" is {rows, cols, v (values), g (blame)}.
+// The tape is a list of undo-steps: forward pushes one per operation, backward runs them in reverse.
+function makeRandom(seed) {
+  let state = seed >>> 0;
+  return function () {
+    state |= 0; state = state + 0x6D2B79F5 | 0;
+    let mixed = Math.imul(state ^ state >>> 15, 1 | state);
+    mixed = mixed + Math.imul(mixed ^ mixed >>> 7, 61 | mixed) ^ mixed;
+    return ((mixed ^ mixed >>> 14) >>> 0) / 4294967296;
+  };
+}
+function bellCurve(random) {
+  let first = 0; while (first === 0) first = random();
+  return Math.sqrt(-2 * Math.log(first)) * Math.cos(2 * Math.PI * random());
+}
+function grid(rows, cols) { return { rows, cols, v: new Float64Array(rows * cols), g: new Float64Array(rows * cols) }; }
+
+function lookUpRows(tape, table, rowNumbers) {
+  const out = grid(rowNumbers.length, table.cols), width = table.cols;
+  for (let position = 0; position < rowNumbers.length; position++)
+    for (let slot = 0; slot < width; slot++) out.v[position * width + slot] = table.v[rowNumbers[position] * width + slot];
+  tape.push(() => {
+    for (let position = 0; position < rowNumbers.length; position++)
+      for (let slot = 0; slot < width; slot++) table.g[rowNumbers[position] * width + slot] += out.g[position * width + slot];
+  });
+  return out;
+}
+function addGrids(tape, left, right) {
+  const out = grid(left.rows, left.cols);
+  for (let index = 0; index < out.v.length; index++) out.v[index] = left.v[index] + right.v[index];
+  tape.push(() => { for (let index = 0; index < out.v.length; index++) { left.g[index] += out.g[index]; right.g[index] += out.g[index]; } });
+  return out;
+}
+function weighAndAdd(tape, input, weights) {          // input rows x k, weights k x cols
+  const rows = input.rows, inner = input.cols, cols = weights.cols, out = grid(rows, cols);
+  for (let row = 0; row < rows; row++)
+    for (let mid = 0; mid < inner; mid++) {
+      const value = input.v[row * inner + mid]; if (value === 0) continue;
+      for (let col = 0; col < cols; col++) out.v[row * cols + col] += value * weights.v[mid * cols + col];
+    }
+  tape.push(() => {
+    for (let row = 0; row < rows; row++)
+      for (let mid = 0; mid < inner; mid++) {
+        const value = input.v[row * inner + mid]; let blame = 0;
+        for (let col = 0; col < cols; col++) {
+          const outBlame = out.g[row * cols + col];
+          blame += outBlame * weights.v[mid * cols + col];
+          weights.g[mid * cols + col] += value * outBlame;
+        }
+        input.g[row * inner + mid] += blame;
+      }
+  });
+  return out;
+}
+function matchScores(tape, queries, keys, scale) {     // every query row dotted with every key row
+  const rows = queries.rows, width = queries.cols, cols = keys.rows, out = grid(rows, cols);
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++) {
+      let sum = 0;
+      for (let slot = 0; slot < width; slot++) sum += queries.v[row * width + slot] * keys.v[col * width + slot];
+      out.v[row * cols + col] = sum * scale;
+    }
+  tape.push(() => {
+    for (let row = 0; row < rows; row++)
+      for (let col = 0; col < cols; col++) {
+        const blame = out.g[row * cols + col] * scale; if (blame === 0) continue;
+        for (let slot = 0; slot < width; slot++) {
+          queries.g[row * width + slot] += blame * keys.v[col * width + slot];
+          keys.g[col * width + slot] += blame * queries.v[row * width + slot];
+        }
+      }
+  });
+  return out;
+}
+function gate(tape, input) {
+  const out = grid(input.rows, input.cols);
+  for (let index = 0; index < out.v.length; index++) out.v[index] = input.v[index] > 0 ? input.v[index] : 0;
+  tape.push(() => { for (let index = 0; index < out.v.length; index++) if (input.v[index] > 0) input.g[index] += out.g[index]; });
+  return out;
+}
+function addBias(tape, input, bias) {
+  const out = grid(input.rows, input.cols), cols = input.cols;
+  for (let row = 0; row < input.rows; row++) for (let col = 0; col < cols; col++) out.v[row * cols + col] = input.v[row * cols + col] + bias.v[col];
+  tape.push(() => {
+    for (let row = 0; row < input.rows; row++) for (let col = 0; col < cols; col++) {
+      const blame = out.g[row * cols + col]; input.g[row * cols + col] += blame; bias.g[col] += blame;
+    }
+  });
+  return out;
+}
+function causalSoftmax(tape, scores) {                 // row i may only use columns 0..i
+  const size = scores.rows, out = grid(size, size);
+  for (let row = 0; row < size; row++) {
+    let max = -Infinity; for (let col = 0; col <= row; col++) if (scores.v[row * size + col] > max) max = scores.v[row * size + col];
+    let total = 0;
+    for (let col = 0; col <= row; col++) { const e = Math.exp(scores.v[row * size + col] - max); out.v[row * size + col] = e; total += e; }
+    for (let col = 0; col <= row; col++) out.v[row * size + col] /= total;
+  }
+  tape.push(() => {
+    for (let row = 0; row < size; row++) {
+      let dot = 0; for (let col = 0; col <= row; col++) dot += out.g[row * size + col] * out.v[row * size + col];
+      for (let col = 0; col <= row; col++) scores.g[row * size + col] += out.v[row * size + col] * (out.g[row * size + col] - dot);
+    }
+  });
+  return out;
+}
+function surprise(tape, scores, targets) {             // targets[position] < 0 means "not graded"
+  const rows = scores.rows, cols = scores.cols, forecast = grid(rows, cols);
+  let graded = 0; for (const target of targets) if (target >= 0) graded++;
+  let total = 0; const perPosition = new Array(rows).fill(null);
+  for (let row = 0; row < rows; row++) {
+    let max = -Infinity; for (let col = 0; col < cols; col++) if (scores.v[row * cols + col] > max) max = scores.v[row * cols + col];
+    let sum = 0;
+    for (let col = 0; col < cols; col++) { const e = Math.exp(scores.v[row * cols + col] - max); forecast.v[row * cols + col] = e; sum += e; }
+    for (let col = 0; col < cols; col++) forecast.v[row * cols + col] /= sum;
+    if (targets[row] >= 0) { perPosition[row] = -Math.log(forecast.v[row * cols + targets[row]]); total += perPosition[row]; }
+  }
+  tape.push(() => {
+    for (let row = 0; row < rows; row++) {
+      if (targets[row] < 0) continue;
+      for (let col = 0; col < cols; col++) scores.g[row * cols + col] += (forecast.v[row * cols + col] - (col === targets[row] ? 1 : 0)) / graded;
+    }
+  });
+  return { loss: total / graded, forecast, perPosition };
+}
+
+// ---- The model: cards for tokens and positions, then blocks, then a read-out ----
+function buildModel(shape, seed) {
+  // shape: {vocabulary, window, width, heads, blocks, feedForward (0 = no feed-forward part)}
+  const random = makeRandom(seed), dials = [];
+  const fresh = (name, rows, cols, spread) => {
+    const made = grid(rows, cols); made.name = name;
+    for (let index = 0; index < made.v.length; index++) made.v[index] = spread * bellCurve(random);
+    dials.push(made); return made;
+  };
+  const width = shape.width, headWidth = width / shape.heads;
+  const model = { shape, dials, blocks: [] };
+  model.tokenCards = fresh('tokenCards', shape.vocabulary, width, shape.cardSpread || 0.5);
+  model.positionCards = fresh('positionCards', shape.window, width, shape.cardSpread || 0.5);
+  for (let block = 0; block < shape.blocks; block++) {
+    const heads = [];
+    for (let head = 0; head < shape.heads; head++) heads.push({
+      query: fresh(`b${block}h${head}.query`, width, headWidth, 1 / Math.sqrt(width)),
+      key: fresh(`b${block}h${head}.key`, width, headWidth, 1 / Math.sqrt(width)),
+      value: fresh(`b${block}h${head}.value`, width, headWidth, 1 / Math.sqrt(width)),
+      out: fresh(`b${block}h${head}.out`, headWidth, width, 1 / Math.sqrt(headWidth)),
+    });
+    const part = { heads };
+    if (shape.feedForward > 0) {
+      part.inWeights = fresh(`b${block}.inWeights`, width, shape.feedForward, 1 / Math.sqrt(width));
+      part.inBias = fresh(`b${block}.inBias`, 1, shape.feedForward, 0);
+      part.outWeights = fresh(`b${block}.outWeights`, shape.feedForward, width, 1 / Math.sqrt(shape.feedForward));
+      part.outBias = fresh(`b${block}.outBias`, 1, width, 0);
+    }
+    model.blocks.push(part);
+  }
+  model.readOut = fresh('readOut', width, shape.vocabulary, 1 / Math.sqrt(width));
+  model.readOutBias = fresh('readOutBias', 1, shape.vocabulary, 0);
+  return model;
+}
+function runModel(model, tokens, tape, trace) {
+  const positions = tokens.map((_, position) => position);
+  let stream = addGrids(tape, lookUpRows(tape, model.tokenCards, tokens), lookUpRows(tape, model.positionCards, positions));
+  const attention = []; let blockNumber = 0;
+  const record = (name, moves) => { if (trace) trace.push({ name, moves, values: stream.v.slice(), width: stream.cols }); };
+  record('cards in', false);
+  for (const part of model.blocks) {
+    blockNumber++;
+    let moved = null; const perHead = [];
+    for (const head of part.heads) {
+      const queries = weighAndAdd(tape, stream, head.query), keys = weighAndAdd(tape, stream, head.key), values = weighAndAdd(tape, stream, head.value);
+      const weights = causalSoftmax(tape, matchScores(tape, queries, keys, 1 / Math.sqrt(head.query.cols)));
+      const blended = weighAndAdd(tape, weighAndAdd(tape, weights, values), head.out);
+      perHead.push(weights);
+      moved = moved ? addGrids(tape, moved, blended) : blended;
+    }
+    attention.push(perHead);
+    stream = addGrids(tape, stream, moved);                       // residual: add what attention moved in
+    record(`block ${blockNumber}: attention`, true);
+    if (part.inWeights) {
+      const hidden = gate(tape, addBias(tape, weighAndAdd(tape, stream, part.inWeights), part.inBias));
+      stream = addGrids(tape, stream, addBias(tape, weighAndAdd(tape, hidden, part.outWeights), part.outBias)); // residual again
+      record(`block ${blockNumber}: feed-forward`, false);
+    }
+  }
+  const scores = addBias(tape, weighAndAdd(tape, stream, model.readOut), model.readOutBias);
+  return { scores, attention };
+}
+function clearBlame(model) { for (const dial of model.dials) dial.g.fill(0); }
+function trainStep(model, examples, optimizer) {
+  // examples: [{tokens, targets}]. One step = blame averaged over every example, then one nudge.
+  clearBlame(model); let lossSum = 0;
+  for (const example of examples) {
+    const tape = [];
+    const { scores } = runModel(model, example.tokens, tape);
+    const graded = surprise(tape, scores, example.targets);
+    lossSum += graded.loss;
+    for (let step = tape.length - 1; step >= 0; step--) tape[step]();
+  }
+  const share = 1 / examples.length;
+  optimizer.step(model, share);
+  return lossSum * share;
+}
+function plainDescent(learningRate) {
+  return { step(model, share) { for (const dial of model.dials) for (let index = 0; index < dial.v.length; index++) dial.v[index] -= learningRate * dial.g[index] * share; } };
+}
+function adam(learningRate) {
+  const memory = new Map(); let count = 0;
+  return {
+    step(model, share) {
+      count++;
+      for (const dial of model.dials) {
+        if (!memory.has(dial)) memory.set(dial, { mean: new Float64Array(dial.v.length), spread: new Float64Array(dial.v.length) });
+        const kept = memory.get(dial);
+        for (let index = 0; index < dial.v.length; index++) {
+          const blame = dial.g[index] * share;
+          kept.mean[index] = 0.9 * kept.mean[index] + 0.1 * blame;
+          kept.spread[index] = 0.999 * kept.spread[index] + 0.001 * blame * blame;
+          const meanFixed = kept.mean[index] / (1 - Math.pow(0.9, count)), spreadFixed = kept.spread[index] / (1 - Math.pow(0.999, count));
+          dial.v[index] -= learningRate * meanFixed / (Math.sqrt(spreadFixed) + 1e-8);
+        }
+      }
+    }
+  };
+}
+function evaluate(model, examples) {
+  let lossSum = 0, right = 0, graded = 0;
+  for (const example of examples) {
+    const { scores } = runModel(model, example.tokens, []);
+    const result = surprise([], scores, example.targets);
+    lossSum += result.loss;
+    for (let position = 0; position < example.targets.length; position++) {
+      if (example.targets[position] < 0) continue;
+      graded++; let best = 0;
+      for (let col = 1; col < scores.cols; col++) if (result.forecast.v[position * scores.cols + col] > result.forecast.v[position * scores.cols + best]) best = col;
+      if (best === example.targets[position]) right++;
+    }
+  }
+  return { loss: lossSum / examples.length, accuracy: right / graded };
+}
+function readForecast(model, tokens, position, trace) {   // run forward only and read one position's forecast
+  const run = runModel(model, tokens, [], trace), cols = run.scores.cols, row = Array.from(run.scores.v.slice(position * cols, (position + 1) * cols));
+  const max = Math.max(...row), raised = row.map((score) => Math.exp(score - max)), total = raised.reduce((sum, value) => sum + value, 0);
+  const forecast = raised.map((value) => value / total);
+  return { forecast, pick: forecast.indexOf(Math.max(...forecast)), attention: run.attention, scores: row };
+}
+function loadDials(model, saved) { model.dials.forEach((dial, which) => dial.v.set(saved[which])); return model; }
+function saveDials(model, places) { return model.dials.map((dial) => Array.from(dial.v, (value) => Number(value.toFixed(places)))); }
+function countDials(model) { let total = 0; for (const dial of model.dials) total += dial.v.length; return total; }
+
+// ---- The ticket world shared by the attention pages ----
+const LABELS = ['A', 'B'];
+const TOPPINGS = ['pineapple', 'pepperoni', 'olive', 'mushroom', 'onion', 'basil'];
+const WORDS = [...LABELS, ...TOPPINGS, '?'];
+const ASK = WORDS.indexOf('?');
+const toppingNumber = (name) => WORDS.indexOf(name);
+// A ticket: first label, its topping, second label, its topping, the ask marker, the label asked about.
+function makeTicket(firstLabel, firstTopping, secondTopping, askedLabel) {
+  const secondLabel = 1 - firstLabel;
+  const tokens = [firstLabel, firstTopping, secondLabel, secondTopping, ASK, askedLabel];
+  const answer = askedLabel === firstLabel ? firstTopping : secondTopping;
+  return { tokens, answer, targets: [-1, -1, -1, -1, -1, answer], firstLabel, firstTopping, secondTopping, askedLabel };
+}
+// Pairs of toppings that never share a training ticket (held out in both orders).
+const HELD_OUT_PAIRS = [['pineapple', 'olive'], ['pepperoni', 'basil'], ['mushroom', 'onion']];
+function isHeldOut(firstTopping, secondTopping) {
+  const first = WORDS[firstTopping], second = WORDS[secondTopping];
+  return HELD_OUT_PAIRS.some(([left, right]) => (left === first && right === second) || (left === second && right === first));
+}
+function allTickets(options) {
+  // options.shuffled: may label B come first?   options.askFirstOnly: is the question always about the first order?
+  const seen = [], unseen = [];
+  for (const firstLabel of (options.shuffled ? [0, 1] : [0]))
+    for (let first = 0; first < TOPPINGS.length; first++)
+      for (let second = 0; second < TOPPINGS.length; second++) {
+        if (first === second) continue;
+        for (const askedLabel of [0, 1]) {
+          const ticket = makeTicket(firstLabel, toppingNumber(TOPPINGS[first]), toppingNumber(TOPPINGS[second]), askedLabel);
+          (isHeldOut(ticket.firstTopping, ticket.secondTopping) ? unseen : seen).push(ticket);
+        }
+      }
+  return { seen, unseen };
+}
+
+// ---------------- Step 1: one dial, by hand ----------------
+let handDial, handTruth = 'first', handRows;
+function handState(dial) {
+  const lookFirst = 1 / (1 + Math.exp(-dial));                 // softmax over two scores whose gap is the dial
+  const forecastGap = lookFirst - (1 - lookFirst);              // the blend: one slot per topping
+  const chanceFirst = 1 / (1 + Math.exp(-forecastGap));         // softmax over the two toppings
+  return { lookFirst, chanceFirst };
+}
+function handBlame(dial, truth) {
+  const state = handState(dial), chance = truth === 'first' ? state.chanceFirst : 1 - state.chanceFirst;
+  const lossPerForecastGap = truth === 'first' ? -(1 - chance) : (1 - chance);    // forecast minus answer sheet
+  const forecastGapPerLook = 2, lookPerDial = state.lookFirst * (1 - state.lookFirst);
+  return { ...state, chance, loss: -Math.log(chance), lossPerForecastGap, forecastGapPerLook, lookPerDial, blame: lossPerForecastGap * forecastGapPerLook * lookPerDial };
+}
+function handStart() { handDial = 0; const now = handBlame(0, handTruth); handRows = [{ step: 0, dial: 0, look: now.lookFirst, chance: now.chance, loss: now.loss }]; }
+function handNudge() {
+  handDial -= 1 * handBlame(handDial, handTruth).blame;        // learning rate 1
+  const now = handBlame(handDial, handTruth); handRows.push({ step: handRows.length, dial: handDial, look: now.lookFirst, chance: now.chance, loss: now.loss });
+}
+function paintHand() {
+  const now = handBlame(handDial, handTruth), truthName = handTruth === 'first' ? 'pineapple' : 'pepperoni';
+  find('#handTable').replaceChildren(make('span', { class: 'chip', text: 'position 1: pineapple' }), make('span', { class: 'chip', text: 'position 3: pepperoni' }), make('span', { class: 'chip hot', text: 'asking position' }), make('span', { class: 'chip cool', text: `the dial = ${show(handDial)}` }));
+  drawBars(find('#handLook'), [{ name: 'position 1 (pineapple)', value: now.lookFirst }, { name: 'position 3 (pepperoni)', value: 1 - now.lookFirst }]);
+  drawBars(find('#handForecast'), [{ name: 'pineapple', value: now.chanceFirst, star: handTruth === 'first', tone: 'second' }, { name: 'pepperoni', value: 1 - now.chanceFirst, star: handTruth === 'second', tone: 'second' }]);
+  find('#handChain').replaceChildren(`Surprise at ${truthName}: ${show(now.loss, 4)}. Blame on the dial = `, make('b', { text: `${show(now.lossPerForecastGap)} × ${now.forecastGapPerLook} × ${show(now.lookPerDial)} = ${show(now.blame)}` }),
+    ' (forecast minus answer sheet, times how the blend follows the look, times how the look follows the dial). ', `One step would move the dial to ${show(handDial - now.blame)}. Nobody said “look at position ${handTruth === 'first' ? 1 : 3}”: only “the next token was ${truthName}”.`);
+  find('#handTrace').replaceChildren(make('tr', {}, ...['step', 'the dial', 'look at position 1', `chance of ${truthName}`, 'loss'].map((name) => make('th', { text: name }))),
+    ...handRows.slice(-8).map((row) => make('tr', {}, make('td', { text: String(row.step) }), make('td', { text: show(row.dial) }), make('td', { text: percent(row.look) }), make('td', { text: percent(row.chance) }), make('td', { text: show(row.loss, 4) }))));
+}
+find('#handStep').addEventListener('click', () => { handNudge(); paintHand(); });
+find('#handReset').addEventListener('click', () => { handStart(); paintHand(); });
+for (const button of document.querySelectorAll('.truth')) button.addEventListener('click', () => { handTruth = button.dataset.truth; for (const other of document.querySelectorAll('.truth')) other.setAttribute('aria-pressed', String(other === button)); handStart(); paintHand(); });
+
+// ---------------- Step 2: the real head ----------------
+const HEAD_SHAPE = { vocabulary: WORDS.length, window: 6, width: 8, heads: 1, blocks: 1, feedForward: 0 };
+const { seen, unseen } = allTickets({ shuffled: false });
+let head, descent, headSteps, headTrail;
+const dialFingerprint = () => head.dials.reduce((total, dial) => total + dial.v.reduce((sum, value) => sum + Math.abs(value), 0), 0);
+const rightSpot = (ticket) => ticket.askedLabel === ticket.firstLabel ? 1 : 3;
+function measureHead() {
+  const onSeen = evaluate(head, seen), onUnseen = evaluate(head, unseen);
+  const lookRight = seen.reduce((total, ticket) => total + runModel(head, ticket.tokens, []).attention[0][0].v[5 * 6 + rightSpot(ticket)], 0) / seen.length;
+  return { step: headSteps, seen: onSeen, unseen: onUnseen, lookRight };
+}
+function headStart() { head = buildModel(HEAD_SHAPE, 1); descent = plainDescent(0.5); headSteps = 0; headTrail = [measureHead()]; }
+function headWork() { trainStep(head, seen, descent); headSteps++; headTrail.push(measureHead()); return headSteps < 250; }
+const headChart = lineChart(find('#headChart'), { label: 'Loss of the head on training tickets and on tickets with never-seen pairings', xLabel: 'steps taken', yPlaces: 2, height: 240, rightRoom: 170 });
+
+// ---------------- Step 3: ask it something ----------------
+for (const id of ['#firstTopping', '#secondTopping']) find(id).replaceChildren(...TOPPINGS.map((name) => make('option', { value: String(toppingNumber(name)), text: name })));
+find('#secondTopping').value = String(toppingNumber('pepperoni'));
+let lastProbe = '';
+function currentTicket() {
+  const first = Number(find('#firstTopping').value); let second = Number(find('#secondTopping').value);
+  if (second === first) { second = toppingNumber(TOPPINGS[(TOPPINGS.indexOf(WORDS[first]) + 1) % TOPPINGS.length]); find('#secondTopping').value = String(second); }
+  return makeTicket(Number(find('#firstLabel').value), first, second, Number(find('#askedLabel').value));
+}
+function paintHead() {
+  const latest = headTrail[headTrail.length - 1];
+  const cards = [['steps taken', headSteps, countDials(head) + ' dials'], ['right on training tickets', percent(latest.seen.accuracy, 0), `${seen.length} tickets, order A first`],
+    ['right on never-seen pairings', percent(latest.unseen.accuracy, 0), `${unseen.length} tickets it never trained on`], ['looking at the right topping', percent(latest.lookRight, 0), 'average weight, never graded']];
+  find('#headReadouts').replaceChildren(...cards.map(([name, value, more]) => make('div', { class: 'readout' }, make('div', { class: 'name', text: name }), make('div', { class: 'value', text: value }), make('div', { class: 'more', text: more }))));
+  headChart.update([{ name: 'training tickets', color: seriesColor(1), points: headTrail.map((entry) => [entry.step, entry.seen.loss]) }, { name: 'never-seen pairings', color: seriesColor(2), points: headTrail.map((entry) => [entry.step, entry.unseen.loss]) }]);
+  const ticket = currentTicket(), read = readForecast(head, ticket.tokens, 5), weights = read.attention[0][0];
+  find('#ticketChips').replaceChildren(...ticket.tokens.map((token, position) => make('span', { class: 'chip' + (position === 5 ? ' hot' : ''), text: `${position}: ${WORDS[token]}` })), make('span', { class: 'chip cool', text: 'should say ' + WORDS[ticket.answer] }));
+  drawBars(find('#look'), ticket.tokens.map((token, position) => ({ name: `position ${position} (${WORDS[token]})`, value: weights.v[5 * 6 + position] })));
+  const ranked = read.forecast.map((share, token) => ({ name: WORDS[token], value: share, star: token === ticket.answer, tone: 'second' })).sort((a, b) => b.value - a.value).slice(0, 4);
+  drawBars(find('#forecast'), ranked);
+  const right = read.pick === ticket.answer, seenBefore = !isHeldOut(ticket.firstTopping, ticket.secondTopping) && ticket.firstLabel === 0;
+  find('#probeVerdict').replaceChildren(headSteps < 30 ? 'The head has barely trained. Its forecast is close to a guess. Go back to Step 2 and press Play.' : make('span', {},
+    make('b', { text: right ? 'Right. ' : 'Wrong. ' }), `It says ${WORDS[read.pick]} with ${percent(read.forecast[read.pick], 0)}. `,
+    ticket.firstLabel === 1 ? (right ? '' : 'With order B written first, it still looks where order A’s topping used to be. It learned a spot for each label, not how to find a label. One head cannot do better: Chapter 9 shows why and fixes it.')
+      : (seenBefore ? 'This ticket was in its training set. ' : 'These two toppings never shared a training ticket, and it still answers: it did not memorize tickets. '),
+    lastProbe === 'swap' ? `The dials did not change (fingerprint ${show(dialFingerprint(), 6)}), yet the answer followed the ticket.` : ''));
+}
+for (const id of ['#firstLabel', '#firstTopping', '#secondTopping', '#askedLabel']) find(id).addEventListener('change', () => { lastProbe = ''; paintHead(); });
+find('#probeSwap').addEventListener('click', () => { const first = find('#firstTopping').value; find('#firstTopping').value = find('#secondTopping').value; find('#secondTopping').value = first; lastProbe = 'swap'; paintHead(); });
+find('#probeUnseen').addEventListener('click', () => { find('#firstLabel').value = '0'; find('#firstTopping').value = String(toppingNumber('pineapple')); find('#secondTopping').value = String(toppingNumber('olive')); lastProbe = 'unseen'; paintHead(); });
+find('#probeShuffle').addEventListener('click', () => { find('#firstLabel').value = '1'; lastProbe = 'shuffle'; paintHead(); });
+handStart(); headStart();
+player({ playButton: '#play', stepButton: '#step', resetButton: '#reset', work: headWork, paint: paintHead, reset: headStart });
+paintHand(); paintHead();
+
+</script>
+</body>
+</html>
