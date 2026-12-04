@@ -17,8 +17,8 @@ Social context is not confined to one final lecture. Each technical chapter incl
 | 4 | Does optimizing frequency reward truth, popularity, or merely repetition? |
 | 5 | What relationships might embeddings encode unintentionally? |
 | 6 | Who is excluded when only mathematically sophisticated explanations are treated as rigorous? |
-| 7 | How do hardware and runtime constraints affect who can participate? |
-| 8 | Can an attention visualization create a false sense of interpretability? |
+| 7 | Can an attention visualization create a false sense of interpretability? |
+| 8 | How do hardware and runtime constraints affect who can participate? |
 | 9 | Does a larger model necessarily represent a better educational result? |
 | 10 | When does generation become memorization or reproduction? |
 | 11 | How might generated text misrepresent a community, author, or scientific source? |

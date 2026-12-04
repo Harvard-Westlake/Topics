@@ -19,7 +19,7 @@
 
 Stretch work adds limited bonus credit or substitutes for selected reflection components. It should not allow students with stronger hardware to dominate grades.
 
-A short code-reading interview can be useful for Chapters 6, 8, and 9. Students explain one method chosen by the instructor rather than presenting a rehearsed overview.
+A short code-reading interview can be useful for Chapters 6, 7, and 9. Students explain one method chosen by the instructor rather than presenting a rehearsed overview.
 
 ## <font color="#388bfd">Capstone (Chapter 11)</font>
 

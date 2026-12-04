@@ -1,9 +1,7 @@
 <div align="center">
 
 # Patterns Become Tokens
-*<font color="#8b949e">Build a Byte Pair Encoding tokenizer — teach the machine its first symbols</font>*
-
-<font color="#a371f7">Learning</font>
+*<font color="#8b949e">A tokenizer turns text into a list of numbered symbols, and Byte Pair Encoding builds those symbols by gluing together the pair of neighbors that appears most often.</font>*
 
 </div>
 
@@ -64,19 +62,19 @@ This method quietly removes three problems that have nothing to do with the algo
 
 1. **File input.** `Files.readAllBytes` reads an entire file into memory in one call. You never touch streams or readers.
 2. **Signed Java bytes.** Java's `byte` type runs from −128 to 127, so a byte like `0xE9` (part of the UTF-8 encoding of `é`) shows up as a *negative* number. `Byte.toUnsignedInt` converts every byte to its true value from 0 through 255.
-3. **Token identifiers outgrow bytes.** Every merge invents a new token, and the first one is numbered 256 — already too large for a byte. Storing tokens as `int` from the start means merging never requires a change of representation.
+3. **Token identifiers outgrow bytes.** Every merge invents a new token, and the first one is numbered 256, already too large for a byte. Storing tokens as `int` from the start means merging never requires a change of representation.
 
 Each file becomes its own entry in `documents`, and the lists are never concatenated. That matters: the last byte of one report and the first byte of the next were never actually next to each other, so they must never be counted as a pair.
 
 Beyond loading, the starter provides three more pieces of scaffolding:
 
-- **`vocabularySize()`** — returns `nextTokenId`: 256 byte tokens plus the merges *actually performed*. Calling `train(256)` does **not** guarantee a vocabulary of 512, because training stops early when no pair occurs at least twice. Downstream code must ask the tokenizer for its vocabulary size, never assume it.
-- **The `MergeRule` record and `getMergeRules()`** — the ordered log of what training learned. Part 2 fills it in; the section below explains why it is the tokenizer's most important product.
-- **`encode` and `decode` stubs** — empty for now, waiting on the merge-rule log. `decode` is this week's stretch goal; `encode` becomes necessary the moment experiments must tokenize text the trainer never saw.
+- **`vocabularySize()`:** returns `nextTokenId`: 256 byte tokens plus the merges *actually performed*. Calling `train(256)` does **not** guarantee a vocabulary of 512, because training stops early when no pair occurs at least twice. Downstream code must ask the tokenizer for its vocabulary size, never assume it.
+- **The `MergeRule` record and `getMergeRules()`:** the ordered list of what training learned. Part 2 fills it in; the section below explains why it is the tokenizer's most important product.
+- **`encode` and `decode` stubs:** empty for now, waiting on the list of merge rules. Filling them in is this week's stretch goal, and `encode` becomes necessary the moment experiments must tokenize text the trainer never saw.
 
 ## <font color="#388bfd">Your Task: Two Parts</font>
 
-The entire assignment is two methods. Everything else — loading, the training loop, access to the documents — is already written.
+The entire assignment is two methods. Everything else (loading, the training loop, access to the documents) is already written.
 
 ```java
 // PART 1:
@@ -101,7 +99,7 @@ public void train(int merges) {
 }
 ```
 
-### <font color="#79c0ff">Part 1 — count adjacent pairs</font>
+### <font color="#79c0ff">Part 1 - count adjacent pairs</font>
 
 Walk every document and count how many times each adjacent pair occurs, across all documents combined. For a single document
 
@@ -116,15 +114,15 @@ the correct counts are:
 (98, 97) -> 1
 ```
 
-The `Pair` record in the starter code already works as a `HashMap` key — records get `equals` and `hashCode` for free.
+The `Pair` record in the starter code already works as a `HashMap` key: records get `equals` and `hashCode` for free.
 
-### <font color="#79c0ff">Part 2 — merge the most frequent pair</font>
+### <font color="#79c0ff">Part 2 - merge the most frequent pair</font>
 
 One call performs one merge, following these rules:
 
 1. Count all pairs using Part 1.
 2. Select the winning pair **deterministically**: prefer the larger count; if counts tie, prefer the smaller left token identifier; if those also tie, prefer the smaller right token identifier.
-3. If no pair occurs at least **twice**, return `false` — there is nothing worth merging, and `train` will stop.
+3. If no pair occurs at least **twice**, return `false`: there is nothing worth merging, and `train` will stop.
 4. Claim a new token identifier with `nextTokenId++`. The first merge creates token 256, the second 257, and so on.
 5. Record what was learned: append `new MergeRule(left, right, newToken)` to `mergeRules`.
 6. In **every** document, replace each non-overlapping occurrence of the pair with the new token, scanning left to right.
@@ -142,24 +140,24 @@ is `(97, 98)`, the merge assigns `256 = (97, 98)` and produces:
 [256, 256, 99]
 ```
 
-**Non-overlapping, left to right.** In `[97, 97, 97]`, Part 1 counts `(97, 97)` twice — positions 0–1 and 1–2. But the merge produces `[256, 97]`, not `[256, 256]`: once the first two tokens are consumed by a replacement, the middle `97` is gone, so the second occurrence no longer exists.
+**Non-overlapping, left to right.** In `[97, 97, 97]`, Part 1 counts `(97, 97)` twice: positions 0–1 and 1–2. But the merge produces `[256, 97]`, not `[256, 256]`: once the first two tokens are consumed by a replacement, the middle `97` is gone, so the second occurrence no longer exists.
 
-> **Warning:** The lists hold `Integer` objects. Comparing a list element to an `int` such as `best.left()` works, because Java unboxes the `Integer`. Comparing two list elements to each other with `==` does **not** work reliably — it compares object references, and it happens to succeed for values under 128 and fail above. Use `int` values or `.equals` in comparisons.
+> **Warning:** The lists hold `Integer` objects. Comparing a list element to an `int` such as `best.left()` works, because Java unboxes the `Integer`. Comparing two list elements to each other with `==` does **not** work reliably: it compares object references, and it happens to succeed for values under 128 and fail above. Use `int` values or `.equals` in comparisons.
 
 ### <font color="#79c0ff">Why ties must break deterministically</font>
 
-Suppose `(97, 98)` and `(32, 101)` both occur five times, and nothing occurs six. Which merges first? If your answer is "whichever the loop happens to see first," your tokenizer is built on sand: the counts live in a `HashMap`, and `HashMap` iteration order is **unspecified** — it can differ between two correct programs, and even between runs. Two students could train on the identical file, both implement everything "correctly," and produce different vocabularies. A saved experiment could stop being reproducible.
+Suppose `(97, 98)` and `(32, 101)` both occur five times, and nothing occurs six. Which merges first? If your answer is "whichever the loop happens to see first," your tokenizer is built on sand: the counts live in a `HashMap`, and `HashMap` iteration order is **unspecified**. It can differ between two correct programs, and even between runs. Two students could train on the identical file, both implement everything "correctly," and produce different vocabularies. A saved experiment could stop being reproducible.
 
-The tie rule removes the coin flip: larger count first; then smaller left identifier; then smaller right identifier. With it, the same input produces the same merges, every time, on every machine. Determinism is what makes tokenizers comparable, gradable, and — later in the course — reloadable.
+The tie rule removes the coin flip: larger count first; then smaller left identifier; then smaller right identifier. With it, the same input produces the same merges, every time, on every machine. Determinism is what makes tokenizers comparable, gradable, and (later in the course) reloadable.
 
 ### <font color="#79c0ff">The rules are the tokenizer</font>
 
-Training mutates `documents`, but the transformed documents are not the durable product — the **ordered list of merge rules** is. Without that log, your tokenizer can only ever transform the text it trained on. With it, the same learned vocabulary can be applied anywhere:
+Training mutates `documents`, but the transformed documents are not the durable product: the **ordered list of merge rules** is. Without that list, your tokenizer can only ever transform the text it trained on. With it, the same learned vocabulary can be applied anywhere:
 
-- `encode` can tokenize *new* text — a validation set, a test set, a user's prompt — by converting it to bytes and replaying the rules **in learned order**. Order matters: a later rule may merge tokens that only exist because an earlier rule created them.
+- `encode` can tokenize *new* text (a validation set, a test set, a user's prompt) by converting it to bytes and replaying the rules **in learned order**. Order matters: a later rule may merge tokens that only exist because an earlier rule created them.
 - `decode` can reverse the process, expanding each learned token back through its rule until only bytes remain, reconstructing the original text exactly.
 
-That is why Part 2 appends a `MergeRule` on every merge. The `encode` and `decode` stubs in the starter stay unimplemented this week (`decode` is a stretch goal), but the log they depend on must be built now — retrofitting it later means retraining every tokenizer you ever saved.
+That is why Part 2 appends a `MergeRule` on every merge. The `encode` and `decode` stubs in the starter stay unimplemented this week (they are the stretch goal), but the list they depend on must be built now: retrofitting it later means retraining every tokenizer you ever saved.
 
 ## <font color="#388bfd">Worked Trace</font>
 
@@ -184,16 +182,69 @@ A file containing the seven characters `abab ab` loads as (`a` = 97, `b` = 98, s
 [256, 256, 32, 256]
 ```
 
-**Merge 2.** The new counts are `(256, 256) -> 1`, `(256, 32) -> 1`, and `(32, 256) -> 1`. No pair occurs at least twice, so `mergeMostFrequentPair` returns `false` and training stops — even if more merges were requested.
+**Merge 2.** The new counts are `(256, 256) -> 1`, `(256, 32) -> 1`, and `(32, 256) -> 1`. No pair occurs at least twice, so `mergeMostFrequentPair` returns `false` and training stops, even if more merges were requested.
+
+## <font color="#388bfd">What a Token Buys</font>
+
+A language model makes **one prediction per token**, and it can only look back a fixed number of tokens. So the tokenizer quietly decides two things for every later chapter: how many guesses a line of text costs, and how much text fits in the machine's view.
+
+Run the loop on seven short order tickets (279 bytes in all) and watch a view of eight tokens:
+
+| Merges performed | Tokens in the whole stack | What a view of 8 tokens holds |
+|---:|---:|---|
+| 0 | 279 | `order A ` |
+| 20 | 142 | `order A was topped with pine` |
+| 62 (no repeated pair is left) | 30 | the whole first ticket, in 4 tokens |
+
+- **Too few merges** and the view is a few letters wide: the machine cannot see the order label and the topping at once.
+- **Too many merges** and whole phrases become single tokens that appear once or twice, which leaves nothing to learn from.
+
+The frozen rules also show what the tokenizer learned about. Replay them on text it never saw:
+
+| New text | Bytes | Tokens |
+|---|---:|---:|
+| `the topping on order B was olive.` | 33 | 5 |
+| `jazz quiz: fix my bug` | 21 | 20 |
+
+Text that looks like the training text shrinks. Text that does not barely shrinks at all. **The tokenizer is the first thing the machine learns, and it learns it from one particular archive.**
+
+The tokenizer makes two promises to every later chapter:
+
+- **Nothing is lost.** Decoding an encoded text gives back exactly the original bytes.
+- **The rules are frozen.** Validation text, test text, and prompts are cut with the rules learned from the training text, replayed in the order they were learned.
+
+> **Note:** Chapters 3 through 9 use whole words such as `pineapple` as tokens so the arithmetic stays readable, and your tokenizer returns in Chapter 10.
+
+[The Merge Loom](https://harvard-westlake.github.io/Topics/MiniGPT/Tokenizer/demos/merge-loom.html) ([source](demos/merge-loom.html))
+
+### <font color="#79c0ff">Activity 1</font>
+<details>
+<summary><strong>Watch the Merges</strong></summary>
+
+*Concept: Watch the most common pair of neighbors fuse into one token, and see how much more text fits in view each time.*
+
+![The text pizza pizza drawn as a row of eleven one-character tokens, with the two i z pairs outlined. An arrow leads to a second row of nine tokens in which each i z pair has become a single token numbered 256. A caption reads 11 tokens become 9, and a note says four pairs tied at two each, so the smallest left identifier won.](assets/merge-shrinks-the-line.svg)
+
+## Task
+
+1. Open [The Merge Loom](https://harvard-westlake.github.io/Topics/MiniGPT/Tokenizer/demos/merge-loom.html). In Step 2, read the bars and predict which pair will merge first.
+2. Press **Merge once**. Record the new token and how many tokens the whole stack lost.
+3. Press **Play** and let it run until it stops. Record how many merges it performed and what the eight blue boxes in Step 1 hold at the end.
+4. In Step 3, press **ticket-like** and then **nothing like a ticket**. Record the bytes and the tokens for each.
+5. Type a sentence of your own. Write one sentence explaining why it shrank a lot or a little.
+
+*(Standalone file: [activities/01-watch-the-merges.md](activities/01-watch-the-merges.md))*
+
+</details>
 
 ## <font color="#388bfd">One Pass or Many?</font>
 
 There are two honest ways to write the replacement in Part 2, and the [assignment](ASSIGNMENT.md) grades them differently:
 
 - **Multiple passes (B level).** Repeatedly search a document from the beginning for the next occurrence of the pair, replace it, and search again. This is correct, but every replacement rescans the document, so a merge can cost time proportional to *n²* for a document of *n* tokens.
-- **Single pass (A level).** Walk each document exactly once, left to right, building a new list: when the tokens at positions `i` and `i + 1` match the pair, append the new token and jump ahead two positions; otherwise append the current token and move ahead one. One merge then costs time proportional to *n* — the best possible, since every token must at least be looked at.
+- **Single pass (A level).** Walk each document exactly once, left to right, building a new list: when the tokens at positions `i` and `i + 1` match the pair, append the new token and jump ahead two positions; otherwise append the current token and move ahead one. One merge then costs time proportional to *n*: the best possible, since every token must at least be looked at.
 
-Carry this question into later chapters: even the single-pass version recounts *every* pair from scratch after *every* merge, though one merge only changes counts near the positions it touched. Could the counts be updated instead of recomputed? That is the first rung of the stretch ladder.
+Carry this question into later chapters: even the single-pass version recounts *every* pair from scratch after *every* merge, though one merge only changes counts near the positions it touched. Could the counts be updated instead of recomputed? That is the first of the optional extensions.
 
 ## <font color="#388bfd">Evidence Checkpoint</font>
 
@@ -201,22 +252,21 @@ Train on a real archive file and watch the numbers. Add a `main` method (or a se
 
 1. Adds one or more `.txt` files.
 2. Prints the total token count before training.
-3. Runs `train(128)`, printing each merge as it happens — the pair chosen and the token identifier it received.
+3. Runs `train(128)`, printing each merge as it happens: the pair chosen and the token identifier it received.
 4. Prints the total token count after training.
-5. Prints `vocabularySize()` and `getMergeRules().size()`, and confirms that vocabulary size equals 256 plus the merges *performed* — which may be fewer than the 128 requested.
+5. Prints `vocabularySize()` and `getMergeRules().size()`, and confirms that vocabulary size equals 256 plus the merges *performed*, which may be fewer than the 128 requested.
 
-On ordinary English text the token count should fall substantially, and the earliest merges should be recognizable — spaces attached to common letters, then fragments like `th` and `in`. On the tiny `abab ab` trace above, your program must reproduce the numbers by hand exactly.
+On ordinary English text the token count should fall substantially, and the earliest merges should be recognizable: spaces attached to common letters, then fragments like `th` and `in`. On the tiny `abab ab` trace above, your program must reproduce the numbers by hand exactly.
 
 ## <font color="#388bfd">Misconception Checkpoint</font>
 
 > **Misconception:** Token identifier 301 is not "more meaningful" or "larger" than token identifier 17. Identifiers are labels.
 
-## <font color="#388bfd">Stretch Goals</font>
+## <font color="#388bfd">Optional Extensions</font>
 
 1. **Incremental pair counts:** After a merge, update the counts around the replaced positions instead of recounting every document from scratch.
-2. **Decode:** Implement the provided `decode` stub using the recorded merge rules — expand each learned token back into bytes, rebuild the text, and verify the result matches the original file exactly.
-3. **Compression experiment:** Train with 64, 128, 256, and 512 merges and plot vocabulary size against tokens per original byte.
-4. **Vocabulary browser:** Print each learned token's text in human-readable form, with newlines and tabs escaped.
+2. **Compression experiment:** Train with 64, 128, 256, and 512 merges and plot vocabulary size against tokens per original byte.
+3. **Vocabulary browser:** Print each learned token's text in human-readable form, with newlines and tabs escaped.
 
 ---
 
@@ -224,26 +274,16 @@ The machine now possesses an alphabet, but an alphabet does not predict anything
 
 ## <font color="#388bfd">☑️ Check for Understanding</font>
 
-### <font color="#79c0ff">Introductory</font>
+- [ ] Count every adjacent pair in a short list of tokens and name the pair that merges first, using the tie rule.
+- [ ] Merge that pair left to right without overlap, and say when training must stop.
+- [ ] Explain what the ordered list of merge rules lets the tokenizer do with text it never trained on.
 
-- [ ] Explain the difference between a character, a byte, and a token.
-- [ ] Trace how `addFiles` turns a text file into a list of integers, and explain why every starting token is between 0 and 255.
-- [ ] Explain why `nextTokenId` starts at 256, and why `vocabularySize()` reports the merges actually performed rather than the merges requested.
+## <font color="#388bfd">🚀 Stretch Goals</font>
 
-### <font color="#79c0ff">Intermediate</font>
-
-- [ ] Count every adjacent pair in `[97, 98, 97, 98]` by hand and match what `countPairs` must return.
-- [ ] Explain why `mergeMostFrequentPair` returns `false` when no pair occurs at least twice, and what `train` does when that happens.
-- [ ] Show why merging `(97, 97)` turns `[97, 97, 97]` into `[256, 97]` and not `[256, 256]`.
-
-### <font color="#79c0ff">Advanced</font>
-
-- [ ] Explain why the single-pass merge costs time proportional to the document length, while a search-and-replace loop can cost quadratic time.
-- [ ] Explain how two correct programs trained on the same file could learn different vocabularies without the tie rule — and walk through the rule that prevents it.
-- [ ] Explain why the ordered `MergeRule` list is exactly what `encode` needs to tokenize text the trainer never saw, and why replaying the rules out of order breaks it.
+- [ ] Implement `encode` and `decode`, then show that decoding an encoded file returns the original file byte for byte.
 
 ---
 
 [Assignment](ASSIGNMENT.md)
 
-← Back to [Project Strata](../) — Next: [The Reader with One-Step Memory](../MarkovBaseline/)
+← Back to [Project Strata](../) | Next: [The Reader with One-Step Memory](../MarkovBaseline/)
