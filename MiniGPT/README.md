@@ -1,15 +1,13 @@
 <div align="center">
 
 # Project Strata
-*<font color="#8b949e">Build a tiny transformer language model in Java from first principles</font>*
-
-<font color="#a371f7">Learning</font>
+*<font color="#8b949e">Project Strata is a tiny transformer language model that you build in Java, one layer at a time, from first principles.</font>*
 
 </div>
 
 ---
 
-A neighborhood pizzeria has kept everything for fifty years: order tickets, recipe cards, customer reviews, and delivery notebooks. The whole collection — the pizzeria's archive — has been digitized, but sections are damaged or missing. (*Strata* are layers; a pizza is built in layers, and so is this machine.)
+A neighborhood pizzeria has kept everything for fifty years: order tickets, recipe cards, customer reviews, and delivery notebooks. The whole collection (the pizzeria's archive) has been digitized, but sections are damaged or missing. (*Strata* are layers; a pizza is built in layers, and so is this machine.)
 
 Your task is not to build a chatbot. It is to build a transparent statistical instrument that answers one precise question:
 
@@ -23,13 +21,13 @@ At the beginning, the machine cannot even distinguish a word from a newline. Ove
 4. Adjustable numerical parameters.
 5. Internal representations.
 6. The ability to learn from error.
-7. Efficient numerical machinery.
-8. Learned self-attention.
-9. Multiple attention specialists.
+7. Learned self-attention.
+8. Efficient numerical machinery.
+9. Several rounds of attention working together.
 10. A complete training and generation system.
 11. The ability to demonstrate, with evidence, that it improves over a Markov baseline.
 
-The pizzeria archive is the shared default because it provides a coherent continuing example that everyone already has opinions about — pineapple on pizza starts an argument in any classroom, and an argument about which token comes next is exactly this course's subject. You may later replace it with another approved archive. The story is not fictional decoration — every narrative event exposes a real technical limitation. For example, the course repeatedly uses a diagnostic passage such as:
+The pizzeria archive is the shared default because it provides a coherent continuing example that everyone already has opinions about: pineapple on pizza starts an argument in any classroom, and an argument about which token comes next is exactly this course's subject. You may later replace it with another approved archive. The story is not fictional decoration. Every narrative event exposes a real technical limitation. For example, the course repeatedly uses a diagnostic passage such as:
 
 ```text
 Order A was topped with pineapple.
@@ -38,6 +36,44 @@ The topping on Order A was ______.
 ```
 
 A one-token Markov model cannot reliably connect the blank with "pineapple." A fixed-window model may succeed only when the relevant phrase is nearby. An attention-based model has a mechanism for selecting the earlier mention of "Order A."
+
+---
+
+## <font color="#388bfd">Five Ideas Hold the Course Together</font>
+
+Eleven chapters build many parts. Five ideas connect them, and each one is measured in a chapter instead of being asserted:
+
+| | The idea | Where you watch it happen |
+|---|---|---|
+| 1 | **The next token is the only teacher.** Nothing is ever labeled except what came next. | Chapter 4 grades a forecast against the next token. In Chapter 7 that one grade teaches a spotlight where to look. |
+| 2 | **Blame only flows through dials.** A part can learn only if a small turn changes the result a little. | Chapter 3 makes a lookup soft, Chapter 4 follows a smooth loss downhill, and Chapter 6 delivers exact blame to every dial. |
+| 3 | **Shared numbers carry a lesson from one example to the next.** That is what generalizing is, and it can hurt as well as help. | In Chapter 5 one flashcard moves nearly every dial, so one topping can teach the other. In Chapter 6 the same sharing erases a skill. |
+| 4 | **The dials hold the procedure. The page holds the facts.** | Chapter 7's head answers pairings it never trained on. Chapter 10's machine answers questions about tickets it wrote a moment ago. |
+| 5 | **The data decides what is worth learning, and only a separating test shows what was learned.** | Chapter 2's context ladder, Chapter 7's "Order B first" failure, and Chapter 11's three suspects. |
+
+Three design reasons ride along with the chain:
+
+- **Depth is composition.** In Chapter 9 a second look reads what the first look wrote.
+- **Position is data.** In Chapter 7 a head with no position cards scores exactly 50% on its own training tickets.
+- **Stability is designed.** In Chapters 9 and 10 every stabilizer answers a failure you have already measured.
+
+### <font color="#79c0ff">One animation per chapter</font>
+
+Each chapter has one interactive page that shows its idea happening, and a short activity that asks for a prediction before anything is pressed.
+
+| Chapter | Animation | What it leaves you with |
+|---|---|---|
+| 1 | [The Merge Loom](https://harvard-westlake.github.io/Topics/MiniGPT/Tokenizer/demos/merge-loom.html) ([source](Tokenizer/demos/merge-loom.html)) | A token is a learned abbreviation, and every merge fits more text into the same view. |
+| 2 | [The Context Ladder](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/context-ladder.html) ([source](MarkovBaseline/demos/context-ladder.html)) | A longer memory sees more and runs out of examples faster. |
+| 3 | [The Soft Lookup](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/soft-lookup.html) ([source](FixedAttention/demos/soft-lookup.html)) | Attention is `HashMap.get` turned from a switch into a dial. |
+| 4 | [The Downhill Table](https://harvard-westlake.github.io/Topics/MiniGPT/TrainableBigram/demos/downhill-table.html) ([source](TrainableBigram/demos/downhill-table.html)) | A loss smooth enough to follow downhill rebuilds the counted table. |
+| 5 | [Shared Cards](https://harvard-westlake.github.io/Topics/MiniGPT/ObjectNetwork/demos/shared-cards.html) ([source](ObjectNetwork/demos/shared-cards.html)) | One flashcard moves one row of a table and nearly every dial of a network. |
+| 6 | [Three Starts](https://harvard-westlake.github.io/Topics/MiniGPT/ScalarAutograd/demos/three-starts.html) ([source](ScalarAutograd/demos/three-starts.html)) | Blame is exact, so dials that start identical stay identical. |
+| 7 | [Learning Where to Look](https://harvard-westlake.github.io/Topics/MiniGPT/SingleHeadAttention/demos/learning-where-to-look.html) ([source](SingleHeadAttention/demos/learning-where-to-look.html)) | Nobody labels where to look: the next token teaches it. |
+| 8 | [Glass Box and Engine](https://harvard-westlake.github.io/Topics/MiniGPT/DenseEngine/demos/glass-box-and-engine.html) ([source](DenseEngine/demos/glass-box-and-engine.html)) | The fast engine computes the same numbers, and only the time changes. |
+| 9 | [Two Hops](https://harvard-westlake.github.io/Topics/MiniGPT/TransformerBlock/demos/two-hops.html) ([source](TransformerBlock/demos/two-hops.html)) | A shuffled ticket needs two looks, and one block has only one. |
+| 10 | [The Machine Writes](https://harvard-westlake.github.io/Topics/MiniGPT/TrainingAndGeneration/demos/the-machine-writes.html) ([source](TrainingAndGeneration/demos/the-machine-writes.html)) | Some loss belongs to the data, and the machine writes by reading its own picks. |
+| 11 | [Three Suspects](https://harvard-westlake.github.io/Topics/MiniGPT/Capstone/demos/three-suspects.html) ([source](Capstone/demos/three-suspects.html)) | One perfect score fits three explanations until a test separates them. |
 
 ---
 
@@ -51,29 +87,37 @@ Every chapter uses the same recognizable structure:
 | **Question to carry** | One persistent question you should be able to repeat while programming. |
 | **Vocabulary before notation** | Every new term is defined before it appears in an equation, diagram, method name, or assignment specification. Acronyms are written in full before abbreviated forms appear. |
 | **Worked trace** | A tiny complete example with numbers small enough to calculate by hand. Early chapters provide complete traces; middle chapters leave selected cells blank; later chapters require you to generate and interpret your own. |
-| **Reference implementation** | The concept in its most inspectable form, even when that form is slow — an object-per-connection network, a scalar computation graph, a triple-loop attention implementation, an ASCII attention table. |
+| **Reference implementation** | The concept in its most inspectable form, even when that form is slow: an object-per-connection network, a scalar computation graph, a triple-loop attention implementation, an ASCII attention table. |
 | **Efficient implementation** | Only after the concept is stable do you build the denser version used by the final model. |
 | **Evidence checkpoint** | Observable proof: a test passes, a distribution sums to one, a model overfits a tiny dataset, a gradient matches a numerical approximation, a loss falls, a saved model reproduces its output exactly. |
 | **Misconception checkpoint** | Each chapter explicitly confronts one misleading interpretation. |
-| **Stretch ladder** | Optional extensions. The core is always implementable with the Java Development Kit (JDK) alone — access to stronger hardware never affects the required grade. |
+| **Animation and activity** | One interactive page that shows the chapter's idea happening, with a short activity that asks you to predict before you press. |
+| **Optional extensions and one stretch goal** | Work past the core, never required. The core is always implementable with the Java Development Kit (JDK) alone, and access to stronger hardware never affects the required grade. |
 
 ---
 
 ## <font color="#388bfd">Who This Course Is For</font>
 
-You should enter with:
+You should enter with Java. Nothing else is assumed:
 
-- Java classes, interfaces, and inheritance
+- Classes, interfaces, and inheritance
 - Arrays and `ArrayList`
-- `HashMap` and hashing
+- `HashMap`
 - File input and output
-- Recursion
-- Basic graph traversal
-- Markov chains
-- Probability frequencies
-- Algebraic manipulation
+- A method that calls itself (recursion)
+- Algebra: rearranging an equation and working with exponents
 
-Calculus and formal linear algebra are **not assumed**. Necessary mathematics is introduced just in time.
+Everything else is taught in the chapter that first needs it:
+
+| Idea | Taught in |
+|---|---|
+| Counting what follows what, and a probability as a share of a count | Chapter 2 |
+| The natural logarithm, written $\ln$ and computed with `Math.log` | Chapter 2 |
+| A list of numbers as a card, and the dot product of two cards | Chapter 3 |
+| A slope, and stepping downhill along it | Chapter 4 |
+| Walking a chain of calculations in order, forward and then backward | Chapter 6 |
+
+Calculus, linear algebra, statistics, Markov chains, and graph algorithms are **not assumed**.
 
 ## <font color="#388bfd">Core Software Restriction</font>
 
@@ -101,11 +145,13 @@ You will build a small **decoder-only transformer language model**. "Decoder-onl
 | Context length | 32 tokens |
 | Internal vector width | 32 numbers |
 | Attention heads | 4 |
-| Transformer blocks | 1 |
+| Transformer blocks | 2 |
 | Feed-forward width | 64 |
-| Approximate parameters | 34,000 |
+| Approximate parameters | 42,000 |
 
-With a vocabulary of 384 tokens, width 32, one block, and an untied output matrix, the model contains approximately 33,900 trainable numbers. That is large enough to demonstrate the complete algorithm but small enough to inspect and train using ordinary processor code. It is a **tiny transformer**, not a modern large language model.
+With a vocabulary of 384 tokens, width 32, two blocks, and an untied output matrix, the model contains approximately 42,200 trainable numbers: 12,288 in the token cards, 1,024 in the position cards, about 8,300 in each block, and 12,288 in the output matrix. That is large enough to demonstrate the complete algorithm but small enough to inspect and train using ordinary processor code. It is a **tiny transformer**, not a modern large language model.
+
+Two blocks are the standard because Chapter 9 measures the difference: on shuffled order tickets a one-block machine stays near 50%, and a two-block machine reaches 100% on the tickets it trained on and 96% to 100% on pairings it never saw.
 
 **Final success criterion.** Using the same training and held-out text:
 
@@ -125,13 +171,15 @@ The transformer must make measurably better held-out next-token predictions than
 | 4 | [A Table That Learns](TrainableBigram/) | How can probabilities improve themselves? | Softmax, loss, gradients, and trainable bigram |
 | 5 | [From Exact Symbols to Features](ObjectNetwork/) | How can similar patterns share knowledge? | Object-oriented neural network and forward propagation |
 | 6 | [Following the Error Backward](ScalarAutograd/) | Which parameters caused a mistake? | Backpropagation and scalar automatic differentiation |
-| 7 | [From Glass Box to Engine](DenseEngine/) | How can the same model run efficiently? | Dense arrays and explicit module gradients |
-| 8 | [Learning What to Look For](SingleHeadAttention/) | How can attention discover useful relationships? | Trainable single-head causal attention |
-| 9 | [A Team of Readers](TransformerBlock/) | How can several attention processes cooperate? | Multi-head attention and a complete transformer block |
-| 10 | [The Machine Writes](TrainingAndGeneration/) | How does the complete system train, save, and generate? | End-to-end transformer training and inference |
-| 11 | [The Trial of the Archive](Capstone/) | Did the model actually learn something useful? | Domain experiment, comparison, and responsible evaluation |
+| 7 | [Learning What to Look For](SingleHeadAttention/) | If the text only says what came next, how does the machine learn where to look? | Trainable single-head causal attention, built on the scalar engine |
+| 8 | [From Glass Box to Engine](DenseEngine/) | How can the same learning run fast without hiding what it does? | Dense arrays and explicit gradients, checked against the scalar engine |
+| 9 | [A Team of Readers](TransformerBlock/) | What can the machine do with two looks that it cannot do with one? | Multi-head attention and stacked transformer blocks |
+| 10 | [The Machine Writes](TrainingAndGeneration/) | What changes when the machine reads its own writing instead of the archive? | End-to-end transformer training and text generation |
+| 11 | [The Trial of the Archive](Capstone/) | What did the machine actually learn, and what test could show you are wrong? | Domain experiment, separating tests, and responsible evaluation |
 
-This is a spiral curriculum. Attention appears first in a simple, non-learning form, then returns as learned single-head attention, multi-head attention, and finally stacked transformer computation. The [original transformer paper](https://arxiv.org/abs/1706.03762) introduced a network architecture based primarily on attention mechanisms; this course exposes that mechanism progressively instead of presenting the entire architecture at once. The [companion repository](https://github.com/andrewtheiss/llm-from-scratch) covers the same architectural destination — tokenization, transformer architecture, training, and generation — in a framework-backed, workshop-sized sequence.
+Learned attention comes before the fast engine on purpose. Chapter 6's scalar engine can already train one attention head, so Chapter 7 pays off the question the course opened with while the receipts are still visible. Chapter 8 then makes the same computation fast, with a result you care about already in hand.
+
+This is a spiral curriculum. Attention appears first in a simple, non-learning form, then returns as learned single-head attention, multi-head attention, and finally stacked transformer computation. The [original transformer paper](https://arxiv.org/abs/1706.03762) introduced a network architecture based primarily on attention mechanisms; this course exposes that mechanism progressively instead of presenting the entire architecture at once. The [companion repository](https://github.com/andrewtheiss/llm-from-scratch) covers the same architectural destination (tokenization, transformer architecture, training, and generation) in a framework-backed, workshop-sized sequence.
 
 ---
 
@@ -161,9 +209,9 @@ Cross-cutting references consulted throughout the course:
 | 4 | [A Table That Learns](TrainableBigram/) | Trainable bigram with softmax, cross-entropy, and gradient descent |
 | 5 | [From Exact Symbols to Features](ObjectNetwork/) | Object-oriented fixed-context neural network, forward pass |
 | 6–7 | [Following the Error Backward](ScalarAutograd/) | Scalar automatic-differentiation engine and a trained tiny network |
-| 8 | [From Glass Box to Engine](DenseEngine/) | Dense-array numerical engine verified against the scalar reference |
-| 9 | [Learning What to Look For](SingleHeadAttention/) | Trainable single-head causal attention on synthetic tasks |
-| 10 | [A Team of Readers](TransformerBlock/) | Multi-head attention, feed-forward network, and a full transformer block |
+| 8 | [Learning What to Look For](SingleHeadAttention/) | Trainable single-head causal attention, tested on pairings it never saw |
+| 9 | [From Glass Box to Engine](DenseEngine/) | Dense-array numerical engine verified against the scalar reference |
+| 10 | [A Team of Readers](TransformerBlock/) | Multi-head attention, feed-forward network, and two stacked transformer blocks |
 | 11–12 | [The Machine Writes](TrainingAndGeneration/) | Training loop, Adam, checkpointing, and text generation |
 | 13–15 | [The Trial of the Archive](Capstone/) | Capstone experiment, ablation, and evaluation report |
 
@@ -177,26 +225,16 @@ By the end of Project Strata you will have personally implemented and connected:
 
 Most importantly, the story remains focused from the first page to the last:
 
-> **How does a machine progress from counting what usually follows one symbol to selectively using an entire context — and how can we prove that the resulting system actually learned?**
+> **How does a machine progress from counting what usually follows one symbol to selectively using an entire context, and how can we prove that the resulting system actually learned?**
 
 ---
 
 ## <font color="#388bfd">☑️ Check for Understanding</font>
 
-### <font color="#79c0ff">Introductory</font>
-
 - [ ] State the one precise question the archive machine is built to answer.
-- [ ] Name the eleven capabilities the machine acquires, in order, and say which chapter delivers each one.
-- [ ] Explain why the diagnostic "Order A" passage defeats a one-token Markov model.
-
-### <font color="#79c0ff">Intermediate</font>
-
-- [ ] Explain what "decoder-only" means and why this course's final model qualifies.
+- [ ] Name the five ideas that hold the course together and the chapter where each one is measured.
 - [ ] State the final success criterion as a comparison between two measured quantities.
-- [ ] Explain why the course forbids matrix, tokenizer, and automatic-differentiation packages.
 
-### <font color="#79c0ff">Advanced</font>
+## <font color="#388bfd">🚀 Stretch Goals</font>
 
-- [ ] Explain why attention is introduced in Chapter 3, before any training machinery exists.
 - [ ] Estimate the parameter count of the standard configuration from its settings table.
-- [ ] Defend why beating the bigram baseline is the engineering target but not the entire grade.

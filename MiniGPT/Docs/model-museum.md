@@ -1,7 +1,7 @@
 <div align="center">
 
 # The Model Museum
-*<font color="#8b949e">A cumulative comparison directory — every assignment adds one exhibit</font>*
+*<font color="#8b949e">The model museum is a cumulative comparison directory, and every assignment adds one exhibit to it.</font>*
 
 </div>
 
@@ -17,8 +17,8 @@ museum/
 ├── 04-trainable-bigram/
 ├── 05-object-network/
 ├── 06-scalar-autograd/
-├── 07-dense-network/
-├── 08-single-head/
+├── 07-single-head/
+├── 08-dense-engine/
 ├── 09-transformer-block/
 ├── 10-trained-transformer/
 └── 11-capstone/
