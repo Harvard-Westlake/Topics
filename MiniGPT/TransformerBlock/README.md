@@ -1,194 +1,134 @@
 <div align="center">
 
 # A Team of Readers
-*<font color="#8b949e">Multi-head attention, a feed-forward network, and a complete transformer block</font>*
-
-<font color="#a371f7">Learning</font>
+*<font color="#8b949e">A transformer block is one round of attention, which moves information between positions, followed by one small network that computes at each position.</font>*
 
 </div>
 
 ---
 
-> One reader may track which sample is being discussed. Another may track punctuation. Another may prefer the immediately previous token. Another may recognize repeated phrases. No single attention pattern must solve every relationship. The machine will now divide its internal representation among several specialist readers, then combine their findings.
+> The head from Chapter 7 passed every test until someone wrote Order B first. Then it named the wrong topping on every ticket. It had learned where Order A usually sits, not how to find Order A.
 
 ## <font color="#388bfd">Question to Carry</font>
 
-> **How can multiple attention processes communicate while preserving a stable representation?**
+> **What can the machine do with two looks that it cannot do with one?**
 
-## <font color="#388bfd">Vocabulary</font>
+## <font color="#388bfd">One Look Is Not Enough</font>
+
+Read a shuffled ticket the way a person would:
+
+```text
+B pepperoni A pineapple ? A        the next token should be: pineapple
+```
+
+A person takes two steps and does not notice the first one.
+
+1. **Each topping learns whose it is.** `pineapple` looks one token back and notes "I belong to A".
+2. **The asking position finds the match.** `? A` looks for the topping that carries the note "I belong to A".
+
+Step 2 needs the note that step 1 wrote. One round of attention runs every position at the same moment, so nothing written during the round can be read during it. A single block has only the first look. With Order A always first, the head could skip step 1 and memorize a spot. Shuffle the order and the shortcut is gone.
+
+Measured on shuffled tickets (96 to train on, 24 never-seen pairings), six starting dials each, plain gradient descent at a learning rate of 0.1 for 400 steps:
+
+| Machine | Dials | Right on its training tickets | Right on never-seen tickets |
+|---|---:|---|---|
+| One block | 2,489 | 49% to 51% in all six starts | 33% to 50% |
+| Two blocks | 4,585 | 100% in all six starts | 96% to 100% |
+
+The one-block machine is flipping a coin between the two toppings on the ticket. Given 2,000 steps, one start in six begins to memorize its training tickets (72%) and still fails the never-seen ones (46%). More practice is not what it is missing. A second round is.
+
+**Depth is composition.** The second block reads what the first block wrote. That is the entire reason blocks are stacked, and it is why this course's standard machine has two.
+
+[Two Hops](https://harvard-westlake.github.io/Topics/MiniGPT/TransformerBlock/demos/two-hops.html) ([source](demos/two-hops.html))
+
+### <font color="#79c0ff">Activity 1</font>
+<details>
+<summary><strong>One Block or Two</strong></summary>
+
+*Concept: Train a one-block machine and a two-block machine on the same shuffled tickets and see which one can find a label.*
+
+![A ticket of six tokens, B pepperoni A pineapple question mark A, drawn twice. In the top copy, labeled first look, an arrow runs from each topping back to the label in front of it, and pineapple gains a small tag reading belongs to A. In the bottom copy, labeled second look, one arrow runs from the final A to the tagged pineapple. A note under the bottom copy says the second look reads what the first look wrote.](assets/two-looks.svg)
+
+## Task
+
+1. Open [Two Hops](https://harvard-westlake.github.io/Topics/MiniGPT/TransformerBlock/demos/two-hops.html). Before you press anything, predict which machine will pass the never-seen tickets, and write down why.
+2. Press **Play** and let both machines train. Record each machine's share of training tickets and never-seen tickets answered correctly.
+3. In Step 2, choose a ticket with Order B written first. In the Block 1 grid, find the row for the topping the question asks about, and write down which position it looks at most.
+4. In the Block 2 grid, read the bottom row, which is the asking position. Write down which position it looks at most, and what that position could have picked up in block 1.
+5. In Step 3 the page changes only the first topping. Record the stage where each position first changes, and write which kind of stage never changes a new position.
+
+*(Standalone file: [activities/01-one-block-or-two.md](activities/01-one-block-or-two.md))*
+
+</details>
+
+## <font color="#388bfd">Inside One Block: Move, Then Compute</font>
+
+A block has two parts, and each does one job.
+
+| Part | Its job | What it can never do |
+|---|---|---|
+| **Attention** | Move information from earlier positions into this one | Compute anything new from what it moved |
+| **Feed-forward network** | Compute at one position, using only that position's card | See any other position |
+
+The feed-forward network is Chapter 5's network (weigh and add, gate, weigh and add), run once at every position with the same dials. Edit one token on a ticket and the feed-forward part changes only that position's card. Attention is the only place positions talk.
+
+```text
+card for each position
+        ↓
+normalize → attention (several heads side by side) → add the result to the card
+        ↓
+normalize → feed-forward network → add the result to the card
+        ↓
+card for each position, ready for the next block
+```
+
+**Several heads are several spotlights.** One head can track "whose topping am I" while another tracks "what came just before me". Each head gets its own query, key, and value dials and a share of the card's width. With a card width of 32 and four heads, each head works with 8 numbers, and the four results are set side by side to make 32 again. The width must divide evenly by the number of heads.
 
 | Term | Definition |
 |---|---|
-| Multi-head attention | Several attention heads operating in parallel on different portions or projections of the representation. |
-| Concatenation | Joining head outputs into one longer vector. |
-| Feed-Forward Network, abbreviated FFN | A small neural network applied independently to each sequence position. |
-| Position-wise | Applied separately at every token position using the same parameters. |
-| Residual connection | Directly adding a sublayer's input to its output. |
-| Skip connection | Another name for a residual connection. |
-| Normalization | Rescaling internal values to maintain stable magnitudes. |
-| Root Mean Square Normalization, abbreviated RMSNorm | Rescaling a vector according to the square root of its mean squared value. |
-| Layer Normalization, abbreviated LayerNorm | Normalization using both mean and variance across features. |
-| Pre-normalization | Applying normalization before attention or the feed-forward network. |
-| Transformer block | A repeated unit containing attention, local feed-forward computation, residual paths, and normalization. |
-| Model width | The dimensionality of each token's internal representation. |
-| Depth | The number of stacked processing blocks. |
-| Parameter count | The total number of trainable numerical values. |
-| Dropout | Randomly setting selected activations to zero during training as a regularization method. |
-| Weight tying | Reusing the same parameter matrix for two conceptual roles. |
-| Rotary Position Embedding, abbreviated RoPE | A position method that rotates query and key components according to position. |
+| Transformer block | One round of attention followed by one feed-forward network, each added back to the card. |
+| Multi-head attention | Several attention heads run side by side on the same cards. |
+| Feed-forward network | A small gated network applied at each position separately, with shared dials. |
+| Residual path | Adding a part's output to its input instead of replacing it. |
+| Normalization | Rescaling a card to a standard size before a part reads it. |
+| Depth | The number of blocks stacked one after another. |
+| Model width | How many numbers one position's card holds. |
 
-[Root Mean Square Normalization](https://arxiv.org/abs/1910.07467) is selected for the required model because it provides a simpler rescaling operation than full Layer Normalization while retaining the pedagogical role of stabilizing magnitudes.
+> **Misconception:** The feed-forward network does not pass information between tokens: only attention moves information from one position to another.
 
-## <font color="#388bfd">Assignment Summary</font>
+## <font color="#388bfd">Two Stabilizers, Each Answering a Failure</font>
 
-Create a complete one-block transformer:
+The diagram has two details that look like decoration: "add the result to the card" and "normalize". Each one is there because the machine fails without it. Both failures are measured on the two-block machine.
 
-```text
-token representation
-        ↓
-Root Mean Square Normalization
-        ↓
-multi-head causal self-attention
-        ↓
-residual addition
-        ↓
-Root Mean Square Normalization
-        ↓
-position-wise feed-forward network
-        ↓
-residual addition
-```
+| Take away | What happens (six starting dials) | Put it back |
+|---|---|---|
+| **The add-back.** Each part replaces the card instead of adding to it. | Two starts never fit their own training tickets (91% and 50%), and never-seen tickets land anywhere from 8% to 96%. | All six fit, and never-seen tickets land at 96% to 100%. |
+| **Normalization**, while raising the learning rate from 0.1 to 0.5. | Every start becomes "not a number" by step 5. The size of the blame passes 4,000 before it breaks. | All six train, never-seen tickets land at 92% to 100%, and the size of the blame never passes 4.5. |
 
-## <font color="#388bfd">Multi-Head Structure</font>
+- **The add-back is a residual path.** A block that replaces the card must rebuild everything worth keeping. A block that adds to the card only has to write its note. On the way back, blame flows straight down the same path to the early dials.
+- **Normalization keeps the cards one size.** One large step makes some dials large. Large dials make large cards, large cards make large blame, and large blame makes the next step larger still. Dividing each card by its own size before a part reads it breaks that loop.
 
-Require:
+This course uses the simplest normalization, the root mean square: square every number on the card, average, take the square root, and divide the card by that.
 
-```text
-modelWidth % numberOfHeads == 0
-```
+| Card | Mean of the squares | Size (square root) | Normalized card |
+|---|---:|---:|---|
+| $[3,\ 4]$ | $(9 + 16) \div 2 = 12.5$ | $3.5355$ | $[0.8485,\ 1.1314]$ |
+| $[30,\ 40]$ | $1250$ | $35.355$ | $[0.8485,\ 1.1314]$ |
 
-For a width of 32 and four heads:
-
-```text
-headDimension = 8
-```
-
-The simplest Java representation is:
-
-```java
-List<AttentionHead> heads;
-```
-
-Each head returns:
-
-```text
-[time][headDimension]
-```
-
-Outputs are concatenated into:
-
-```text
-[time][modelWidth]
-```
-
-This avoids a four-dimensional batch-head-time-feature array.
-
-## <font color="#388bfd">Feed-Forward Structure</font>
-
-For every position independently:
-
-$$h = \operatorname{ReLU}(xW_1) \qquad y = hW_2$$
-
-The required hidden width can be twice the model width:
-
-```text
-feedForwardWidth = 2 × modelWidth
-```
-
-A four-times expansion is a stretch goal.
-
-## <font color="#388bfd">Root Mean Square Normalization</font>
-
-For vector $x$ of dimension $d$:
-
-$$\operatorname{rms}(x) = \sqrt{\frac{1}{d}\sum_i x_i^2 + \epsilon}$$
-
-$$y_i = \frac{x_i}{\operatorname{rms}(x)}$$
-
-An optional learned scale vector may multiply the result.
-
-## <font color="#388bfd">Detailed Requirements</font>
-
-You must:
-
-1. Create a configurable number of attention heads.
-2. Validate divisibility of model width by head count.
-3. Concatenate head outputs deterministically.
-4. Apply one shared output projection.
-5. Implement the position-wise feed-forward network.
-6. Implement residual additions.
-7. Implement Root Mean Square Normalization.
-8. Implement all required backward methods.
-9. Count parameters by component.
-10. Verify that one head reproduces Chapter 8 behavior.
-11. Verify that the feed-forward network does not directly mix positions.
-12. Overfit a tiny corpus with one transformer block.
-
-## <font color="#388bfd">Required Tests</font>
-
-- One-head equivalence
-- Head concatenation order
-- Invalid head configuration rejection
-- Every head receives gradients
-- Feed-forward independence across positions
-- Residual addition forward and backward
-- Root Mean Square Normalization forward
-- Root Mean Square Normalization gradient check
-- Parameter-count agreement
-- Tiny-corpus overfit
-- Finite values throughout training
-
-## <font color="#388bfd">Misconception Checkpoint</font>
-
-> **Misconception:** Attention performs communication among token positions. The feed-forward network performs local computation at each position. They serve different roles.
-
-## <font color="#388bfd">Stretch Goals</font>
-
-1. Full Layer Normalization
-2. Gaussian Error Linear Unit in place of Rectified Linear Unit
-3. Dropout after attention and feed-forward sublayers
-4. Learned normalization scale
-5. Four-times feed-forward expansion
-6. Weight tying between token embedding and vocabulary output matrices
-7. Rotary Position Embedding
-8. More attention heads at fixed model width
-9. Two or more transformer blocks
-10. Head-removal experiment to determine whether all heads contribute equally
-
----
-
-You now possess the central block of a transformer. The final engineering chapter turns that block into a complete language-modeling system that can train, stop, save itself, reload, and generate text.
+A card ten times larger comes out the same. Direction survives, and size is thrown away.
 
 ## <font color="#388bfd">☑️ Check for Understanding</font>
 
-### <font color="#79c0ff">Introductory</font>
+- [ ] Explain why a shuffled ticket needs two rounds of attention and a fixed-order ticket needs one.
+- [ ] Build one block (attention, feed-forward network, both add-backs, normalization) and stack two of them.
+- [ ] Remove one stabilizer, record what breaks, and put it back.
 
-- [ ] Explain why model width must be divisible by the number of heads.
-- [ ] Trace a token representation through the block diagram, naming each stage.
-- [ ] State the different roles of attention and the feed-forward network in one sentence each.
+## <font color="#388bfd">🚀 Stretch Goals</font>
 
-### <font color="#79c0ff">Intermediate</font>
-
-- [ ] Implement Root Mean Square Normalization and pass a numerical gradient check.
-- [ ] Verify that a one-head configuration exactly reproduces your Chapter 8 model.
-- [ ] Design a test proving the feed-forward network never mixes information across positions.
-
-### <font color="#79c0ff">Advanced</font>
-
-- [ ] Count the block's parameters by component and reconcile the total against the enumerated parameters.
-- [ ] Explain what residual connections contribute to gradient flow through the block.
-- [ ] Run a head-removal experiment and interpret whether all heads contribute equally.
+- [ ] Silence one attention head at a time in your trained machine and report which head the answer depends on.
 
 ---
 
-← [Learning What to Look For](../SingleHeadAttention/) — Next: [The Machine Writes](../TrainingAndGeneration/)
+[Assignment](ASSIGNMENT.md)
+
+← [From Glass Box to Engine](../DenseEngine/) | Next: [The Machine Writes](../TrainingAndGeneration/)

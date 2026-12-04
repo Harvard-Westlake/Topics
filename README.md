@@ -77,8 +77,8 @@ Project Strata: build a tiny decoder-only transformer language model in Java fro
 - [A Table That Learns](MiniGPT/TrainableBigram/) — softmax, cross-entropy loss, and gradient descent on a trainable bigram
 - [From Exact Symbols to Features](MiniGPT/ObjectNetwork/) — token embeddings and an object-oriented neural network, forward pass only
 - [Following the Error Backward](MiniGPT/ScalarAutograd/) — backpropagation and a scalar automatic-differentiation engine
-- [From Glass Box to Engine](MiniGPT/DenseEngine/) — the same mathematics on dense primitive arrays
-- [Learning What to Look For](MiniGPT/SingleHeadAttention/) — trainable single-head causal attention, proven on synthetic tasks
+- [Learning What to Look For](MiniGPT/SingleHeadAttention/) — trainable single-head causal attention, tested on tickets it never saw
+- [From Glass Box to Engine](MiniGPT/DenseEngine/) — the same mathematics on dense primitive arrays, checked against the scalar engine
 - [A Team of Readers](MiniGPT/TransformerBlock/) — multi-head attention, feed-forward layers, and a complete transformer block
 - [The Machine Writes](MiniGPT/TrainingAndGeneration/) — end-to-end training, Adam, checkpointing, and text generation
 - [The Trial of the Archive](MiniGPT/Capstone/) — the capstone experiment, ablation, and responsible evaluation

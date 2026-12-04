@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340" width="720" height="340" role="img">
+  <title>Every position is graded on the next token, then the machine writes by reading its own picks</title>
+  <rect width="720" height="340" fill="#0d1117" rx="8"/>
+  <text x="24" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#79c0ff" text-anchor="start" font-weight="bold">Training: six graded guesses on one ticket</text>
+  <rect x="40" y="62" width="34" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="57.0" y="81.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">A</text>
+  <rect x="80" y="62" width="99" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="129.5" y="81.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">pineapple</text>
+  <rect x="185" y="62" width="34" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="202.0" y="81.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">B</text>
+  <rect x="225" y="62" width="99" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="274.5" y="81.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">pepperoni</text>
+  <rect x="330" y="62" width="34" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="347.0" y="81.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">?</text>
+  <rect x="370" y="62" width="34" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="387.0" y="81.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">A</text>
+  <rect x="410" y="62" width="99" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="459.5" y="81.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">pineapple</text>
+  <path d="M57.0,60 Q93.25,38.0 129.5,60" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <polygon points="129.5,60.0 120.3,59.7 125.0,52.0" fill="#8b949e"/>
+  <rect x="43.0" y="104" width="28" height="46.592" rx="2" fill="#f0883e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="57.0" y="165.59199999999998" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f0883e" text-anchor="middle" font-weight="normal">1.792</text>
+  <path d="M129.5,60 Q165.75,38.0 202.0,60" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <polygon points="202.0,60.0 192.8,59.7 197.5,52.0" fill="#8b949e"/>
+  <line x1="115.5" y1="105" x2="143.5" y2="105" stroke="#3fb950" stroke-width="3"/>
+  <text x="129.5" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3fb950" text-anchor="middle" font-weight="normal">0</text>
+  <path d="M202.0,60 Q238.25,38.0 274.5,60" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <polygon points="274.5,60.0 265.3,59.7 270.0,52.0" fill="#8b949e"/>
+  <rect x="188.0" y="104" width="28" height="41.834" rx="2" fill="#f0883e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="202.0" y="160.834" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f0883e" text-anchor="middle" font-weight="normal">1.609</text>
+  <path d="M274.5,60 Q310.75,38.0 347.0,60" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <polygon points="347.0,60.0 337.8,59.7 342.5,52.0" fill="#8b949e"/>
+  <line x1="260.5" y1="105" x2="288.5" y2="105" stroke="#3fb950" stroke-width="3"/>
+  <text x="274.5" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3fb950" text-anchor="middle" font-weight="normal">0</text>
+  <path d="M347.0,60 Q367.0,38.0 387.0,60" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <polygon points="387.0,60.0 378.3,57.1 384.9,51.1" fill="#8b949e"/>
+  <rect x="333.0" y="104" width="28" height="18.017999999999997" rx="2" fill="#f0883e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="347.0" y="137.018" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f0883e" text-anchor="middle" font-weight="normal">0.693</text>
+  <path d="M387.0,60 Q423.25,38.0 459.5,60" fill="none" stroke="#8b949e" stroke-width="1.4"/>
+  <polygon points="459.5,60.0 450.3,59.7 455.0,52.0" fill="#8b949e"/>
+  <line x1="373.0" y1="105" x2="401.0" y2="105" stroke="#3fb950" stroke-width="3"/>
+  <text x="387.0" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3fb950" text-anchor="middle" font-weight="normal">0</text>
+  <text x="696" y="122" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal">best possible loss</text>
+  <text x="696" y="137" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal">at each position</text>
+  <line x1="24" y1="182" x2="696" y2="182" stroke="#30363d" stroke-width="1.5"/>
+  <text x="24" y="210" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#79c0ff" text-anchor="start" font-weight="bold">Writing: forecast, draw, append, repeat</text>
+  <rect x="40" y="262" width="34" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="57.0" y="281.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">A</text>
+  <rect x="80" y="262" width="63" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="111.5" y="281.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">olive</text>
+  <rect x="149" y="262" width="34" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="166.0" y="281.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">B</text>
+  <rect x="189" y="262" width="63" height="30" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="220.5" y="281.68" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal">basil</text>
+  <rect x="258" y="262" width="70" height="30" rx="6" fill="#0d1117" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="293" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#3fb950" text-anchor="middle" font-weight="bold">?</text>
+  <text x="348" y="282" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3fb950" text-anchor="start" font-weight="normal">its own pick, appended</text>
+  <path d="M293,260 Q175.0,216.0 57.0,260" fill="none" stroke="#3fb950" stroke-width="1.8"/>
+  <polygon points="57.0,260.0 62.9,253.0 66.1,261.4" fill="#3fb950"/>
+  <text x="175.0" y="232" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">fed back in as context</text>
+  <text x="360" y="326" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">While writing, the machine reads its own picks, not the archive.</text>
+</svg>

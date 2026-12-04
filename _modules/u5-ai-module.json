@@ -61,16 +61,16 @@
     {
       "day": 8,
       "duration": 1,
-      "title": "From Glass Box to Engine",
-      "path": "DenseEngine",
+      "title": "Learning What to Look For",
+      "path": "SingleHeadAttention",
       "_module": "MiniGPT",
       "review": null
     },
     {
       "day": 9,
       "duration": 1,
-      "title": "Learning What to Look For",
-      "path": "SingleHeadAttention",
+      "title": "From Glass Box to Engine",
+      "path": "DenseEngine",
       "_module": "MiniGPT",
       "review": null
     },
@@ -99,5 +99,5 @@
       "review": null
     }
   ],
-  "updated": "2026-08-13"
+  "updated": "2026-12-04"
 }

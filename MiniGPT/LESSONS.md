@@ -8,8 +8,8 @@
 | 4 | A Table That Learns | [TrainableBigram/](TrainableBigram/) |
 | 5 | From Exact Symbols to Features | [ObjectNetwork/](ObjectNetwork/) |
 | 6–7 | Following the Error Backward | [ScalarAutograd/](ScalarAutograd/) |
-| 8 | From Glass Box to Engine | [DenseEngine/](DenseEngine/) |
-| 9 | Learning What to Look For | [SingleHeadAttention/](SingleHeadAttention/) |
+| 8 | Learning What to Look For | [SingleHeadAttention/](SingleHeadAttention/) |
+| 9 | From Glass Box to Engine | [DenseEngine/](DenseEngine/) |
 | 10 | A Team of Readers | [TransformerBlock/](TransformerBlock/) |
 | 11–12 | The Machine Writes | [TrainingAndGeneration/](TrainingAndGeneration/) |
 | 13–15 | The Trial of the Archive | [Capstone/](Capstone/) |

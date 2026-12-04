@@ -1,185 +1,157 @@
 <div align="center">
 
 # Learning What to Look For
-*<font color="#8b949e">A trainable single-head causal attention mechanism, proven on synthetic tasks</font>*
-
-<font color="#a371f7">Learning</font>
+*<font color="#8b949e">Learned attention is Chapter 3's spotlight with its matching rule made of dials, so the blame from a wrong guess can teach it where to look.</font>*
 
 </div>
 
 ---
 
-> The hand-built spotlight could select earlier information, but only because the programmer defined what counted as a match. A real model must discover its own questions. It must learn what the current token is seeking, how earlier tokens advertise what they contain, and what information each earlier token should contribute.
+> The hand-built spotlight found Order A's topping only because you wrote the rule that said what counts as a match. The archive has nobody to write rules. All it ever tells the machine is which token came next.
 
 ## <font color="#388bfd">Question to Carry</font>
 
-> **How can the attention mechanism learn its own matching rules?**
+> **If the text only says what came next, how does the machine learn where to look?**
 
-## <font color="#388bfd">Vocabulary</font>
+## <font color="#388bfd">Nobody Labels Where to Look</font>
+
+Start with the smallest spotlight there is: **one dial**.
+
+- Two earlier positions each hold a topping: position 1 holds `pineapple`, position 3 holds `pepperoni`.
+- The dial is how much more the asking position scores position 1 than position 3.
+- Softmax turns the two scores into a **look**: the share of the spotlight that lands on each position (Chapter 3).
+- The blend of what it hears becomes its forecast for the next token (Chapter 3's blend, then Chapter 4's softmax).
+
+The dial starts at 0, so the look is 50 / 50 and the forecast is a coin flip. Then the next token turns out to be `pineapple`. Nobody says "you should have looked at position 1". The only message is "the next token was pineapple", and the only grade is Chapter 4's loss.
+
+Follow the blame backward one link at a time, exactly as Chapter 6's audit does:
+
+| Link in the chain | Its local sensitivity | At dial = 0 |
+|---|---|---:|
+| loss, back to the forecast | forecast minus answer sheet (Chapter 4's shortcut) | $0.5 - 1 = -0.5$ |
+| forecast, back to the look | the blend holds one slot per topping, so a look that leaves one topping arrives at the other and counts twice | $2$ |
+| look, back to the dial | softmax's slope: look × (1 − look) | $0.5 \times 0.5 = 0.25$ |
+
+Multiply along the path: blame on the dial $= -0.5 \times 2 \times 0.25 = -0.25$. Negative blame means "turn this dial up". One nudge at a learning rate of 1:
+
+| | The dial | Look at position 1 | Chance of `pineapple` | Loss |
+|---|---:|---:|---:|---:|
+| Before | 0 | 50.0% | 50.0% | 0.6931 |
+| After one nudge | 0.25 | 56.2% | 53.1% | 0.6329 |
+
+The spotlight moved toward the pineapple, and nothing ever told it to.
+
+**The next token is the only teacher.** Where to look is never graded. It is learned because looking there makes the forecast better.
+
+That only worked because every link was smooth. A `HashMap.get` either returns an entry or it does not: there is no "a little more toward this entry", so blame has nothing to turn. Chapter 3's softmax made the lookup soft, and a soft lookup is one that blame can flow through.
+
+[Learning Where to Look](https://harvard-westlake.github.io/Topics/MiniGPT/SingleHeadAttention/demos/learning-where-to-look.html) ([source](demos/learning-where-to-look.html))
+
+### <font color="#79c0ff">Activity 1</font>
+<details>
+<summary><strong>One Nudge, Then a Real Head</strong></summary>
+
+*Concept: Watch one wrong guess teach a spotlight where to look, with nobody telling it where.*
+
+![A chain of four boxes. The loss on the right sends blame leftward through the forecast and the look to a single dial, with the three local sensitivities minus 0.5, 2 and 0.25 written on the arrows and their product, minus 0.25, on the dial. A second row shows the dial moving from 0 to 0.25 and the look at position 1 moving from 50 percent to 56.2 percent.](assets/blame-reaches-the-look.svg)
+
+## Task
+
+1. Open [Learning Where to Look](https://harvard-westlake.github.io/Topics/MiniGPT/SingleHeadAttention/demos/learning-where-to-look.html). In Step 1, before you press anything, multiply the three sensitivities by hand and write down where the dial will be after one step.
+2. Press **Take one step** once. Record the look at position 1 and the chance of `pineapple`. They should read 56.2% and 53.1%.
+3. Set **The next token really was** to `pepperoni` and take one step. Write which way the dial moved and why.
+4. In Step 2, press **Play**. Record the step where the never-seen pairings pass 90%, and the final share of the look on the right topping.
+5. In Step 3, press each of the three probes. For **Write order B first**, write one sentence saying what the head learned instead of the rule.
+
+*(Standalone file: [activities/01-one-nudge-then-a-real-head.md](activities/01-one-nudge-then-a-real-head.md))*
+
+</details>
+
+## <font color="#388bfd">Three Learned Roles, One Old Pipeline</font>
+
+In Chapter 3 one stat card played every role: it was the question, the label on the drawer, and the thing in the drawer. A learned head gives each role its own set of dials. Each one is Chapter 5's weigh-and-add layer with no gate.
+
+| Role | Plain meaning | In `HashMap` terms | Made by |
+|---|---|---|---|
+| **Query** | what this position is looking for | the argument you pass to `get` | the card through the query dials |
+| **Key** | how this position can be found | the key an entry was stored under | the card through the key dials |
+| **Value** | what this position hands over when found | the stored value | the card through the value dials |
+
+The card itself is now two learned cards added together: the **token card** (Chapter 5's stat card) and a **position card** (one learned card per position in the window).
+
+```text
+token card + position card            two lookups, added
+        ↓
+query, key, value                     three weigh-and-add layers, no gate
+        ↓
+score = query · key ÷ √(head width)   Chapter 3's dot product, on learned vectors
+        ↓
+causal mask, then softmax             Chapter 3, unchanged
+        ↓
+blend of the values                   Chapter 3, unchanged
+        ↓
+output dials, added back to the card  the position keeps what it knew and adds what it heard
+        ↓
+unrestricted scores, softmax, loss    Chapters 4 and 5, unchanged
+```
+
+Two facts about this pipeline carry the rest of the course:
+
+- **You write no backward formulas.** Every step above is built from Chapter 6's six receipts. A softmax weight is $e^{\,\text{score} - \ln \sum e^{\text{scores}}}$, the same rewrite Chapter 6 used for the loss, so `backward` already knows how to audit it.
+- **Position is data, not a built-in sense.** Without position cards the spotlight hears a bag of tokens. `A pineapple B pepperoni ? A` and `A pepperoni B pineapple ? A` hold the same six tokens, so they get the same forecast, and one of them is wrong. Measured: a head trained with no position cards scores exactly 50% on its own training tickets in six starts out of six.
 
 | Term | Definition |
 |---|---|
-| Projection | A learned transformation from one vector representation to another. |
-| Query projection | The learned transformation producing what a position seeks. |
-| Key projection | The learned transformation producing how a position may be matched. |
-| Value projection | The learned transformation producing what information a position offers. |
-| Attention head | One independently parameterized attention mechanism. |
-| Head dimension | The width of the vectors used by one attention head. |
-| Scaled dot-product attention | Dot-product attention divided by the square root of head dimension. |
-| Masked softmax | Softmax applied only to permitted positions. |
-| Token embedding | A learned representation of token identity. |
-| Position embedding | A learned representation of sequence position. |
-| Output projection | A learned transformation applied after weighted value combination. |
-| Residual connection | Addition of a component's input directly to its output. |
-| Causal self-attention | Self-attention restricted to the current and earlier positions. |
-| Decoder-only model | A model that predicts following tokens using prior context. |
-| Synthetic task | An artificially constructed dataset designed to test one capability clearly. |
+| Projection | A weigh-and-add layer with no gate, used to turn a card into a query, a key, or a value. |
+| Attention head | One spotlight with its own query, key, value, and output dials. |
+| Head width | How many numbers a query, key, or value holds. |
+| Position card | A learned card for one position in the window, added to the token card. |
+| Residual path | Adding a part's output to its input instead of replacing it. |
+| Held-out pairing | Two toppings that never share a training ticket, kept back to test for a rule. |
 
-## <font color="#388bfd">Assignment Summary</font>
+> **Misconception:** A query, a key, and a value are not stored questions or dictionary entries: they are three learned views of the same card.
 
-Implement one trainable causal attention head:
+## <font color="#388bfd">A Rule or a List?</font>
 
-$$Q = XW_Q \qquad K = XW_K \qquad V = XW_V$$
-
-$$A = \operatorname{softmax}\left(\operatorname{causalMask}\left(\frac{QK^\top}{\sqrt{d}}\right)\right)$$
-
-$$Y = AV \qquad O = YW_O$$
-
-Add learned token and position embeddings and train the model on small synthetic tasks before attempting natural text.
-
-## <font color="#388bfd">Why Synthetic Tasks Come First</font>
-
-Natural-language loss can fall for many reasons. A synthetic task exposes whether attention itself works.
-
-### <font color="#79c0ff">Task A: previous matching marker</font>
+The test is Chapter 3's diagnostic passage stripped to six tokens:
 
 ```text
-A red B blue A ?
+A pineapple B pepperoni ? A        the next token should be: pineapple
+A pineapple B pepperoni ? B        the next token should be: pepperoni
 ```
 
-Target:
+With six toppings there are 60 such tickets. A model with 457 dials could reach zero training loss by storing them like Chapter 4's table, one private row each. So "it fits the training tickets" proves nothing. Three pairings (pineapple with olive, pepperoni with basil, mushroom with onion) are held out in both orders: 48 tickets train, and 12 are never seen.
 
-```text
-red
-```
+Measured on six different starting dials, plain gradient descent, learning rate 0.5, only the token after the question graded:
 
-### <font color="#79c0ff">Task B: delayed copy</font>
+| Test | Result |
+|---|---|
+| The 48 training tickets | 100% in all six starts, within 46 steps |
+| The 12 never-seen pairings | 100% in all six starts |
+| Share of the look on the correct topping (never graded) | 91% to 97% |
+| Swap the two toppings in a ticket, dials untouched | the answer follows the ticket |
+| Write Order B first | 0 of 60 correct in all six starts: it names the other topping every time |
 
-```text
-start pineapple filler filler recall
-```
+Read the rows in order:
 
-Target after `recall`:
+- **It learned a rule, not a list.** A list has no entry for pairings it never saw.
+- **The dials hold the procedure. The ticket holds the facts.** Training changed the dials once, and they stay. A new ticket changes only the cards flowing through, and it is gone when the forecast is read.
+- **The rule it learned is the cheapest one the data allowed.** Every training ticket wrote Order A first, so "A's topping is at position 1" was always enough. That is a spot for each label, not a way to find a label.
 
-```text
-pineapple
-```
-
-### <font color="#79c0ff">Task C: paired order lookup</font>
-
-```text
-orderA pineapple orderB pepperoni query orderA
-```
-
-Target:
-
-```text
-pineapple
-```
-
-Task C is Chapter 3's diagnostic passage — *the topping on Order A was ______* — stripped to bare tokens. In Chapter 3 you wrote the matching rule by hand; here the head must discover it.
-
-## <font color="#388bfd">Detailed Requirements</font>
-
-You must:
-
-1. Add token embeddings.
-2. Add learned position embeddings.
-3. Implement query, key, and value linear projections.
-4. Implement scaled dot-product scores.
-5. Apply causal masking before softmax.
-6. Calculate weighted value combinations.
-7. Apply the output projection.
-8. Add one residual connection.
-9. Produce next-token logits.
-10. Implement backward methods for all operations.
-11. Run numerical gradient checks with tiny dimensions.
-12. Overfit a synthetic retrieval dataset.
-13. Visualize learned attention weights.
-14. Compare learned attention with Chapter 3 fixed attention.
-
-## <font color="#388bfd">Backward Equations (Provided)</font>
-
-The backward equations are supplied — implement and verify them; you are not required to derive every matrix derivative independently.
-
-Given output gradient $dO$:
-
-$$dW_O = Y^\top dO \qquad dY = dO\,W_O^\top$$
-
-$$dA = dY\,V^\top \qquad dV = A^\top dY$$
-
-For each softmax row:
-
-$$dS_i = A_i \odot \left(dA_i - \operatorname{dot}(dA_i, A_i)\right)$$
-
-Masked locations receive zero gradient. Then:
-
-$$dQ = \frac{dS\,K}{\sqrt{d}} \qquad dK = \frac{dS^\top Q}{\sqrt{d}}$$
-
-## <font color="#388bfd">Required Tests</font>
-
-- Future-token invariance
-- Masked positions have zero attention weight
-- Masked positions receive zero score gradient
-- Query projection gradient check
-- Key projection gradient check
-- Value projection gradient check
-- Output projection gradient check
-- Position embeddings receive gradients
-- Token embeddings receive accumulated gradients
-- Residual gradient contains both paths
-- Synthetic task can be memorized
-- One-token context behaves correctly
-
-## <font color="#388bfd">Misconception Checkpoint</font>
-
-> **Misconception:** Query, key, and value vectors are not stored questions, dictionary keys, or literal values. They are learned numerical roles within the matching calculation.
-
-## <font color="#388bfd">Stretch Goals</font>
-
-1. Relative-position bias, meaning a learned preference based on distance
-2. Local attention window
-3. Attention-weight entropy report
-4. Separate positional features for query and key
-5. Attention dropout, meaning randomly suppressing some attention weights during training
-6. Learned versus fixed attention comparison
-7. Head-dimension experiment
-8. Attention map viewer with token labels
-
----
-
-One attention head can learn one style of retrieval. Language contains many simultaneous relationships: nearby spelling patterns, punctuation structure, topic references, repeated labels, and longer-range dependencies. The next model uses several attention processes in parallel.
+Finding a label and then stepping to the token after it takes two looks. One head makes one. Chapter 9 gives the machine a second look, after Chapter 8 makes all of this fast enough to run.
 
 ## <font color="#388bfd">☑️ Check for Understanding</font>
 
-### <font color="#79c0ff">Introductory</font>
+- [ ] Trace one nudge of a one-dial spotlight from the loss back to the dial.
+- [ ] Build one trainable attention head from Chapter 6's receipts and train it on the ticket set.
+- [ ] Use never-seen pairings and a swapped ticket to show whether a head learned a rule or a list.
 
-- [ ] Explain what changed between Chapter 3's fixed attention and this chapter's learned attention.
-- [ ] Explain why the model needs position embeddings in addition to token embeddings.
-- [ ] Describe what each synthetic task (matching marker, delayed copy, paired lookup) proves about the mechanism.
+## <font color="#388bfd">🚀 Stretch Goals</font>
 
-### <font color="#79c0ff">Intermediate</font>
-
-- [ ] Implement the $Q$, $K$, $V$ projections and verify each with a numerical gradient check.
-- [ ] Overfit the paired order lookup task and show the attention matrix retrieving the correct position.
-- [ ] Verify that masked positions receive zero attention weight and zero score gradient.
-
-### <font color="#79c0ff">Advanced</font>
-
-- [ ] Implement the softmax-row backward equation and explain the role of the $\operatorname{dot}(dA_i, A_i)$ term.
-- [ ] Show that the residual connection's gradient contains contributions from both paths.
-- [ ] Explain a training failure mode a synthetic task would expose that natural-text loss would hide.
+- [ ] Train the same head with no position cards, predict its accuracy before you run it, and explain the number you get.
 
 ---
 
-← [From Glass Box to Engine](../DenseEngine/) — Next: [A Team of Readers](../TransformerBlock/)
+[Assignment](ASSIGNMENT.md)
+
+← [Following the Error Backward](../ScalarAutograd/) | Next: [From Glass Box to Engine](../DenseEngine/)
