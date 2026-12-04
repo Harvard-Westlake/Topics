@@ -1,199 +1,130 @@
 <div align="center">
 
 # From Glass Box to Engine
-*<font color="#8b949e">The same mathematics on dense primitive arrays, verified against the scalar reference</font>*
-
-<font color="#a371f7">Reinforce</font>
+*<font color="#8b949e">The dense engine is the same arithmetic as the receipt engine, with the receipts grouped into loops over plain arrays.</font>*
 
 </div>
 
 ---
 
-> The transparent model works, but a single training step creates an enormous pile of tiny objects. The archive contains millions of token positions. To train on it, the same computations must be performed using compact primitive arrays and predictable loops — without losing the ability to prove that the results are correct.
+> Your attention head learned its rule, and you waited for it. Every multiply and every add made a new object, and the head had only 457 dials. The final machine has about a hundred times as many, and the archive is far longer than 48 tickets.
 
 ## <font color="#388bfd">Question to Carry</font>
 
-> **How can the same learning algorithm be represented efficiently without hiding what it does?**
+> **How can the same learning run fast without hiding what it does?**
 
-## <font color="#388bfd">Vocabulary</font>
+## <font color="#388bfd">Count the Receipts</font>
+
+Take the smallest layer worth counting: three inputs feeding two neurons, each output squared into a loss.
+
+- Three inputs, six weights, and two biases are 11 receipts before anything is computed.
+- Each neuron multiplies three times, adds three times, passes the gate, and squares its output: 8 receipts.
+- One more add joins the two squares into the loss.
+
+That is $11 + 8 + 8 + 1 = 28$ receipts for a layer you can draw on a napkin. Now make the layer square, with as many neurons as inputs:
+
+| Layer width | Dials | Receipts for one forward pass |
+|---:|---:|---:|
+| 8 | 72 | 231 |
+| 32 | 1,056 | 3,231 |
+| 128 | 16,512 | 49,791 |
+
+Four times the width costs about sixteen times the receipts: the count grows with the **square** of the width, about three receipts per weight. One window of the final model would create more than a million.
+
+A receipt is an object. Java has to find memory for it, fill it in, link it to its ingredients, and later throw it away. The arithmetic inside it is one multiply.
+
+## <font color="#388bfd">Same Numbers, Different Bookkeeping</font>
+
+A layer's weights already form a grid. Store the grid as one `double[]`, row after row, and the whole forward pass is a loop that makes no objects:
+
+```text
+for each neuron:
+    sum = bias[neuron]
+    for each source:
+        sum += weight[neuron][source] * input[source]
+    output[neuron] = max(0, sum)
+```
+
+The backward pass is a second loop over a second set of arrays, one **blame array** beside every value array. It says nothing the receipts did not already say:
+
+| What Chapter 6's receipts did | The same thing as a loop |
+|---|---|
+| A multiply receipt sent blame to the weight: the other ingredient times the blame arriving | `weightBlame[neuron][source] += input[source] * sumBlame[neuron]` |
+| The same multiply sent blame to the input | `inputBlame[source] += weight[neuron][source] * sumBlame[neuron]` |
+| An add receipt passed blame through unchanged | the bias collects `sumBlame[neuron]` |
+| A silenced gate returned its blame to sender | `sumBlame[neuron]` is 0 when `output[neuron]` is 0 |
+
+Two habits make the loops safe:
+
+- **Keep what backward will need.** The backward loop reads the inputs and the outputs of the forward loop, so the layer saves them. That saved copy is a forward cache.
+- **Always `+=`, never `=`.** A card used twice still collects two envelopes into one mailbox (Chapter 6). The loop must accumulate exactly as the receipts did.
+
+You will see this layer written $y = Wx$ in other courses. That notation names the forward loop above and nothing more.
+
+[Glass Box and Engine](https://harvard-westlake.github.io/Topics/MiniGPT/DenseEngine/demos/glass-box-and-engine.html) ([source](demos/glass-box-and-engine.html))
+
+### <font color="#79c0ff">Activity 1</font>
+<details>
+<summary><strong>Race the Two Engines</strong></summary>
+
+*Concept: Run one layer both ways and check that every number matches while only the time changes.*
+
+![Two panels side by side. On the left, labeled glass box, a layer is drawn as 28 small separate boxes, one per receipt. On the right, labeled engine, the same layer is drawn as two solid strips, one array of values and one array of blame. An equals sign between the panels is labeled same scores, same blame, and a time bar under each panel is long on the left and short on the right.](assets/receipts-become-arrays.svg)
+
+## Task
+
+1. Open [Glass Box and Engine](https://harvard-westlake.github.io/Topics/MiniGPT/DenseEngine/demos/glass-box-and-engine.html). Before you press anything, count on paper how many receipts the three-input, two-neuron layer needs.
+2. Press **One operation** until both sides finish. Record the receipt total and the largest difference between the two versions.
+3. The square layers of width 8 and 32 need 231 and 3,231 receipts. Predict the count for width 128, then press **128** and check.
+4. Run the race at widths 8, 32, and 128. Record the "engine is faster by" number for each on your machine.
+5. Write one sentence naming the column that changed between the two engines and the columns that did not.
+
+*(Standalone file: [activities/01-race-the-two-engines.md](activities/01-race-the-two-engines.md))*
+
+</details>
+
+## <font color="#388bfd">Two Engines, Two Jobs</font>
+
+The scalar engine does not retire. It changes jobs.
+
+| Engine | Its job from now on | Why it is the right tool |
+|---|---|---|
+| Scalar (receipts) | The referee | It needs no backward formulas, so it cannot share your mistake in one |
+| Dense (loops) | The trainer | It makes no objects in its inner loops |
+
+Every backward loop you write this week is hand-written, which means every one can be wrong. The check is the same for all of them:
+
+1. Build one tiny model twice, once on each engine, with the same starting dials.
+2. Run one flashcard forward and backward on both.
+3. Compare every score, the loss, and the blame on every dial.
+
+On the demo's layer the largest difference over every blame is exactly 0: both engines do the same additions in the same order. When your loops visit numbers in a different order, expect a gap near $10^{-12}$. A gap near $10^{-3}$ is a bug.
+
+Once the layers agree, rerun Chapter 7's head on the dense engine from the same starting dials. Full-batch training has no randomness, so the loss must match the scalar run step for step. The only number allowed to change is the time.
 
 | Term | Definition |
 |---|---|
-| Scalar | One numerical value. |
-| Vector | An ordered one-dimensional collection of numerical values. |
-| Matrix | A rectangular collection of numerical values arranged in rows and columns. |
-| Row | A horizontal sequence in a matrix. |
-| Column | A vertical sequence in a matrix. |
-| Matrix shape | The number of rows and columns. |
-| Matrix-vector multiplication | Producing a vector by taking one dot product per matrix row. |
-| Matrix multiplication | Combining two matrices through row-column dot products. |
-| Transpose | Exchanging matrix rows and columns. |
-| Row-major storage | Storing all values from one row contiguously before the next row. |
-| Primitive array | A Java array containing values such as `double` rather than objects such as `Double`. |
-| Allocation | Reserving memory for a new object or array. |
-| Aliasing | Two references unexpectedly referring to the same mutable data. |
-| Module | A reusable model component with forward and backward behavior. |
-| Forward cache | Intermediate information saved because the backward calculation will need it. |
-| Explicit backward method | A manually written method calculating input and parameter gradients. |
-| Batch | A collection of training examples processed together. |
-| Gradient accumulation | Sequentially adding gradients from several examples before one update. |
-| Benchmark | A repeatable measurement of execution time or resource use. |
+| Grid (matrix) | A rectangle of numbers with rows and columns. |
+| Row-major storage | Keeping a grid in one array, the whole first row, then the whole second row. |
+| Blame array | An array the same shape as a value array, holding the blame on each value. |
+| Forward cache | Numbers a layer saves on the way forward because its backward loop needs them. |
+| Allocation | Asking Java for memory for a new object or array. |
+| Aliasing | Two names that point at the same array, so a write through one changes the other. |
 
-## <font color="#388bfd">Assignment Summary</font>
-
-Build a deliberately narrow numerical engine using flat `double[]` arrays. You do not build arbitrary-rank tensors, broadcasting, views, or a general scientific-computing package.
-
-The Chapter 6 scalar model becomes the correctness oracle.
-
-## <font color="#388bfd">Required Core Classes</font>
-
-```java
-public final class Matrix {
-    private final int rows;
-    private final int columns;
-    private final double[] data;
-}
-
-public final class Parameter {
-    private final Matrix values;
-    private final Matrix gradients;
-}
-```
-
-Required modules:
-
-- `Embedding`
-- `Linear`
-- `ReLU`
-- `SoftmaxCrossEntropy`
-
-## <font color="#388bfd">Conceptual Bridge</font>
-
-The object-oriented Chapter 5 calculation:
-
-```text
-for each incoming connection:
-    sum += connection.weight * connection.source.value
-```
-
-becomes:
-
-$$y = Wx$$
-
-The equation is not a new operation. It is a compact name for the same repeated multiply-and-add traversal.
-
-## <font color="#388bfd">Detailed Requirements</font>
-
-You must implement:
-
-1. Flat row-major indexing
-2. Bounds checking in development mode
-3. Vector dot product
-4. Matrix-vector multiplication
-5. Matrix transpose
-6. Matrix-matrix multiplication where needed
-7. Elementwise addition
-8. Scalar multiplication
-9. Embedding forward and backward
-10. Linear-layer forward and backward
-11. Rectified Linear Unit forward and backward
-12. Softmax cross-entropy forward and backward
-13. Gradient zeroing
-14. Parameter enumeration
-15. Shape validation
-16. A dense version of the fixed-context model
-
-## <font color="#388bfd">Single-Sequence Training</font>
-
-The required final engine should avoid a batch dimension in model code. Instead:
-
-```java
-zeroGradients();
-
-for (int i = 0; i < accumulationSteps; i++) {
-    TrainingExample example = dataset.sample(random);
-    model.forwardBackward(example);
-}
-
-scaleGradients(1.0 / accumulationSteps);
-optimizer.step();
-```
-
-This prevents you from immediately confronting four-dimensional arrays.
-
-## <font color="#388bfd">Reference Equivalence Requirement</font>
-
-For a tiny deterministic model, compare:
-
-- Forward logits
-- Loss
-- Input gradients
-- Embedding gradients
-- Linear weights
-- Weight gradients
-
-between:
-
-1. The scalar automatic-differentiation implementation
-2. The dense-array implementation
-
-## <font color="#388bfd">Required Tests</font>
-
-- Index conversion
-- Matrix shape errors
-- Known matrix-vector product
-- Known transpose
-- Known linear forward pass
-- Known linear backward pass
-- Embedding rows receive correct accumulated gradients
-- Rectified Linear Unit mask
-- Softmax cross-entropy equivalence
-- Scalar and dense models agree within tolerance
-- No hidden object allocation in innermost numeric loops
-- Dense model runs measurably faster than scalar reference
-
-## <font color="#388bfd">Misconception Checkpoint</font>
-
-> **Misconception:** The matrix implementation is not a different model. It is a more compact execution strategy for the same arithmetic.
-
-## <font color="#388bfd">Stretch Goals</font>
-
-1. Reusable workspace arrays that reduce allocation
-2. Multi-threaded processing of independent training examples
-3. Parallel batch accumulation with deterministic gradient reduction
-4. `float` storage instead of `double`
-5. **Mixed precision**, meaning different numerical precisions are used for storage and calculation
-6. Cache-aware loop ordering
-7. Department-supported vector instructions
-8. Sparse embedding-gradient storage
-9. Runtime profiler report
-
-Mixed precision should remain an engineering experiment, not a core requirement. Numerical differences must be documented.
-
----
-
-You now possess a trainable and sufficiently efficient neural engine. Next you return to the attention mechanism from Chapter 3, replacing programmer-written similarity rules with learned projections.
+> **Misconception:** The dense engine is not a different model: it is a faster way to carry out the same arithmetic.
 
 ## <font color="#388bfd">☑️ Check for Understanding</font>
 
-### <font color="#79c0ff">Introductory</font>
+- [ ] Count the receipts one layer creates and say how that count grows with its width.
+- [ ] Write a layer's forward and backward passes as loops over plain arrays.
+- [ ] Prove the loops correct by matching the scalar engine on every score and every blame.
 
-- [ ] Convert a (row, column) pair into a flat row-major array index and back.
-- [ ] Explain why $y = Wx$ is the same calculation as the Chapter 5 connection-traversal loop.
-- [ ] Explain what a forward cache stores and why the backward pass needs it.
+## <font color="#388bfd">🚀 Stretch Goals</font>
 
-### <font color="#79c0ff">Intermediate</font>
-
-- [ ] Implement `Linear` forward and backward and pass a known-value test for both.
-- [ ] Show that embedding rows accumulate gradients correctly when the same token appears twice in one context.
-- [ ] Run the reference-equivalence comparison and get scalar and dense models to agree within tolerance.
-
-### <font color="#79c0ff">Advanced</font>
-
-- [ ] Find and eliminate a hidden object allocation inside an innermost numeric loop.
-- [ ] Benchmark the dense model against the scalar reference and explain where the speedup comes from.
-- [ ] Explain the aliasing bug class and construct a test that would catch one in your `Matrix` class.
+- [ ] Find one hidden allocation inside an innermost loop, remove it, and measure what it cost.
 
 ---
 
-← [Following the Error Backward](../ScalarAutograd/) — Next: [Learning What to Look For](../SingleHeadAttention/)
+[Assignment](ASSIGNMENT.md)
+
+← [Learning What to Look For](../SingleHeadAttention/) | Next: [A Team of Readers](../TransformerBlock/)

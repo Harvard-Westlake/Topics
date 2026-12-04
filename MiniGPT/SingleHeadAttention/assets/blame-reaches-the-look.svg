@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img">
+  <title>Blame flows from the loss back to the dial that sets the look</title>
+  <rect width="720" height="300" fill="#0d1117" rx="8"/>
+  <text x="24" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#79c0ff" text-anchor="start" font-weight="bold">Blame flows backward: multiply along the path</text>
+  <rect x="40" y="62" width="120" height="54" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="100.0" y="87.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">the dial</text>
+  <text x="100.0" y="104.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">0</text>
+  <rect x="215" y="62" width="120" height="54" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="275.0" y="87.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">the look</text>
+  <text x="275.0" y="104.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">50% / 50%</text>
+  <rect x="390" y="62" width="120" height="54" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="450.0" y="87.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">the forecast</text>
+  <text x="450.0" y="104.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">50% pineapple</text>
+  <rect x="565" y="62" width="120" height="54" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="625.0" y="87.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">the loss</text>
+  <text x="625.0" y="104.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">0.6931</text>
+  <line x1="211" y1="89" x2="172.0" y2="89.0" stroke="#f0883e" stroke-width="1.8"/>
+  <polygon points="164.0,89.0 172.0,84.5 172.0,93.5" fill="#f0883e"/>
+  <text x="187.5" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#f0883e" text-anchor="middle" font-weight="bold">× 0.25</text>
+  <line x1="386" y1="89" x2="347.0" y2="89.0" stroke="#f0883e" stroke-width="1.8"/>
+  <polygon points="339.0,89.0 347.0,84.5 347.0,93.5" fill="#f0883e"/>
+  <text x="362.5" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#f0883e" text-anchor="middle" font-weight="bold">× 2</text>
+  <line x1="561" y1="89" x2="522.0" y2="89.0" stroke="#f0883e" stroke-width="1.8"/>
+  <polygon points="514.0,89.0 522.0,84.5 522.0,93.5" fill="#f0883e"/>
+  <text x="537.5" y="80" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#f0883e" text-anchor="middle" font-weight="bold">−0.5</text>
+  <text x="100" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#f0883e" text-anchor="middle" font-weight="bold">blame = −0.25</text>
+  <text x="100" y="158" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">negative: turn it up</text>
+  <line x1="24" y1="180" x2="696" y2="180" stroke="#30363d" stroke-width="1.5"/>
+  <text x="24" y="206" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#79c0ff" text-anchor="start" font-weight="bold">After one nudge (learning rate 1)</text>
+  <rect x="40" y="222" width="200" height="56" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="140" y="242" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">the dial</text>
+  <text x="100" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="normal">0</text>
+  <line x1="128" y1="261" x2="146.0" y2="261.0" stroke="#3fb950" stroke-width="1.8"/>
+  <polygon points="154.0,261.0 146.0,265.5 146.0,256.5" fill="#3fb950"/>
+  <text x="186" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#3fb950" text-anchor="middle" font-weight="bold">0.25</text>
+  <rect x="265" y="222" width="200" height="56" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="365" y="242" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">look at position 1</text>
+  <text x="325" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="normal">50.0%</text>
+  <line x1="353" y1="261" x2="371.0" y2="261.0" stroke="#3fb950" stroke-width="1.8"/>
+  <polygon points="379.0,261.0 371.0,265.5 371.0,256.5" fill="#3fb950"/>
+  <text x="411" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#3fb950" text-anchor="middle" font-weight="bold">56.2%</text>
+  <rect x="490" y="222" width="200" height="56" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="590" y="242" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">chance of pineapple</text>
+  <text x="550" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="middle" font-weight="normal">50.0%</text>
+  <line x1="578" y1="261" x2="596.0" y2="261.0" stroke="#3fb950" stroke-width="1.8"/>
+  <polygon points="604.0,261.0 596.0,265.5 596.0,256.5" fill="#3fb950"/>
+  <text x="636" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#3fb950" text-anchor="middle" font-weight="bold">53.1%</text>
+</svg>

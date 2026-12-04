@@ -1,210 +1,134 @@
 <div align="center">
 
 # The Trial of the Archive
-*<font color="#8b949e">The capstone experiment: prove, with evidence, that the transformer beat the baseline</font>*
-
-<font color="#a371f7">Reinforce</font>
+*<font color="#8b949e">The capstone is an experiment: a claim about what your machine learned, and a test that could prove the claim wrong.</font>*
 
 </div>
 
 ---
 
-> The machine now produces plausible passages. That is visually impressive and scientifically weak evidence. A persuasive experiment requires a held-out test, a baseline, a hypothesis, repeatable conditions, and an honest description of failure. The archive machine must now stand trial.
+> The machine writes passages that sound like the archive. That is impressive to look at and weak as evidence. A machine can sound right for a reason you would never accept if you knew it.
 
 ## <font color="#388bfd">Question to Carry</font>
 
-> **Did the transformer learn patterns that genuinely improve prediction beyond a Markov chain?**
+> **What did the machine actually learn, and what test could show you are wrong about it?**
 
-## <font color="#388bfd">Vocabulary</font>
+## <font color="#388bfd">Three Machines, One Perfect Score</font>
+
+Three machines of the same shape (two blocks, 4,585 dials) were trained by the same loop. Each scores 100% on its own training tickets, and each scores 5 out of 5 on this test:
+
+```text
+A pineapple B olive ? A        the next token should be: pineapple
+```
+
+Three different explanations fit that score:
+
+- It **tracked the order** it was asked about.
+- It **copied the first topping** on the ticket.
+- It **said the topping it saw most** in training.
+
+On that test all three explanations give the same answer, so the test cannot tell them apart. Now ask about the second order on a ticket with no pineapple:
+
+```text
+A olive B basil ? B        tracking says: basil      copying says: olive      habit says: pineapple
+```
+
+A ticket like this is a **separating test**: the explanations disagree, so the answer is evidence. There are 40 such tickets.
+
+| Machine | What its training tickets looked like | On the 40 separating tickets | On all 120 tickets |
+|---|---|---|---:|
+| 1 | The question was always about the first order | copied the first topping 40 times | 50% |
+| 2 | The answer was always `pineapple` | said `pineapple` 40 times | 16.7% |
+| 3 | Every kind of ticket | tracked the order 40 times | 100% |
+
+Nothing in the first machine's tickets ever rewarded reading the label, so it never learned to. **The data decides what is worth learning.** The machine learns the cheapest rule that fits what it was shown, and a score only tells you which rule when the test could have come out differently.
+
+[Three Suspects](https://harvard-westlake.github.io/Topics/MiniGPT/Capstone/demos/three-suspects.html) ([source](demos/three-suspects.html))
+
+### <font color="#79c0ff">Activity 1</font>
+<details>
+<summary><strong>Name the Three Suspects</strong></summary>
+
+*Concept: Design a ticket on which three explanations of the same perfect score give three different answers.*
+
+![Three boxes labeled Model 1, Model 2 and Model 3, each showing a score of 5 out of 5 on the easy test. Below them a single ticket, A olive B basil question mark B, sends three arrows to three different answers: basil labeled tracked the order, olive labeled copied the first topping, and pineapple labeled said the usual topping.](assets/one-score-three-explanations.svg)
+
+## Task
+
+1. Open [Three Suspects](https://harvard-westlake.github.io/Topics/MiniGPT/Capstone/demos/three-suspects.html). Read the easy test in Step 1 and write down why it cannot tell the three explanations apart.
+2. In Step 2, build a ticket on which all three explanations predict different tokens. Write the ticket and the three predictions before you press anything.
+3. Press **Ask the three models**. Record which explanation each model matched.
+4. Build two more separating tickets and ask again. Read the tally table.
+5. In Step 3, name each suspect and press **Check my claims**. Write one sentence on what each model's training tickets must have looked like.
+
+*(Standalone file: [activities/01-name-the-three-suspects.md](activities/01-name-the-three-suspects.md))*
+
+</details>
+
+## <font color="#388bfd">An Experiment Changes One Thing</font>
+
+Your capstone makes one claim and tests it:
+
+> A two-block transformer reading 32 tokens of context predicts held-out text better than a model that reads only the previous token, trained on the same tokens.
+
+To test a claim like that, every model is trained on the same tokens, measured on the same held-out text, and compared with one thing changed at a time.
+
+| Change only this | To learn whether |
+|---|---|
+| Context length (8 against 32) | the archive rewards reading further back |
+| Depth (one block against two) | the text needs a second look |
+| Width | the machine was short of room |
+| Amount of training text | the machine was short of examples |
+| Position cards (with and without) | word order carries information here |
+
+Two results from earlier chapters show why "the loss went down" is not yet a finding:
+
+- **Better training is not better use of context.** On the pizza order history, a table that counts one token back scores 0.32155 on the validation text. Tables reading two and three tokens back score 0.32079. The trained network scores 0.3222. That history holds almost nothing past the previous token, so there was nothing for a longer memory to win.
+- **More context needs more data.** With 120 training tickets, a count table's validation loss is best when it reads one token back and worse when it reads further, because most longer contexts were never seen in training. With 2,000 training tickets, the best table reads five tokens back.
+
+A transformer beats the bigram only when the text holds patterns that span more than one token and there is enough of it to learn them. Which of those your archive offers is the thing you are measuring.
+
+## <font color="#388bfd">What the Evidence Does Not Show</font>
+
+A lower loss shows better next-token prediction on text like the held-out text. Each of the following needs its own evidence.
+
+| Tempting conclusion | Why the loss does not show it | What would |
+|---|---|---|
+| "It understands recipes." | Three machines above scored perfectly for three different reasons. | A separating test for each rival explanation |
+| "What it writes is true." | Fluency is graded. Truth never is. | Checking its statements against a source |
+| "It wrote this itself." | A passage copied from training text has very low loss. | Searching the training text for its output |
+| "It would work on other writing." | The held-out text came from the same archive. | Held-out text from a different source |
+| "The result is solid." | One starting set of dials can be lucky. | The same run from three seeds |
+
+The archive itself is part of the experiment. Record where the text came from, its license, whether the people who wrote it agreed to this use, what you removed, and whose voices are over-represented. A reader needs those facts to judge your result, and the people in the text are owed them.
 
 | Term | Definition |
 |---|---|
-| Hypothesis | A precise claim that can be tested with evidence. |
-| Experiment | A controlled procedure used to evaluate a hypothesis. |
-| Control | A comparison condition intended to isolate the effect being studied. |
-| Independent variable | The factor deliberately changed in an experiment. |
-| Dependent variable | The outcome measured in response. |
-| Hyperparameter | A setting selected by the programmer rather than learned directly. |
-| Ablation study | An experiment removing or changing one model component to measure its contribution. |
-| Held-out evaluation | Evaluation on data excluded from training. |
-| Benchmark | A standardized task or measurement used for comparison. |
-| Error analysis | Systematic examination of where and how a model fails. |
-| Data provenance | The origin and history of a dataset. |
-| License | The legal terms governing use and redistribution. |
-| Consent | Permission from people whose data or expression may be used. |
-| Data card | A structured description of a dataset, its source, composition, use, and limitations. |
-| Model card | A structured description of a model, intended uses, evaluation, and limitations. |
-| Representational bias | Uneven or distorted representation of people, language, topics, or perspectives. |
-| Hallucination | Generated content presented fluently despite lacking factual support. |
-| Reproducibility | The ability to repeat an experiment and obtain consistent results. |
-| Quantization | Representing model values with fewer numerical levels or bits. |
-| Graphics Processing Unit, abbreviated GPU | Hardware designed for highly parallel numerical operations. |
-| FlashAttention | An attention-computation strategy designed to reduce expensive memory movement by processing attention in tiles. |
+| Hypothesis | A claim precise enough that evidence could prove it wrong. |
+| Separating test | An example on which two explanations of the same score predict different answers. |
+| Control | A comparison run that differs from the main run in exactly one way. |
+| Ablation | An experiment that removes one part of the machine to measure what it contributed. |
+| Held-out text | Text kept away from training, used only to measure. |
+| Memorization | Reproducing training passages instead of using patterns that carry over. |
+| Provenance | Where a body of text came from and how it reached you. |
+| Data card | A short description of a body of text: its source, contents, uses, and limits. |
+| Model card | A short description of a trained machine: its intended uses, its measured results, and its limits. |
+| Bits per byte | Loss converted to a unit that stays comparable when two models use different tokens. |
 
-## <font color="#388bfd">Dataset Choices</font>
-
-The default is three public-domain cookbooks or other food writing — historic cookbooks are plentiful in the public domain, and they keep the pizzeria story running to the final page. Approved alternatives may include:
-
-- Public-domain novels or short stories
-- Environmental field reports
-- Campus history archives
-- Public municipal planning documents
-- Publicly licensed oral histories
-- Historical newspapers
-- Museum collection descriptions
-- Public environmental-justice reports
-- Bilingual public archives
-
-You should not be pressured to provide personal cultural material. Do not use private messages, identifiable student data, or text for which you lack permission. Choice, provenance, critical interpretation, and responsible use are the point — text prediction remains the common technical task so class discussion and grading stay coherent.
-
-## <font color="#388bfd">Required Hypothesis</font>
-
-A suitable primary hypothesis is:
-
-> A one-block causal transformer using a context window of 32 tokens will achieve lower validation loss than an order-one Markov model trained on the same tokenized corpus.
-
-## <font color="#388bfd">Required Models</font>
-
-Train and evaluate:
-
-1. Uniform baseline
-2. Unigram baseline
-3. Bigram Markov baseline
-4. Fixed-context neural model
-5. Single-head attention model
-6. Multi-head transformer
-7. One selected variation
-
-## <font color="#388bfd">Required Experimental Table</font>
-
-| Model | Parameters | Context length | Training steps | Training loss | Validation loss | Test loss |
-|---|---:|---:|---:|---:|---:|---:|
-| Bigram Markov | | 1 | — | | | |
-| Fixed-context neural model | | | | | | |
-| Single-head attention | | | | | | |
-| Multi-head transformer | | | | | | |
-
-## <font color="#388bfd">Required Ablation</font>
-
-Change one variable while holding others as constant as practical. Approved comparisons include:
-
-- No position embeddings versus learned position embeddings
-- One attention head versus four
-- Attention without feed-forward network versus full block
-- No residual connection versus residual connection
-- Character tokenization versus small Byte Pair Encoding
-- Context length 8 versus 32
-- One transformer block versus two
-- Rectified Linear Unit versus Gaussian Error Linear Unit
-- Root Mean Square Normalization versus full Layer Normalization
-
-## <font color="#388bfd">Required Corpus Report</font>
-
-Document:
-
-- Corpus title
-- Source
-- License
-- Number of documents
-- Original bytes
-- Tokens
-- Vocabulary size
-- Cleaning decisions
-- Removed headers, indexes, or scanning artifacts
-- Document boundaries
-- Training, validation, and test division
-- Known representational limitations
-
-## <font color="#388bfd">Required Evaluation</font>
-
-### <font color="#79c0ff">Quantitative</font>
-
-- Training loss
-- Validation loss
-- Final test loss
-- Bits per byte when tokenizers differ
-- Parameter count
-- Training steps
-- Runtime
-- Best validation step
-- At least three random seeds for the standard model, where computationally feasible
-
-### <font color="#79c0ff">Qualitative</font>
-
-- Fixed prompts
-- Fixed seeds
-- Multiple sampling temperatures
-- Examples of coherent output
-- Examples of failure
-- Examples resembling memorized training material
-- Comparison with Markov output
-
-## <font color="#388bfd">Required Critical Analysis</font>
-
-Answer:
-
-1. What patterns did the model clearly learn?
-2. What kinds of context remain difficult?
-3. Did the transformer outperform the bigram model?
-4. Which component contributed most?
-5. Did the model memorize any training passages?
-6. Which corpus voices or topics were overrepresented?
-7. What uses would be inappropriate?
-8. How could generated text misrepresent the source community or scientific domain?
-9. What evidence would be required before treating output as factual?
-10. How did tokenization affect what the model could learn?
-
-## <font color="#388bfd">Grading Caution</font>
-
-Beating the bigram baseline is the engineering target, but it does not determine the entire grade. A correct implementation may miss the target because of a poor learning rate, too few training steps, unfortunate initialization, corpus noise, inadequate model width, or validation variance. See [Grading](../Docs/grading.md) for the capstone weighting.
-
-## <font color="#388bfd">Misconception Checkpoint</font>
-
-> **Misconception:** Better next-token prediction is evidence of improved statistical modeling. It is not proof of reasoning, factual reliability, consciousness, or general intelligence.
-
-## <font color="#388bfd">Stretch Goals</font>
-
-1. Larger Byte Pair Encoding vocabularies
-2. Two or more transformer blocks
-3. Wider model representations
-4. Longer context
-5. Weight tying
-6. Rotary Position Embedding
-7. Nucleus sampling
-8. Key–Value cache
-9. Mixed-precision experiment
-10. Parameter quantization
-11. Optional Graphics Processing Unit integration
-12. FlashAttention-inspired tiled calculation
-13. CPU-versus-GPU benchmark
-14. Model compression
-15. Distillation, meaning training a smaller model to imitate a larger one
-16. Cross-domain transfer experiment
-17. Retrieval-assisted prompting using a simple search index
-18. Student-designed ablation approved before training
-
-Graphics Processing Unit integration and FlashAttention are advanced systems extensions, not required course components. They may require optional dependencies or hardware unavailable to all students.
+> **Misconception:** Better next-token prediction is not proof of reasoning, factual reliability, or understanding: it is evidence of better statistical modeling of this text.
 
 ## <font color="#388bfd">☑️ Check for Understanding</font>
 
-### <font color="#79c0ff">Introductory</font>
+- [ ] State a claim about what your machine learned and name an observation that would prove it wrong.
+- [ ] Build a separating test on which two explanations of the same score predict different answers.
+- [ ] Compare two models on the same held-out text while changing exactly one thing.
 
-- [ ] State the required hypothesis precisely, naming its independent and dependent variables.
-- [ ] Explain why held-out evaluation requires a test set no experiment touched during development.
-- [ ] List what a corpus report must document and why provenance and license matter.
+## <font color="#388bfd">🚀 Stretch Goals</font>
 
-### <font color="#79c0ff">Intermediate</font>
-
-- [ ] Design an ablation that isolates one component's contribution while holding everything else constant.
-- [ ] Fill in the full experimental table for all required models on the same corpus.
-- [ ] Find and document one generated passage that resembles memorized training material.
-
-### <font color="#79c0ff">Advanced</font>
-
-- [ ] Explain why at least three random seeds are required before trusting a small loss difference.
-- [ ] Write an error analysis identifying which kinds of context the transformer still fails to use.
-- [ ] Argue, with evidence from your own results, what would be required before treating model output as factual.
+- [ ] Train your machine on a deliberately lopsided slice of your archive and find the shortcut it learned.
 
 ---
 
-← [The Machine Writes](../TrainingAndGeneration/) — Back to [Project Strata](../)
+[Assignment](ASSIGNMENT.md)
+
+← [The Machine Writes](../TrainingAndGeneration/) | Back to [Project Strata](../)
