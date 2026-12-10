@@ -113,7 +113,7 @@
     <button type="button" class="theme-btn" id="themeBtn"></button>
   </div>
   <p class="subtitle">Ten order tickets, one tokenizer, two orders of work. Watch which tickets Byte Pair Encoding gets to read before the model is graded.</p>
-  <p class="insight"><b>What this page shows</b>A tokenizer learns from text too. If it counts pairs in the whole file before the split is made, it has already read the validation and test tickets, and it builds tokens out of them. Split first, learn the merge rules from the training tickets only, and the held-out tickets stay unread until the moment they are graded.</p>
+  <p class="insight"><b>What this page shows</b>A tokenizer learns from text too. If it counts pairs in the whole file before the split is made, it has already read the validation and test tickets, and it builds tokens out of them. That is data leakage: information from held-out text reaching the model before it is graded on that text. Split first, learn the merge rules from the training tickets only, and the held-out tickets stay unread until the moment they are graded.</p>
 
   <section class="step">
     <h2><span class="step-no">Step 1</span>Choose the order of work</h2>
@@ -364,7 +364,7 @@ function paint() {
   for (const [which, id] of [['leaky', '#modeLeaky'], ['clean', '#modeClean']]) find(id).setAttribute('aria-pressed', String(which === mode));
   find('#modeNote').textContent = leaky
     ? 'The order the class tester uses this week: the tokenizer trains on the whole file, and the split comes afterward.'
-    : 'The leak-free order: split, learn merge rules from the training tickets only, freeze them, then cut the held-out tickets with the frozen rules.';
+    : 'The order with no data leakage: split, learn merge rules from the training tickets only, freeze them, then cut the held-out tickets with the frozen rules.';
   find('#back').disabled = index === 0; find('#next').disabled = index === last;
   find('#beatCount').textContent = index === 0 ? `start, ${last} beats to go` : `beat ${index} of ${last}`;
   find('#caption').replaceChildren(...captionFor(view));
@@ -424,7 +424,7 @@ function paintComparison() {
   const perGuess = (result) => show(result.bits / result.predictions, 1), perTicket = (result) => result.predictions / 2;
   find('#compareVerdict').replaceChildren(...(both
     ? [make('b', { text: 'The lower number is the wrong one. ' }), `Same two tickets, same model, same grading: ${show(leaky.bitsPerByte, 2)} bits per byte when the tokenizer had already read them, ${show(clean.bitsPerByte, 2)} when it had not. ` +
-        `Each guess cost about the same in both runs (${perGuess(leaky) === perGuess(clean) ? 'about ' + perGuess(leaky) : perGuess(leaky) + ' and ' + perGuess(clean)} bits, an even guess over the whole vocabulary). The leaky tokenizer turned ${perTicket(clean)} guesses per ticket into ${perTicket(leaky)}, using a token it built from the test text. ` +
+        `Each guess cost about the same in both runs (${perGuess(leaky) === perGuess(clean) ? 'about ' + perGuess(leaky) : perGuess(leaky) + ' and ' + perGuess(clean)} bits, an even guess over the whole vocabulary). Data leakage turned ${perTicket(clean)} guesses per ticket into ${perTicket(leaky)}: the tokenizer used a token it had built from the test text. ` +
         `The honest ${show(clean.bitsPerByte, 2)} is close to the 8 bits per byte of plain storage, because this model never saw the word anchovies.`]
     : finished.leaky || finished.clean ? [`One column is in. Choose “${MODE_NAMES[finished.leaky ? 'clean' : 'leaky']}” in Step 1, write down your prediction, and run it to the end.`]
     : ['Run either order to its last beat to fill its column.']));

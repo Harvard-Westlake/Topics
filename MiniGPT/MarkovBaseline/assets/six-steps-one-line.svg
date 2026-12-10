@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 572" width="720" height="572" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 748" width="720" height="748" role="img">
   <title>One order line passes through six methods in four stages: count, forecast, grade, speak</title>
-  <rect width="720" height="572" fill="#0d1117" rx="8"/>
-  <text x="24" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#79c0ff" text-anchor="start" font-weight="bold" xml:space="preserve">Six methods, one order line</text>
-  <rect x="262" y="19" width="12" height="12" rx="3" fill="#388bfd" stroke="#388bfd" stroke-width="1.5"/>
-  <text x="280" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#388bfd" text-anchor="start" font-weight="bold" xml:space="preserve">Count</text>
-  <rect x="343" y="19" width="12" height="12" rx="3" fill="#a371f7" stroke="#a371f7" stroke-width="1.5"/>
-  <text x="361" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#a371f7" text-anchor="start" font-weight="bold" xml:space="preserve">Forecast</text>
-  <rect x="446.2" y="19" width="12" height="12" rx="3" fill="#f0883e" stroke="#f0883e" stroke-width="1.5"/>
-  <text x="464.2" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#f0883e" text-anchor="start" font-weight="bold" xml:space="preserve">Grade</text>
-  <rect x="527.2" y="19" width="12" height="12" rx="3" fill="#3fb950" stroke="#3fb950" stroke-width="1.5"/>
-  <text x="545.2" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3fb950" text-anchor="start" font-weight="bold" xml:space="preserve">Speak</text>
+  <rect width="720" height="748" fill="#0d1117" rx="8"/>
+  <text x="24" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#79c0ff" text-anchor="start" font-weight="bold" xml:space="preserve">Six methods, in the order you write them</text>
+  <rect x="330" y="19" width="12" height="12" rx="3" fill="#388bfd" stroke="#388bfd" stroke-width="1.5"/>
+  <text x="348" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#388bfd" text-anchor="start" font-weight="bold" xml:space="preserve">Count</text>
+  <rect x="411" y="19" width="12" height="12" rx="3" fill="#a371f7" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="429" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#a371f7" text-anchor="start" font-weight="bold" xml:space="preserve">Forecast</text>
+  <rect x="514.2" y="19" width="12" height="12" rx="3" fill="#f0883e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="532.2" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#f0883e" text-anchor="start" font-weight="bold" xml:space="preserve">Grade</text>
+  <rect x="595.2" y="19" width="12" height="12" rx="3" fill="#3fb950" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="613.2" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3fb950" text-anchor="start" font-weight="bold" xml:space="preserve">Speak</text>
   <text x="24" y="66" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Training line</text>
   <rect x="120" y="48" width="84.47" height="26" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
   <text x="162.235" y="65.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">pineapple</text>
@@ -55,92 +55,129 @@
   <text x="386" y="216" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">alpha = 1, V = 3, and the three add up to 1</text>
   <line x1="348" y1="167" x2="364" y2="167" stroke="#8b949e" stroke-width="1.8"/>
   <polygon points="372,167 364,171.5 364,162.5" fill="#8b949e"/>
-  <rect x="24" y="244" width="324" height="132" rx="6" fill="#161b22" stroke="#388bfd" stroke-width="1.5"/>
+  <rect x="24" y="244" width="324" height="186" rx="6" fill="#161b22" stroke="#388bfd" stroke-width="1.5"/>
   <rect x="24" y="244" width="26" height="22" rx="6" fill="#388bfd" stroke="#388bfd" stroke-width="1.5"/>
   <text x="37" y="260" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0d1117" text-anchor="middle" font-weight="bold" xml:space="preserve">3</text>
   <text x="58" y="260" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#388bfd" text-anchor="start" font-weight="bold" xml:space="preserve">Count</text>
   <text x="338" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">BigramModel.train</text>
-  <text x="38" y="288" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">The same line, two tokens at a time: what followed what?</text>
-  <text x="156" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">next 0</text>
-  <text x="202" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">next 1</text>
-  <text x="248" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">next 2</text>
-  <text x="308" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">rowTotals</text>
-  <text x="128" y="328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">0 pineapple</text>
-  <rect x="136" y="314" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="156" y="327.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
-  <rect x="182" y="314" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="202" y="327.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
-  <rect x="228" y="314" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="248" y="327.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
-  <text x="308" y="327.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
-  <text x="128" y="348" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">1 pizza</text>
-  <rect x="136" y="334" width="40" height="18" rx="3" fill="#0d1117" stroke="#388bfd" stroke-width="1"/>
-  <text x="156" y="347.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
-  <rect x="182" y="334" width="40" height="18" rx="3" fill="#0d1117" stroke="#388bfd" stroke-width="1"/>
-  <text x="202" y="347.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
-  <rect x="228" y="334" width="40" height="18" rx="3" fill="#0d1117" stroke="#388bfd" stroke-width="1"/>
-  <text x="248" y="347.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
-  <text x="308" y="347.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="bold" xml:space="preserve">2</text>
-  <text x="128" y="368" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">2 pepperoni</text>
-  <rect x="136" y="354" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="156" y="367.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
-  <rect x="182" y="354" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="202" y="367.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
-  <rect x="228" y="354" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
-  <text x="248" y="367.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
-  <text x="308" y="367.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
-  <rect x="372" y="244" width="324" height="132" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="38" y="286" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">The same line, two tokens at a time: what followed what?</text>
+  <text x="38" y="302" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Row = the current token. Column = the token after it.</text>
+  <text x="156" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">next 0</text>
+  <text x="202" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">next 1</text>
+  <text x="248" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">next 2</text>
+  <text x="308" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">rowTotals</text>
+  <text x="128" y="340" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">0 pineapple</text>
+  <rect x="136" y="326" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="156" y="339.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
+  <rect x="182" y="326" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="202" y="339.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
+  <rect x="228" y="326" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="248" y="339.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
+  <text x="308" y="339.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
+  <text x="128" y="362" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#a371f7" text-anchor="end" font-weight="bold" xml:space="preserve">1 pizza</text>
+  <rect x="136" y="348" width="40" height="18" rx="3" fill="#231a3a" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="156" y="361.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
+  <rect x="182" y="348" width="40" height="18" rx="3" fill="#231a3a" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="202" y="361.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
+  <rect x="228" y="348" width="40" height="18" rx="3" fill="#231a3a" stroke="#a371f7" stroke-width="1.5"/>
+  <text x="248" y="361.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
+  <text x="308" y="361.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#a371f7" text-anchor="middle" font-weight="bold" xml:space="preserve">2</text>
+  <text x="128" y="384" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">2 pepperoni</text>
+  <rect x="136" y="370" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="156" y="383.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
+  <rect x="182" y="370" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="202" y="383.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">1</text>
+  <rect x="228" y="370" width="40" height="18" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="248" y="383.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0</text>
+  <text x="308" y="383.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="bold" xml:space="preserve">1</text>
+  <text x="38" y="406" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#a371f7" text-anchor="start" font-weight="normal" xml:space="preserve">Purple row: the two moves that started at pizza.</text>
+  <text x="38" y="420" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#a371f7" text-anchor="start" font-weight="normal" xml:space="preserve">Step 4 reads this row.</text>
+  <rect x="372" y="244" width="324" height="186" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="1.5"/>
   <rect x="372" y="244" width="26" height="22" rx="6" fill="#a371f7" stroke="#a371f7" stroke-width="1.5"/>
   <text x="385" y="260" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0d1117" text-anchor="middle" font-weight="bold" xml:space="preserve">4</text>
   <text x="406" y="260" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#a371f7" text-anchor="start" font-weight="bold" xml:space="preserve">Forecast</text>
   <text x="686" y="260" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">BigramModel.probability</text>
-  <text x="386" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">(count + alpha) / (rowTotal + alpha × V)</text>
-  <text x="386" y="310" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">The row for pizza becomes one forecast:</text>
-  <text x="386" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pineapple</text>
-  <text x="386" y="352" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">0.40</text>
-  <text x="486" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pizza</text>
-  <text x="486" y="352" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">0.20</text>
-  <text x="586" y="332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pepperoni</text>
-  <text x="586" y="352" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">0.40</text>
-  <text x="386" y="368" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pizza after pizza was never seen, and it still gets 0.20</text>
-  <line x1="348" y1="310" x2="364" y2="310" stroke="#8b949e" stroke-width="1.8"/>
-  <polygon points="372,310 364,314.5 364,305.5" fill="#8b949e"/>
-  <rect x="24" y="406" width="324" height="128" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
-  <rect x="24" y="406" width="26" height="22" rx="6" fill="#f0883e" stroke="#f0883e" stroke-width="1.5"/>
-  <text x="37" y="422" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0d1117" text-anchor="middle" font-weight="bold" xml:space="preserve">5</text>
-  <text x="58" y="422" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#f0883e" text-anchor="start" font-weight="bold" xml:space="preserve">Grade</text>
-  <text x="338" y="422" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">MarkovRevisited.evaluate</text>
-  <text x="38" y="450" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">On a line the tables never counted, add up -ln P for</text>
-  <text x="38" y="466" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">each real next token, then divide by the 4 predictions.</text>
-  <text x="38" y="492" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">uniform</text>
-  <text x="38" y="514" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">1.099</text>
-  <text x="138" y="492" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">unigram</text>
-  <text x="138" y="514" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">1.082</text>
-  <text x="238" y="492" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">bigram</text>
-  <text x="238" y="514" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#f0883e" text-anchor="start" font-weight="bold" xml:space="preserve">0.805</text>
-  <rect x="372" y="406" width="324" height="128" rx="6" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
-  <rect x="372" y="406" width="26" height="22" rx="6" fill="#3fb950" stroke="#3fb950" stroke-width="1.5"/>
-  <text x="385" y="422" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0d1117" text-anchor="middle" font-weight="bold" xml:space="preserve">6</text>
-  <text x="406" y="422" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3fb950" text-anchor="start" font-weight="bold" xml:space="preserve">Speak</text>
-  <text x="686" y="422" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">MarkovRevisited.sampleNext</text>
-  <text x="386" y="450" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Draw r = 0.73 and walk the pizza row until the</text>
-  <text x="386" y="466" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">running total passes it.</text>
-  <rect x="386" y="480" width="118.4" height="20" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
-  <text x="445.2" y="494" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">pineapple</text>
-  <rect x="504.4" y="480" width="59.2" height="20" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
-  <text x="534" y="494" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">pizza</text>
-  <rect x="563.6" y="480" width="118.4" height="20" rx="3" fill="#12261a" stroke="#3fb950" stroke-width="1.2"/>
-  <text x="622.8" y="494" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">pepperoni</text>
-  <line x1="602.08" y1="473" x2="602.08" y2="479" stroke="#3fb950" stroke-width="2"/>
-  <line x1="602.08" y1="501" x2="602.08" y2="507" stroke="#3fb950" stroke-width="2"/>
-  <text x="602.08" y="518" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3fb950" text-anchor="middle" font-weight="bold" xml:space="preserve">r = 0.73: pepperoni</text>
-  <line x1="572" y1="376" x2="572" y2="398" stroke="#8b949e" stroke-width="1.8"/>
-  <polygon points="572,406 576.5,398 567.5,398" fill="#8b949e"/>
-  <line x1="432" y1="376" x2="432" y2="396" stroke="#8b949e" stroke-width="1.8"/>
-  <line x1="432" y1="396" x2="224" y2="396" stroke="#8b949e" stroke-width="1.8"/>
-  <line x1="224" y1="396" x2="224" y2="398" stroke="#8b949e" stroke-width="1.8"/>
-  <polygon points="224,406 228.5,398 219.5,398" fill="#8b949e"/>
-  <text x="236" y="391" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">forecasts from steps 2 and 4</text>
-  <line x1="24" y1="540" x2="696" y2="540" stroke="#30363d" stroke-width="1.5"/>
-  <text x="360" y="560" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">Counting writes the tables. Forecasting, grading, and speaking only read them.</text>
+  <text x="386" y="286" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">(count + alpha) / (rowTotal + alpha × V)</text>
+  <text x="386" y="306" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">State: the current token is pizza.</text>
+  <text x="386" y="322" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">What comes next? Take the purple pizza row from</text>
+  <text x="386" y="338" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">step 3 (counts 1, 0, 1, row total 2) and smooth it:</text>
+  <text x="386" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pineapple</text>
+  <text x="386" y="376" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">(1+1)/(2+3)</text>
+  <text x="386" y="396" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">0.40</text>
+  <text x="486" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pizza</text>
+  <text x="486" y="376" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">(0+1)/(2+3)</text>
+  <text x="486" y="396" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">0.20</text>
+  <text x="586" y="360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pepperoni</text>
+  <text x="586" y="376" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">(1+1)/(2+3)</text>
+  <text x="586" y="396" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">0.40</text>
+  <text x="386" y="416" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pizza after pizza was never counted, and it still gets 0.20</text>
+  <line x1="324" y1="357" x2="364" y2="357" stroke="#a371f7" stroke-width="1.8"/>
+  <polygon points="372,357 364,361.5 364,352.5" fill="#a371f7"/>
+  <rect x="24" y="460" width="324" height="236" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <rect x="24" y="460" width="26" height="22" rx="6" fill="#f0883e" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="37" y="476" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0d1117" text-anchor="middle" font-weight="bold" xml:space="preserve">5</text>
+  <text x="58" y="476" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#f0883e" text-anchor="start" font-weight="bold" xml:space="preserve">Grade</text>
+  <text x="338" y="476" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">MarkovRevisited.evaluate</text>
+  <text x="38" y="502" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Held-out line: a second order line, set aside before</text>
+  <text x="38" y="518" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">any counting. Steps 1 and 3 never read it.</text>
+  <rect x="38" y="528" width="43.15" height="22" rx="4" fill="#0d1117" stroke="#30363d" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="59.575" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">pizza</text>
+  <text x="59.575" y="565" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">no grade</text>
+  <rect x="85.15" y="528" width="69.67" height="22" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text x="119.985" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">pineapple</text>
+  <text x="119.985" y="565" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f0883e" text-anchor="middle" font-weight="bold" xml:space="preserve">0.40</text>
+  <rect x="158.82" y="528" width="43.15" height="22" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text x="180.395" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">pizza</text>
+  <text x="180.395" y="565" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f0883e" text-anchor="middle" font-weight="bold" xml:space="preserve">0.50</text>
+  <rect x="205.97" y="528" width="69.67" height="22" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text x="240.805" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">pepperoni</text>
+  <text x="240.805" y="565" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f0883e" text-anchor="middle" font-weight="bold" xml:space="preserve">0.40</text>
+  <rect x="279.64" y="528" width="43.15" height="22" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+  <text x="301.215" y="543" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">pizza</text>
+  <text x="301.215" y="565" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#f0883e" text-anchor="middle" font-weight="bold" xml:space="preserve">0.50</text>
+  <text x="38" y="584" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Under each token: the probability the bigram forecast</text>
+  <text x="38" y="598" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">gave it, read from the row of the token before it.</text>
+  <text x="38" y="618" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">Add up -ln of each: 3.219. Divide by 4 predictions.</text>
+  <text x="38" y="640" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Average loss on this line (lower is better):</text>
+  <text x="38" y="660" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">uniform</text>
+  <text x="38" y="680" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">1.099</text>
+  <text x="138" y="660" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">unigram</text>
+  <text x="138" y="680" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">1.082</text>
+  <text x="238" y="660" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">bigram</text>
+  <text x="238" y="680" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#f0883e" text-anchor="start" font-weight="bold" xml:space="preserve">0.805</text>
+  <rect x="372" y="460" width="324" height="236" rx="6" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <rect x="372" y="460" width="26" height="22" rx="6" fill="#3fb950" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="385" y="476" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#0d1117" text-anchor="middle" font-weight="bold" xml:space="preserve">6</text>
+  <text x="406" y="476" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3fb950" text-anchor="start" font-weight="bold" xml:space="preserve">Speak</text>
+  <text x="686" y="476" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">MarkovRevisited.sampleNext</text>
+  <text x="386" y="502" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">State: the current token is pizza.</text>
+  <text x="386" y="518" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Lay its forecast from step 4 on a line from 0 to 1</text>
+  <text x="386" y="534" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">and draw one random number, r = 0.73.</text>
+  <rect x="386" y="564" width="118.4" height="22" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
+  <text x="445.2" y="579" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">pineapple</text>
+  <rect x="504.4" y="564" width="59.2" height="22" rx="3" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
+  <text x="534" y="579" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">pizza</text>
+  <rect x="563.6" y="564" width="118.4" height="22" rx="3" fill="#12261a" stroke="#3fb950" stroke-width="1.2"/>
+  <text x="622.8" y="579" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">pepperoni</text>
+  <text x="386" y="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">0</text>
+  <text x="504.4" y="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0.40</text>
+  <text x="563.6" y="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">0.60</text>
+  <text x="682" y="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#8b949e" text-anchor="end" font-weight="normal" xml:space="preserve">1</text>
+  <line x1="602.08" y1="557" x2="602.08" y2="563" stroke="#3fb950" stroke-width="2"/>
+  <line x1="602.08" y1="587" x2="602.08" y2="593" stroke="#3fb950" stroke-width="2"/>
+  <text x="602.08" y="553" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3fb950" text-anchor="middle" font-weight="bold" xml:space="preserve">r = 0.73</text>
+  <text x="386" y="622" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">Walk left to right, adding up probability:</text>
+  <text x="386" y="638" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">0.40  not past r</text>
+  <text x="386" y="652" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">0.60  not past r</text>
+  <text x="386" y="666" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#3fb950" text-anchor="start" font-weight="bold" xml:space="preserve">1.00  past r: write pepperoni</text>
+  <text x="386" y="684" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">pepperoni is the current token for the next draw.</text>
+  <line x1="572" y1="430" x2="572" y2="452" stroke="#8b949e" stroke-width="1.8"/>
+  <polygon points="572,460 576.5,452 567.5,452" fill="#8b949e"/>
+  <line x1="432" y1="430" x2="432" y2="450" stroke="#8b949e" stroke-width="1.8"/>
+  <line x1="432" y1="450" x2="224" y2="450" stroke="#8b949e" stroke-width="1.8"/>
+  <line x1="224" y1="450" x2="224" y2="452" stroke="#8b949e" stroke-width="1.8"/>
+  <polygon points="224,460 228.5,452 219.5,452" fill="#8b949e"/>
+  <text x="236" y="445" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">forecasts from steps 2 and 4</text>
+  <line x1="24" y1="714" x2="696" y2="714" stroke="#30363d" stroke-width="1.5"/>
+  <text x="360" y="734" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">Counting writes the tables. Forecasting, grading, and speaking only read them.</text>
 </svg>

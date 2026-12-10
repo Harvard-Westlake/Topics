@@ -126,7 +126,7 @@ Answer these in your own words in the Canvas text box, below the stencil. Short,
 | Concept questions on loss motivation | 20% |
 | Bigram counts and smoothed probabilities | 15% |
 | Uniform and unigram baselines | 10% |
-| Correct contiguous split, no leakage | 10% |
+| Correct contiguous split, no data leakage | 10% |
 | Sampling and reproducibility | 10% |
 | Tests and failure analysis | 10% |
 

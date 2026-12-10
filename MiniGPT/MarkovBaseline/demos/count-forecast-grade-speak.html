@@ -87,6 +87,10 @@
   table.num tr.summary td:first-child { text-align: left; font-weight: 400; color: var(--muted); }
   table.num tr.summary.first td { border-top: 2px solid var(--line); }
   table.num td.empty { color: var(--muted); }
+  table.num tr.reading td { background: color-mix(in srgb, var(--s3) 18%, var(--card)); color: var(--ink); border-top: 1px solid var(--s3); border-bottom: 1px solid var(--s3); }
+  table.num tr.reading td:first-child { color: var(--s3); font-weight: 700; }
+  .from-counts { font-family: var(--mono); font-size: 0.8rem; margin: 0 0 8px; color: var(--muted); }
+  .from-counts b { color: var(--s3); }
   .scroll-x { overflow-x: auto; }
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
   .panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
@@ -165,7 +169,7 @@
     <button type="button" class="theme-btn" id="themeBtn"></button>
   </div>
   <p class="subtitle">One order line goes through the six methods you write, in the order you write them.</p>
-  <p class="insight"><b>What this page shows</b>Two methods count. Two turn counts into forecasts. One grades those forecasts on a line the models never counted, and one uses a forecast to write. Only the two Count steps ever change a model.</p>
+  <p class="insight"><b>What this page shows</b>Two methods count. Two turn counts into forecasts. One grades those forecasts on a second line that was held out of the counting, and one uses a forecast to write. Only the two Count steps ever change a model.</p>
 
   <section class="setup" aria-label="The six steps and the settings">
     <div>
@@ -219,12 +223,13 @@
     <div class="chips" id="line3"></div>
     <div class="scroll-x"><table class="num" id="grid3" style="margin-top:10px"></table></div>
     <p class="note">The last token starts no move. <code>pineapple</code> appears twice, but only one move starts at <code>pineapple</code>, so its entry in <code>rowTotals</code> is 1.</p>
+    <p class="note" id="readingNote3" hidden></p>
   </section>
 
   <section class="step" id="card4">
     <h2><span class="step-no">Step 4</span><span class="stage-forecast">Forecast</span><code>BigramModel.probability</code><span class="status"></span></h2>
     <p class="ledger"><span><b>Reads</b>one row of <code>counts</code>, its <code>rowTotals</code> entry, <code>alpha</code></span><span class="writes"><b>Writes</b>nothing: it returns one number</span></p>
-    <p class="explain">Each row becomes its own forecast: <code>(counts[current][next] + alpha) / (rowTotals[current] + alpha × V)</code>. Read <code>P(next | current)</code> as "the probability of next, given the current token." Asking "what comes next?" means picking one row and reading it.</p>
+    <p class="explain">The current token is the model's whole <b>state</b>, and it picks one row of Step 3's counts. That row becomes a forecast for the next token: <code>(counts[current][next] + alpha) / (rowTotals[current] + alpha × V)</code>. Read <code>P(next | current)</code> as "the probability of next, given the current token." So asking "what comes next?" means: look at the current token, take its row, and read that row as the forecast. There are three tokens, so there are three rows and three forecasts.</p>
     <div class="stack" id="rows4"></div>
     <p class="verdict" id="verdict4"></p>
   </section>
@@ -232,7 +237,7 @@
   <section class="step" id="card5">
     <h2><span class="step-no">Step 5</span><span class="stage-grade">Grade</span><code>MarkovRevisited.evaluate</code><span class="status"></span></h2>
     <p class="ledger"><span><b>Reads</b>the held-out tokens and each model's <code>probability</code></span><span class="writes"><b>Writes</b>nothing in any model</span></p>
-    <p class="explain">The held-out line was never counted. For every token after the first, ask each model what probability it gave to the token that really came next, and add up the surprise, <code>-ln P</code>. Lower is better. The uniform model gives 1/3 to everything.</p>
+    <p class="explain">The held-out line is a second order line, set aside before any counting. Steps 1 and 3 never read it, so it shows how each model does on text it has not seen. For every token after the first, ask each model what probability it gave to the token that really came next (the bigram reads the row of the token just before it), and add up the surprise, <code>-ln P</code>. Lower is better. The uniform model gives 1/3 to everything.</p>
     <div class="chips" id="line5"></div>
     <div class="scroll-x"><table class="num" id="table5" style="margin-top:10px"></table></div>
     <p class="note" id="unseenNote5"></p>
@@ -440,7 +445,10 @@ function paintCountBigram(step, isActive) {
       position === currentPosition ? 'current' : position === currentPosition + 1 && isActive ? 'next' : '')));
   const head = [make('tr', {}, make('th', { text: '' }), make('th', { class: 'group', colspan: String(VOCABULARY_SIZE), text: 'next token: counts[current][next]' }), make('th', { class: 'group-start', text: '' })),
     make('tr', {}, make('th', { text: 'current token' }), ...WORDS.map((name, token) => make('th', { text: `${name} ${token}` })), make('th', { class: 'group-start', text: 'rowTotals' }))];
-  find('#grid3').replaceChildren(...head, ...WORDS.map((name, rowToken) => make('tr', {}, make('td', { text: `${name} ${rowToken}` }),
+  const forecastStep = STEPS[3], readingRow = activeStep() === forecastStep ? progress(forecastStep) - 1 : -1;   // the row Step 4 is turning into a forecast right now
+  find('#readingNote3').hidden = readingRow < 0;
+  find('#readingNote3').replaceChildren(...(readingRow < 0 ? [] : [make('b', { style: 'color: var(--s3)', text: 'Purple row: ' }), `Step 4 is reading the row for ${word(readingRow)} right now, the moves that started at ${word(readingRow)}.`]));
+  find('#grid3').replaceChildren(...head, ...WORDS.map((name, rowToken) => make('tr', { class: rowToken === readingRow ? 'reading' : '' }, make('td', { text: `${name} ${rowToken}` }),
     ...WORDS.map((_, columnToken) => make('td', { class: rowToken === currentToken && columnToken === nextToken ? 'changed' : (counts[rowToken][columnToken] === 0 ? 'empty' : ''), text: String(counts[rowToken][columnToken]) })),
     make('td', { class: 'group-start' + (rowToken === currentToken ? ' changed' : ''), text: String(rowTotals[rowToken]) }))));
   if (!isActive) return null;
@@ -456,7 +464,8 @@ function paintForecastBigram(step, isActive) {
     const bars = make('div', { style: '--bar-label: 96px' });
     drawBars(bars, rows[currentToken].map((share, nextToken) => ({ name: word(nextToken), value: share, tone: TOKEN_TONES[nextToken] })), { asNumber: true });
     const sum = rows[currentToken].reduce((total, share) => total + share, 0);
-    panels.push(make('div', { class: 'panel' + (isActive && currentToken === rowsDone - 1 ? ' changed' : '') }, make('h3', { text: `Row ${currentToken}: what follows ${word(currentToken)}` }),
+    panels.push(make('div', { class: 'panel' + (isActive && currentToken === rowsDone - 1 ? ' changed' : '') }, make('h3', { text: `Row ${currentToken}: the current token is ${word(currentToken)}. What comes next?` }),
+      make('p', { class: 'from-counts' }, make('b', { text: 'From Step 3: ' }), `counts[${currentToken}] = ${bigram.counts[currentToken].join(', ')} and rowTotals[${currentToken}] = ${bigram.rowTotals[currentToken]}`),
       make('div', { class: 'two' }, make('div', {}, ...WORDS.map((name, nextToken) => formulaLine(`P(${name} | ${word(currentToken)})`, `(${bigram.counts[currentToken][nextToken]} + ${alphaText()}) / (${bigram.rowTotals[currentToken]} + ${alphaText()} × ${VOCABULARY_SIZE})`, show(rows[currentToken][nextToken])))), bars),
       make('p', { class: 'note', text: `This row adds to ${show(sum)}.` })));
   }
@@ -468,7 +477,7 @@ function paintForecastBigram(step, isActive) {
     : `No cell is 0. A move the table never counted, such as pizza then pizza, still gets ${show(rows[1][1])}.`);
   if (!isActive) return null;
   const currentToken = rowsDone - 1;
-  return `The row for ${word(currentToken)} becomes ${rows[currentToken].map((share) => show(share)).join(', ')}, and adds to ${show(rows[currentToken].reduce((total, share) => total + share, 0))}.`;
+  return `Say the current token is ${word(currentToken)}. Its row of counts from Step 3 (${bigram.counts[currentToken].join(', ')}, row total ${bigram.rowTotals[currentToken]}) becomes the forecast ${rows[currentToken].map((share) => show(share)).join(', ')}, which adds to ${show(rows[currentToken].reduce((total, share) => total + share, 0))}.`;
 }
 
 // ---- Step 5: grade all three models on a line none of them counted ----
