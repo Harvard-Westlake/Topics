@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count, Forecast, Grade, Speak</title>
+<!-- Project Strata, Chapter 2. One self-contained file: no network requests, nothing leaves this page. -->
+<style>
+  :root {
+    --paper: #f4f3ef; --card: #ffffff; --ink: #24292f; --muted: #67707b; --line: #d8d5cd; --grid: #ebe8e1;
+    --accent: #1f6feb; --accent-tint: #dbe9ff; --match: #b64a00; --match-tint: #ffe9d6; --mask: #eceae4;
+    --s1: #1f6feb; --s2: #b64a00; --s3: #8250df; --s4: #1a7f37;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+      --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+      --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+    --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+    --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); margin: 0; padding: 24px 20px 64px; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: var(--mono); font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 2px; text-wrap: balance; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; max-width: 70ch; }
+  .insight { border-left: 4px solid var(--match); background: var(--match-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 18px; max-width: 80ch; }
+  .insight b { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--match); display: block; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-top: 16px; scroll-margin-top: calc(var(--transport-height, 130px) + 12px); }
+  .step h2 { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .step h2 .step-no { color: var(--accent); }
+  .step h2 code { text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 0.9rem; }
+  .step h2 .status { margin-left: auto; font-size: 0.7rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; text-transform: none; letter-spacing: 0.04em; }
+  .step.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .step.active h2 .status { border-color: var(--accent); background: var(--accent-tint); color: var(--ink); font-weight: 700; }
+  .explain { color: var(--muted); font-size: 0.9rem; margin: 8px 0 12px; max-width: 80ch; }
+  .explain b, .explain code { color: var(--ink); }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .btn, .theme-btn, select, input[type="text"] { font-family: var(--mono); font-size: 0.85rem; padding: 7px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); }
+  .btn, .theme-btn { cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn:disabled { color: var(--muted); cursor: default; border-color: var(--line); background: var(--mask); font-weight: 400; }
+  .theme-btn { border-color: var(--match); color: var(--match); white-space: nowrap; }
+  .theme-btn:hover { background: var(--match-tint); }
+  .btn:focus-visible, .theme-btn:focus-visible, .jump:focus-visible, select:focus-visible, input:focus-visible, svg:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select { max-width: 100%; }
+  .readouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .readout { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 132px; flex: 1 1 132px; max-width: 240px; transition: background 0.25s, border-color 0.25s; }
+  .readout .name { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--muted); }
+  .readout .value { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .readout .more { font-size: 0.78rem; color: var(--muted); }
+  .readout.changed { border-color: var(--match); background: var(--match-tint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 0.85rem; margin: 8px 0; align-items: center; }
+  .chip { border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; background: var(--card); white-space: pre; transition: background 0.25s, border-color 0.25s; }
+  .chip.hot { border-color: var(--match); background: var(--match-tint); }
+  .chip.cool { border-color: var(--accent); background: var(--accent-tint); }
+  .chip.faded { color: var(--muted); background: var(--mask); border-style: dashed; }
+  .chip .id { color: var(--muted); font-size: 0.74em; margin-left: 6px; }
+  .chip .tag { color: var(--muted); font-size: 0.74em; margin-left: 8px; font-family: var(--sans); }
+  .chips .lead { color: var(--muted); font-size: 0.78rem; margin-right: 4px; }
+  .bar-row { display: grid; grid-template-columns: var(--bar-label, 120px) 1fr 64px; gap: 10px; align-items: center; margin: 5px 0; font-family: var(--mono); font-size: 0.82rem; }
+  .bar-track { height: 14px; background: var(--mask); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 0 4px 4px 0; background: var(--s1); transition: width 0.25s; }
+  .bar-fill.second { background: var(--s2); } .bar-fill.third { background: var(--s3); }
+  .bar-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.num { border-collapse: collapse; font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  table.num th, table.num td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); }
+  table.num th { color: var(--muted); font-weight: 400; }
+  table.num th:first-child, table.num td:first-child { text-align: left; }
+  table.num td.changed { background: var(--match-tint); font-weight: 700; }
+  table.num td.words, table.num th.words { text-align: left; }
+  table.num td.group-start, table.num th.group-start { border-left: 1px solid var(--line); }
+  table.num th.group { text-align: center; color: var(--ink); font-weight: 700; }
+  table.num td.unseen { outline: 1px dashed var(--match); outline-offset: -2px; }
+  table.num tr.summary td { font-weight: 700; text-align: center; }
+  table.num tr.summary td:first-child { text-align: left; font-weight: 400; color: var(--muted); }
+  table.num tr.summary.first td { border-top: 2px solid var(--line); }
+  table.num td.empty { color: var(--muted); }
+  .scroll-x { overflow-x: auto; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .panel.changed { border-color: var(--match); }
+  .panel h3 { font-family: var(--mono); font-size: 0.8rem; margin: 0 0 6px; }
+  .note { font-size: 0.86rem; color: var(--muted); margin: 8px 0 0; max-width: 80ch; }
+  .note code, .note b { color: var(--ink); }
+  .verdict { font-family: var(--mono); font-size: 0.88rem; margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; }
+  .verdict b { color: var(--match); }
+  .footnote { color: var(--muted); font-size: 0.82rem; margin-top: 18px; max-width: 80ch; }
+
+  /* ---- This page: the pipeline strip, the transport bar, and the six cards ---- */
+  .setup { display: grid; grid-template-columns: auto 1fr; gap: 14px 28px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 18px; }
+  .pipeline { display: grid; grid-template-columns: repeat(6, minmax(0, 62px)); gap: 4px 6px; font-family: var(--mono); }
+  .pipeline .stage-name { font-size: 0.66rem; letter-spacing: 0.02em; text-align: center; font-weight: 700; }
+  .pipeline .model-name { font-size: 0.64rem; color: var(--muted); text-align: center; border-top: 2px solid var(--line); padding-top: 2px; margin: 2px 3px 0; }
+  .jump { font-family: var(--mono); font-size: 0.95rem; font-weight: 700; min-height: 36px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .jump:hover { border-color: var(--accent); }
+  .jump.done { background: var(--mask); }
+  .jump[aria-current="step"] { border-color: var(--accent); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent); }
+  .stage-count { color: var(--s1); } .stage-forecast { color: var(--s3); } .stage-grade { color: var(--s2); } .stage-speak { color: var(--s4); }
+  .settings { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+  .settings .note { margin: 0; }
+  .transport { position: sticky; top: 0; z-index: 4; background: var(--paper); padding: 8px 0 10px; margin-top: 10px; border-bottom: 1px solid var(--line); }
+  .transport .controls { margin: 0; }
+  .transport .verdict { margin-top: 8px; background: var(--card); min-height: 3.9em; }
+  .ledger { font-family: var(--mono); font-size: 0.78rem; margin: 8px 0 0; padding: 5px 10px; border-left: 3px solid var(--line); background: var(--mask); border-radius: 0 6px 6px 0; max-width: 90ch; }
+  .ledger b { color: var(--muted); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.7rem; margin-right: 4px; }
+  .ledger span { display: inline-block; }
+  .ledger .writes { margin-left: 14px; }
+  .formula { font-family: var(--mono); font-size: 0.84rem; margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .formula .answer { font-weight: 700; }
+  .numberline { margin: 30px 0 14px; max-width: 760px; }
+  .numberline .track { position: relative; }
+  .numberline .segments { display: flex; height: 26px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .numberline .segment { min-width: 0; border-right: 1px solid var(--card); }
+  .numberline .labels { display: flex; font-family: var(--mono); font-size: 0.78rem; margin-top: 4px; }
+  .numberline .labels > div { min-width: 0; overflow: hidden; white-space: nowrap; text-align: center; }
+  .numberline .labels > div.winner { font-weight: 700; }
+  .numberline .segment:last-child { border-right: 0; }
+  .numberline .segment.token0 { background: color-mix(in srgb, var(--s1) 32%, var(--card)); }
+  .numberline .segment.token1 { background: color-mix(in srgb, var(--s2) 32%, var(--card)); }
+  .numberline .segment.token2 { background: color-mix(in srgb, var(--s3) 32%, var(--card)); }
+  .numberline .segment.token0.winner { background: var(--s1); }
+  .numberline .segment.token1.winner { background: var(--s2); }
+  .numberline .segment.token2.winner { background: var(--s3); }
+  .numberline .marker { position: absolute; top: -7px; bottom: -7px; width: 0; border-left: 3px solid var(--ink); margin-left: -1.5px; }
+  .numberline .marker span { position: absolute; bottom: 100%; left: 0; transform: translateX(-50%); font-family: var(--mono); font-size: 0.78rem; font-weight: 700; white-space: nowrap; background: var(--card); padding: 0 4px; border-radius: 3px; }
+  .numberline .marker.near-start span { transform: translateX(-12%); }
+  .numberline .marker.near-end span { transform: translateX(-88%); }
+  .numberline .ends { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+  .stack { display: grid; gap: 12px; }
+  .stack .two { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+  .stack .two > :first-child { flex: 1 1 460px; min-width: 0; }
+  .stack .two > :last-child { flex: 1 1 240px; min-width: 0; }
+  .wide-only { margin-left: 0.7ch; }
+  .swatch-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+  .swatch-key.token0 { background: var(--s1); } .swatch-key.token1 { background: var(--s2); } .swatch-key.token2 { background: var(--s3); }
+  @media (max-width: 720px) {
+    .setup { grid-template-columns: 1fr; }
+    body { padding-bottom: calc(var(--transport-height, 170px) + 28px); }
+    .transport { position: fixed; top: auto; bottom: 0; left: 0; right: 0; margin: 0; padding: 8px 12px 10px; border-bottom: 0; border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgba(0,0,0,0.12); }
+    .transport .verdict { min-height: 0; font-size: 0.8rem; }
+    .step { scroll-margin-top: 10px; }
+    .wide-only { display: none; }
+    .pipeline { gap: 4px; }
+    .pipeline .stage-name { font-size: 0.58rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head">
+    <h1>Count, Forecast, Grade, Speak</h1>
+    <button type="button" class="theme-btn" id="themeBtn"></button>
+  </div>
+  <p class="subtitle">One order line goes through the six methods you write, in the order you write them.</p>
+  <p class="insight"><b>What this page shows</b>Two methods count. Two turn counts into forecasts. One grades those forecasts on a line the models never counted, and one uses a forecast to write. Only the two Count steps ever change a model.</p>
+
+  <section class="setup" aria-label="The six steps and the settings">
+    <div>
+      <div class="pipeline" id="pipeline" role="group" aria-label="Jump to a step"></div>
+      <p class="note" style="max-width: 46ch">Counts feed forecasts. Forecasts feed both the grade and the writing.</p>
+    </div>
+    <div class="settings">
+      <div class="chips" id="tokenKey" aria-label="The three tokens and their identifiers"></div>
+      <label class="field">Smoothing (alpha)
+        <select id="alpha"><option value="1" selected>1</option><option value="0.1">0.1</option><option value="0">0 (raw counts)</option></select></label>
+      <label class="field">Held-out line
+        <select id="heldOut"><option value="A" selected>A: pizza pineapple pizza pepperoni pizza</option><option value="B">B: pizza pepperoni pizza pizza pineapple</option></select></label>
+      <p class="note" id="settingsNote"></p>
+    </div>
+  </section>
+
+  <div class="transport" id="transport">
+    <div class="controls">
+      <button type="button" class="btn" id="back">Back</button>
+      <button type="button" class="btn primary" id="next">Next</button>
+      <button type="button" class="btn" id="play" aria-pressed="false">Play</button>
+      <button type="button" class="btn" id="reset">Reset</button>
+      <span class="field" id="beatCount"></span>
+    </div>
+    <p class="verdict" id="caption" aria-live="polite"></p>
+  </div>
+
+  <section class="step" id="card1">
+    <h2><span class="step-no">Step 1</span><span class="stage-count">Count</span><code>UnigramModel.train</code><span class="status"></span></h2>
+    <p class="ledger"><span><b>Reads</b>the training tokens, one at a time</span><span class="writes"><b>Writes</b><code>counts</code>, <code>totalCount</code></span></p>
+    <p class="explain">Walk the training line once. Each token adds 1 to its own cell and 1 to the total. The dashed tokens have not been read yet.</p>
+    <div class="chips" id="line1"></div>
+    <div class="readouts" id="cells1"></div>
+  </section>
+
+  <section class="step" id="card2">
+    <h2><span class="step-no">Step 2</span><span class="stage-forecast">Forecast</span><code>UnigramModel.probability</code><span class="status"></span></h2>
+    <p class="ledger"><span><b>Reads</b><code>counts</code>, <code>totalCount</code>, <code>alpha</code></span><span class="writes"><b>Writes</b>nothing: it returns one number</span></p>
+    <p class="explain">A count becomes a share of the total: <code>(count + alpha) / (totalCount + alpha × V)</code>, with V = 3 tokens. A unigram model ignores the current token, so it gives this same forecast after every token.</p>
+    <div class="two">
+      <div id="formulas2"></div>
+      <div id="bars2" style="--bar-label: 96px"></div>
+    </div>
+    <p class="verdict" id="verdict2"></p>
+  </section>
+
+  <section class="step" id="card3">
+    <h2><span class="step-no">Step 3</span><span class="stage-count">Count</span><code>BigramModel.train</code><span class="status"></span></h2>
+    <p class="ledger"><span><b>Reads</b>the training tokens, two neighbors at a time</span><span class="writes"><b>Writes</b><code>counts</code>, <code>rowTotals</code></span></p>
+    <p class="explain">Walk the same line again, two neighbors at a time. The <b>current</b> token (blue) picks the row and the <b>next</b> token (orange) picks the column. Five tokens hold four moves.</p>
+    <div class="chips" id="line3"></div>
+    <div class="scroll-x"><table class="num" id="grid3" style="margin-top:10px"></table></div>
+    <p class="note">The last token starts no move. <code>pineapple</code> appears twice, but only one move starts at <code>pineapple</code>, so its entry in <code>rowTotals</code> is 1.</p>
+  </section>
+
+  <section class="step" id="card4">
+    <h2><span class="step-no">Step 4</span><span class="stage-forecast">Forecast</span><code>BigramModel.probability</code><span class="status"></span></h2>
+    <p class="ledger"><span><b>Reads</b>one row of <code>counts</code>, its <code>rowTotals</code> entry, <code>alpha</code></span><span class="writes"><b>Writes</b>nothing: it returns one number</span></p>
+    <p class="explain">Each row becomes its own forecast: <code>(counts[current][next] + alpha) / (rowTotals[current] + alpha × V)</code>. Read <code>P(next | current)</code> as "the probability of next, given the current token." Asking "what comes next?" means picking one row and reading it.</p>
+    <div class="stack" id="rows4"></div>
+    <p class="verdict" id="verdict4"></p>
+  </section>
+
+  <section class="step" id="card5">
+    <h2><span class="step-no">Step 5</span><span class="stage-grade">Grade</span><code>MarkovRevisited.evaluate</code><span class="status"></span></h2>
+    <p class="ledger"><span><b>Reads</b>the held-out tokens and each model's <code>probability</code></span><span class="writes"><b>Writes</b>nothing in any model</span></p>
+    <p class="explain">The held-out line was never counted. For every token after the first, ask each model what probability it gave to the token that really came next, and add up the surprise, <code>-ln P</code>. Lower is better. The uniform model gives 1/3 to everything.</p>
+    <div class="chips" id="line5"></div>
+    <div class="scroll-x"><table class="num" id="table5" style="margin-top:10px"></table></div>
+    <p class="note" id="unseenNote5"></p>
+    <p class="verdict" id="verdict5"></p>
+  </section>
+
+  <section class="step" id="card6">
+    <h2><span class="step-no">Step 6</span><span class="stage-speak">Speak</span><code>MarkovRevisited.sampleNext</code><span class="status"></span></h2>
+    <p class="ledger"><span><b>Reads</b>the current token's row of forecasts and one random draw</span><span class="writes"><b>Writes</b>nothing in the model</span></p>
+    <p class="explain">Writing uses the same forecasts, here the bigram's. Lay the current token's row along a line from 0 to 1 and draw one random number <code>r</code>. Walk the row, adding up probability, until the running total passes <code>r</code>. That token is written next, and it becomes the current token for the next draw.</p>
+    <div class="chips" id="line6"></div>
+    <p class="formula" id="draw6"></p>
+    <div class="numberline" id="numberline6"></div>
+    <div class="scroll-x"><table class="num" id="walk6"></table></div>
+    <p class="note">The random numbers come from a fixed seed, so <b>Reset</b> and then <b>Play</b> writes the same line again. Use a fixed seed while you debug.</p>
+    <p class="verdict" id="verdict6"></p>
+  </section>
+
+  <p class="footnote">Every number on this page is computed from the two token lists as you step: nothing is typed in. With alpha 1 and held-out line A, your own six methods should print the same values.</p>
+</main>
+<script>
+"use strict";
+// ---- Page helpers shared by every Project Strata animation ----
+const find = (selector, root = document) => root.querySelector(selector);
+function make(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name === 'class') element.className = value;
+    else if (name === 'text') element.textContent = value;
+    else if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else element.setAttribute(name, value);
+  }
+  for (const child of children.flat()) element.append(child);
+  return element;
+}
+const show = (number, places = 3) => Number.isFinite(number) ? number.toFixed(places) : (number === Infinity ? 'infinite' : 'not a number');
+const percent = (share, places = 1) => Number.isFinite(share) ? (share * 100).toFixed(places) + '%' : 'not a number';
+const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+(function themeButton() {
+  const button = find('#themeBtn'); if (!button) return;
+  const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const current = () => document.documentElement.getAttribute('data-theme') || (systemDark() ? 'dark' : 'light');
+  const label = () => { button.textContent = current() === 'dark' ? 'light theme' : 'dark theme'; };
+  button.addEventListener('click', () => { document.documentElement.setAttribute('data-theme', current() === 'dark' ? 'light' : 'dark'); label(); });
+  label();
+})();
+
+// Horizontal bars for a forecast or a set of weights. rows: [{name, value, star, tone}]
+function drawBars(host, rows, options = {}) {
+  host.replaceChildren(...rows.map((row) => {
+    const fill = make('div', { class: 'bar-fill' + (row.tone ? ' ' + row.tone : ''), style: `width:${Math.max(0, Math.min(1, row.value / (options.max || 1))) * 100}%` });
+    return make('div', { class: 'bar-row' + (row.star ? ' star' : ''), title: `${row.name}: ${options.asNumber ? show(row.value) : percent(row.value)}` },
+      make('span', { class: 'name', text: row.name }), make('div', { class: 'bar-track' }, fill),
+      make('span', { class: 'num', text: options.asNumber ? show(row.value) : percent(row.value) }));
+  }));
+}
+
+// Play / step / reset. work() does one beat and returns false when finished.
+function player(options) {
+  const playButton = options.playButton && find(options.playButton), stepButton = options.stepButton && find(options.stepButton), resetButton = options.resetButton && find(options.resetButton);
+  let running = false, handle = null;
+  const loop = () => {
+    if (!running) return;
+    let alive = true;
+    for (let repeat = 0; repeat < (options.perFrame ? options.perFrame() : 1) && alive; repeat++) alive = options.work() !== false;
+    options.paint();
+    if (!alive) { stop(); return; }
+    handle = options.delay ? setTimeout(loop, options.delay()) : requestAnimationFrame(loop);
+  };
+  const stop = () => { running = false; clearTimeout(handle); if (playButton) { playButton.textContent = options.playName || 'Play'; playButton.setAttribute('aria-pressed', 'false'); } };
+  const start = () => { running = true; playButton.textContent = 'Pause'; playButton.setAttribute('aria-pressed', 'true'); loop(); };
+  if (playButton) playButton.addEventListener('click', () => running ? stop() : start());
+  if (stepButton) stepButton.addEventListener('click', () => { stop(); options.work(); options.paint(); });
+  if (resetButton) resetButton.addEventListener('click', () => { stop(); options.reset(); options.paint(); });
+  const jump = /[#&]run=(\d+)/.exec(location.hash);                 // page.html#run=12 opens already 12 beats in
+  if (jump && !player.jumped) { player.jumped = true; for (let beat = 0; beat < Number(jump[1]); beat++) if (options.work() === false) break; options.paint(); }
+  return { stop, start, get running() { return running; } };
+}
+
+// Testing and deep-link hook: page.html#press=buttonId clicks that button once the page has loaded.
+window.addEventListener('load', () => { const press = /[#&]press=([\w,-]+)/.exec(location.hash); if (press) for (const id of press[1].split(',')) { const target = document.getElementById(id); if (target) target.click(); } });
+
+// ---- The data: three tokens, one training line, two held-out lines ----
+const WORDS = ['pineapple', 'pizza', 'pepperoni'];                 // token identifiers 0, 1, 2
+const VOCABULARY_SIZE = WORDS.length;
+const TRAINING_LINE = [0, 1, 2, 1, 0];                             // pineapple pizza pepperoni pizza pineapple
+const HELD_OUT_LINES = { A: [1, 0, 1, 2, 1], B: [1, 2, 1, 1, 0] }; // B holds pizza then pizza, a move never counted
+const PROMPT_TOKEN = 1, DRAW_COUNT = 6, SEED = 39;
+const TOKEN_TONES = ['', 'second', 'third'];
+
+// ---- The six methods, written the way the starter names them ----
+function countUnigram(trainingTokens, tokensRead) {                // Step 1: UnigramModel.train
+  const counts = new Array(VOCABULARY_SIZE).fill(0); let totalCount = 0;
+  for (let position = 0; position < tokensRead; position++) { counts[trainingTokens[position]]++; totalCount++; }
+  return { counts, totalCount };
+}
+function unigramProbability(unigram, alpha, nextToken) {           // Step 2: UnigramModel.probability
+  return (unigram.counts[nextToken] + alpha) / (unigram.totalCount + alpha * VOCABULARY_SIZE);
+}
+function countBigram(trainingTokens, movesRead) {                  // Step 3: BigramModel.train
+  const counts = WORDS.map(() => new Array(VOCABULARY_SIZE).fill(0)), rowTotals = new Array(VOCABULARY_SIZE).fill(0);
+  for (let position = 0; position < movesRead; position++) {
+    const currentToken = trainingTokens[position], nextToken = trainingTokens[position + 1];
+    counts[currentToken][nextToken]++; rowTotals[currentToken]++;
+  }
+  return { counts, rowTotals };
+}
+function bigramProbability(bigram, alpha, currentToken, nextToken) { // Step 4: BigramModel.probability
+  return (bigram.counts[currentToken][nextToken] + alpha) / (bigram.rowTotals[currentToken] + alpha * VOCABULARY_SIZE);
+}
+function evaluate(probabilityOf, heldOutTokens, targetsGraded) {   // Step 5: MarkovRevisited.evaluate, positions 1 to n-1
+  let totalNll = 0, predictions = 0; const graded = [];
+  for (let position = 1; position <= targetsGraded; position++) {
+    const probability = probabilityOf(heldOutTokens[position - 1], heldOutTokens[position]), surprise = -Math.log(probability);
+    totalNll += surprise; predictions++; graded.push({ probability, surprise });
+  }
+  const averageLoss = predictions ? totalNll / predictions : NaN;
+  return { totalNll, predictions, averageLoss, perplexity: Math.exp(averageLoss), graded };
+}
+function sampleNext(forecastRow, draw) {                           // Step 6: MarkovRevisited.sampleNext
+  let runningTotal = 0; const walk = [];
+  for (let candidate = 0; candidate < VOCABULARY_SIZE; candidate++) {
+    runningTotal += forecastRow[candidate];
+    const passes = runningTotal > draw; walk.push({ candidate, probability: forecastRow[candidate], runningTotal, passes });
+    if (passes) return { token: candidate, walk };
+  }
+  return { token: VOCABULARY_SIZE - 1, walk };
+}
+function seededDraws(seed, howMany) {                              // the same six random numbers on every visit
+  let state = seed >>> 0; const draws = [];
+  for (let made = 0; made < howMany; made++) { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; draws.push(state / 4294967296); }
+  return draws;
+}
+const DRAWS = seededDraws(SEED, DRAW_COUNT);
+
+// ---- The timeline: every press of Next is one beat ----
+const STEPS = [
+  { number: 1, stage: 'Count', method: 'UnigramModel.train', models: 'unigram', beats: TRAINING_LINE.length },
+  { number: 2, stage: 'Forecast', method: 'UnigramModel.probability', models: 'unigram', beats: VOCABULARY_SIZE },
+  { number: 3, stage: 'Count', method: 'BigramModel.train', models: 'bigram', beats: TRAINING_LINE.length - 1 },
+  { number: 4, stage: 'Forecast', method: 'BigramModel.probability', models: 'bigram', beats: VOCABULARY_SIZE },
+  { number: 5, stage: 'Grade', method: 'MarkovRevisited.evaluate', models: 'all three', beats: HELD_OUT_LINES.A.length - 1 + 1 },
+  { number: 6, stage: 'Speak', method: 'MarkovRevisited.sampleNext', models: 'bigram', beats: DRAW_COUNT },
+];
+let TOTAL_BEATS = 0;
+for (const step of STEPS) { step.firstBeat = TOTAL_BEATS + 1; TOTAL_BEATS += step.beats; step.lastBeat = TOTAL_BEATS; }
+let beat = 0, alpha = 1, heldOutName = 'A', followStep = false, lastActiveNumber = 0;
+const progress = (step) => Math.max(0, Math.min(step.beats, beat - step.firstBeat + 1));
+const activeStep = () => STEPS.find((step) => beat >= step.firstBeat && beat <= step.lastBeat) || null;
+const alphaText = () => String(alpha);
+const tidy = (number) => String(Math.round(number * 1000) / 1000);
+const word = (token) => WORDS[token];
+
+function tokenChip(token, tone, tag) {
+  const chip = make('span', { class: 'chip' + (tone ? ' ' + tone : '') }, make('span', { text: word(token) }), make('span', { class: 'id', text: String(token) }));
+  if (tag) chip.append(make('span', { class: 'tag', text: tag }));
+  return chip;
+}
+function readout(name, value, changed) {
+  return make('div', { class: 'readout' + (changed ? ' changed' : '') }, make('div', { class: 'name', text: name }), make('div', { class: 'value', text: value }));
+}
+function formulaLine(left, middle, answer) {
+  return make('p', { class: 'formula' }, left + ' = ' + middle + ' = ', make('span', { class: 'answer', text: answer }));
+}
+
+// ---- Step 1: count single tokens ----
+function paintCountUnigram(step, isActive) {
+  const tokensRead = progress(step), { counts, totalCount } = countUnigram(TRAINING_LINE, tokensRead);
+  const newest = isActive ? TRAINING_LINE[tokensRead - 1] : -1;
+  find('#line1').replaceChildren(make('span', { class: 'lead', text: 'training line' }),
+    ...TRAINING_LINE.map((token, position) => tokenChip(token, position >= tokensRead ? 'faded' : (isActive && position === tokensRead - 1 ? 'cool' : ''))));
+  find('#cells1').replaceChildren(...WORDS.map((name, token) => readout(`counts[${token}]  ${name}`, String(counts[token]), token === newest)), readout('totalCount', String(totalCount), newest >= 0));
+  if (!isActive) return null;
+  const token = TRAINING_LINE[tokensRead - 1];
+  return `Token ${tokensRead} of ${TRAINING_LINE.length} is ${word(token)}, so counts[${token}] becomes ${counts[token]} and totalCount becomes ${totalCount}.`;
+}
+
+// ---- Step 2: single counts become one forecast ----
+function paintForecastUnigram(step, isActive) {
+  const tokensDone = progress(step), unigram = countUnigram(TRAINING_LINE, TRAINING_LINE.length);
+  const shares = WORDS.map((_, token) => unigramProbability(unigram, alpha, token));
+  const lines = [], bars = [];
+  for (let token = 0; token < tokensDone; token++) {
+    const top = unigram.counts[token] + alpha, bottom = unigram.totalCount + alpha * VOCABULARY_SIZE;
+    lines.push(formulaLine(`P(${word(token)})`, `(${unigram.counts[token]} + ${alphaText()}) / (${unigram.totalCount} + ${alphaText()} × ${VOCABULARY_SIZE}) = ${tidy(top)} / ${tidy(bottom)}`, show(shares[token])));
+    bars.push({ name: word(token), value: shares[token], tone: TOKEN_TONES[token] });
+  }
+  find('#formulas2').replaceChildren(...(lines.length ? lines : [make('p', { class: 'note', text: 'No forecast yet. Step 1 has to finish counting first.' })]));
+  drawBars(find('#bars2'), bars, { asNumber: true });
+  const sum = shares.reduce((total, share) => total + share, 0), allDone = tokensDone === VOCABULARY_SIZE;
+  find('#verdict2').hidden = !allDone;
+  find('#verdict2').replaceChildren(make('b', { text: 'A forecast. ' }), `${shares.map((share) => show(share)).join(' + ')} = ${show(sum)}. The three shares add to 1, whatever the current token is.`);
+  if (!isActive) return null;
+  const token = tokensDone - 1;
+  return `P(${word(token)}) = (${unigram.counts[token]} + ${alphaText()}) / (${unigram.totalCount} + ${alphaText()} × ${VOCABULARY_SIZE}) = ${show(shares[token])}.` + (allDone ? ` The three shares add to ${show(sum)}.` : '');
+}
+
+// ---- Step 3: count moves from one token to the next ----
+function paintCountBigram(step, isActive) {
+  const movesRead = progress(step), { counts, rowTotals } = countBigram(TRAINING_LINE, movesRead);
+  const currentPosition = isActive ? movesRead - 1 : -1, currentToken = isActive ? TRAINING_LINE[currentPosition] : -1, nextToken = isActive ? TRAINING_LINE[currentPosition + 1] : -1;
+  find('#line3').replaceChildren(make('span', { class: 'lead', text: 'training line' }),
+    ...TRAINING_LINE.map((token, position) => tokenChip(token, position === currentPosition ? 'cool' : position === currentPosition + 1 && isActive ? 'hot' : (position > movesRead || movesRead === 0 ? 'faded' : ''),
+      position === currentPosition ? 'current' : position === currentPosition + 1 && isActive ? 'next' : '')));
+  const head = [make('tr', {}, make('th', { text: '' }), make('th', { class: 'group', colspan: String(VOCABULARY_SIZE), text: 'next token: counts[current][next]' }), make('th', { class: 'group-start', text: '' })),
+    make('tr', {}, make('th', { text: 'current token' }), ...WORDS.map((name, token) => make('th', { text: `${name} ${token}` })), make('th', { class: 'group-start', text: 'rowTotals' }))];
+  find('#grid3').replaceChildren(...head, ...WORDS.map((name, rowToken) => make('tr', {}, make('td', { text: `${name} ${rowToken}` }),
+    ...WORDS.map((_, columnToken) => make('td', { class: rowToken === currentToken && columnToken === nextToken ? 'changed' : (counts[rowToken][columnToken] === 0 ? 'empty' : ''), text: String(counts[rowToken][columnToken]) })),
+    make('td', { class: 'group-start' + (rowToken === currentToken ? ' changed' : ''), text: String(rowTotals[rowToken]) }))));
+  if (!isActive) return null;
+  return `Move ${movesRead} of ${TRAINING_LINE.length - 1}: ${word(currentToken)} is followed by ${word(nextToken)}, so counts[${currentToken}][${nextToken}] becomes ${counts[currentToken][nextToken]} and rowTotals[${currentToken}] becomes ${rowTotals[currentToken]}.`;
+}
+
+// ---- Step 4: every row of counts becomes its own forecast ----
+function paintForecastBigram(step, isActive) {
+  const rowsDone = progress(step), bigram = countBigram(TRAINING_LINE, TRAINING_LINE.length - 1);
+  const rows = WORDS.map((_, currentToken) => WORDS.map((__, nextToken) => bigramProbability(bigram, alpha, currentToken, nextToken)));
+  const panels = [];
+  for (let currentToken = 0; currentToken < rowsDone; currentToken++) {
+    const bars = make('div', { style: '--bar-label: 96px' });
+    drawBars(bars, rows[currentToken].map((share, nextToken) => ({ name: word(nextToken), value: share, tone: TOKEN_TONES[nextToken] })), { asNumber: true });
+    const sum = rows[currentToken].reduce((total, share) => total + share, 0);
+    panels.push(make('div', { class: 'panel' + (isActive && currentToken === rowsDone - 1 ? ' changed' : '') }, make('h3', { text: `Row ${currentToken}: what follows ${word(currentToken)}` }),
+      make('div', { class: 'two' }, make('div', {}, ...WORDS.map((name, nextToken) => formulaLine(`P(${name} | ${word(currentToken)})`, `(${bigram.counts[currentToken][nextToken]} + ${alphaText()}) / (${bigram.rowTotals[currentToken]} + ${alphaText()} × ${VOCABULARY_SIZE})`, show(rows[currentToken][nextToken])))), bars),
+      make('p', { class: 'note', text: `This row adds to ${show(sum)}.` })));
+  }
+  find('#rows4').replaceChildren(...(panels.length ? panels : [make('p', { class: 'note', text: 'No rows yet. Step 3 has to finish counting first.' })]));
+  const allDone = rowsDone === VOCABULARY_SIZE, zeros = rows.flat().filter((share) => share === 0).length;
+  find('#verdict4').hidden = !allDone;
+  find('#verdict4').replaceChildren(make('b', { text: 'Three forecasts, one per current token. ' }), alpha === 0
+    ? `With raw counts, ${zeros} of the 9 moves get probability 0: the table calls every move it never counted impossible.`
+    : `No cell is 0. A move the table never counted, such as pizza then pizza, still gets ${show(rows[1][1])}.`);
+  if (!isActive) return null;
+  const currentToken = rowsDone - 1;
+  return `The row for ${word(currentToken)} becomes ${rows[currentToken].map((share) => show(share)).join(', ')}, and adds to ${show(rows[currentToken].reduce((total, share) => total + share, 0))}.`;
+}
+
+// ---- Step 5: grade all three models on a line none of them counted ----
+function paintGrade(step, isActive) {
+  const beatsDone = progress(step), heldOutTokens = HELD_OUT_LINES[heldOutName], targetCount = heldOutTokens.length - 1;
+  const targetsGraded = Math.min(beatsDone, targetCount), summarized = beatsDone > targetCount;
+  const unigram = countUnigram(TRAINING_LINE, TRAINING_LINE.length), bigram = countBigram(TRAINING_LINE, TRAINING_LINE.length - 1);
+  const models = [
+    { name: 'uniform', probabilityOf: () => 1 / VOCABULARY_SIZE },
+    { name: 'unigram', probabilityOf: (currentToken, nextToken) => unigramProbability(unigram, alpha, nextToken) },
+    { name: 'bigram', probabilityOf: (currentToken, nextToken) => bigramProbability(bigram, alpha, currentToken, nextToken) },
+  ];
+  for (const model of models) { model.result = evaluate(model.probabilityOf, heldOutTokens, targetsGraded); model.full = evaluate(model.probabilityOf, heldOutTokens, targetCount); }
+  const pointing = isActive && !summarized;
+  find('#line5').replaceChildren(make('span', { class: 'lead', text: `held-out line ${heldOutName}` }), ...heldOutTokens.map((token, position) => tokenChip(token,
+    pointing && position === targetsGraded - 1 ? 'cool' : pointing && position === targetsGraded ? 'hot' : (position > targetsGraded ? 'faded' : ''),
+    position === 0 ? 'nothing before it, not graded' : (pointing && position === targetsGraded ? 'actual next' : ''))));
+  const head = [make('tr', {}, make('th', { text: '' }), make('th', { text: '' }), ...models.map((model) => make('th', { class: 'group group-start', colspan: '2', text: model.name }))),
+    make('tr', {}, make('th', { class: 'words', text: 'current' }), make('th', { class: 'words', text: 'actual next' }), ...models.flatMap(() => [make('th', { class: 'group-start', text: 'P' }), make('th', { text: '-ln P' })]))];
+  let anyUnseen = false;
+  const body = [];
+  for (let target = 1; target <= targetsGraded; target++) {
+    const currentToken = heldOutTokens[target - 1], nextToken = heldOutTokens[target], unseen = bigram.counts[currentToken][nextToken] === 0; if (unseen) anyUnseen = true;
+    body.push(make('tr', {}, make('td', { class: 'words', text: word(currentToken) }), make('td', { class: 'words', text: word(nextToken) }),
+      ...models.flatMap((model) => [make('td', { class: 'group-start' + (model.name === 'bigram' && unseen ? ' unseen' : ''), text: show(model.result.graded[target - 1].probability) }),
+        make('td', { class: pointing && target === targetsGraded ? 'changed' : '', text: show(model.result.graded[target - 1].surprise) })])));
+  }
+  const best = models.reduce((leader, model) => model.full.averageLoss < leader.full.averageLoss ? model : leader);
+  if (summarized) {
+    const summary = (label, pick, extraClass) => make('tr', { class: 'summary' + (extraClass || '') }, make('td', { colspan: '2', text: label }),
+      ...models.map((model) => make('td', { class: 'group-start' + (label === 'average loss' && model === best ? ' changed' : ''), colspan: '2', text: pick(model.full) })));
+    body.push(summary('total surprise (totalNll)', (result) => show(result.totalNll), ' first'), summary('predictions', (result) => String(result.predictions)),
+      summary('average loss', (result) => show(result.averageLoss)), summary('perplexity', (result) => show(result.perplexity)));
+  }
+  find('#table5').replaceChildren(...head, ...body);
+  find('#unseenNote5').hidden = !anyUnseen;
+  find('#unseenNote5').textContent = 'Dashed cell: a move the bigram table never counted.' + (alpha === 0 ? ' With raw counts its probability is 0.' : ' Smoothing is the only reason its probability is not 0.');
+  const bigramFull = models[2].full, blewUp = bigramFull.totalNll === Infinity;
+  find('#verdict5').hidden = !summarized;
+  find('#verdict5').replaceChildren(...(blewUp
+    ? [make('b', { text: 'The bigram\'s loss is infinite. ' }), `The line says pizza then pizza, a move the table never counted. Raw counts give it probability 0, and -ln 0 is infinite, so one move ruins the whole grade. Your constructors call requireAlpha, which refuses alpha 0 for exactly this reason. Lowest average loss that is still a number: ${best.name}, ${show(best.full.averageLoss)}.`]
+    : [make('b', { text: `Lowest average loss: ${best.name}, ${show(best.full.averageLoss)}. ` }), `Uniform ${show(models[0].full.averageLoss)}, unigram ${show(models[1].full.averageLoss)}, bigram ${show(bigramFull.averageLoss)}. Grading changed no count: Steps 1 and 3 are the only steps that write to a model.`]));
+  if (!isActive) return null;
+  if (summarized) return blewUp ? `The bigram's total is infinite, because one move had probability 0. Best finite average loss: ${best.name}, ${show(best.full.averageLoss)}. No count changed.`
+    : `${targetCount} predictions graded. ${best.name[0].toUpperCase() + best.name.slice(1)} has the lowest average loss, ${show(best.full.averageLoss)}. No count changed.`;
+  const currentToken = heldOutTokens[targetsGraded - 1], nextToken = heldOutTokens[targetsGraded];
+  return `Prediction ${targetsGraded} of ${targetCount}: after ${word(currentToken)} the line really says ${word(nextToken)}. Uniform gave it ${show(models[0].result.graded[targetsGraded - 1].probability)}, unigram ${show(models[1].result.graded[targetsGraded - 1].probability)}, bigram ${show(models[2].result.graded[targetsGraded - 1].probability)}.`;
+}
+
+// ---- Step 6: write by drawing from one row at a time ----
+function paintSpeak(step, isActive) {
+  const drawsDone = progress(step), bigram = countBigram(TRAINING_LINE, TRAINING_LINE.length - 1);
+  const rowFor = (currentToken) => WORDS.map((_, nextToken) => bigramProbability(bigram, alpha, currentToken, nextToken));
+  const written = [PROMPT_TOKEN], picks = [];
+  for (let drawNumber = 1; drawNumber <= drawsDone; drawNumber++) {
+    const currentToken = written[written.length - 1], forecastRow = rowFor(currentToken), pick = sampleNext(forecastRow, DRAWS[drawNumber - 1]);
+    picks.push({ currentToken, forecastRow, draw: DRAWS[drawNumber - 1], ...pick }); written.push(pick.token);
+  }
+  const latest = picks[picks.length - 1] || null, shownToken = latest ? latest.currentToken : PROMPT_TOKEN, shownRow = latest ? latest.forecastRow : rowFor(PROMPT_TOKEN);
+  find('#line6').replaceChildren(make('span', { class: 'lead', text: 'written so far' }), ...written.map((token, position) => tokenChip(token,
+    position === written.length - 1 && latest ? 'hot' : (latest && position === written.length - 2 ? 'cool' : ''), position === 0 ? 'the prompt' : '')));
+  find('#draw6').textContent = latest ? `Draw ${drawsDone} of ${DRAW_COUNT}. Current token: ${word(shownToken)}. r = ${show(latest.draw)}.` : `Before the first draw. Current token: ${word(shownToken)}. This is its row, laid along a line from 0 to 1.`;
+  const segments = make('div', { class: 'segments' }, ...shownRow.map((share, token) => make('div', { class: `segment token${token}` + (latest && latest.token === token ? ' winner' : ''), style: `flex: 0 0 ${share * 100}%`, title: `${word(token)}: ${show(share)}` })));
+  const labels = make('div', { class: 'labels' }, ...shownRow.map((share, token) => make('div', { class: latest && latest.token === token ? 'winner' : '', style: `flex: 0 0 ${share * 100}%` }, ...(share >= 0.16 ? [word(token), make('span', { class: 'wide-only', text: show(share) })] : []))));
+  const marker = latest ? [make('div', { class: 'marker' + (latest.draw < 0.08 ? ' near-start' : latest.draw > 0.92 ? ' near-end' : ''), style: `left: ${latest.draw * 100}%` }, make('span', { text: `r = ${show(latest.draw)}` }))] : [];
+  const numberline = find('#numberline6');
+  numberline.setAttribute('role', 'img');
+  numberline.setAttribute('aria-label', `The row for ${word(shownToken)} on a line from 0 to 1: ` + shownRow.map((share, token) => `${word(token)} ${show(share)}`).join(', ') + (latest ? `. The draw r = ${show(latest.draw)} lands on ${word(latest.token)}.` : '.'));
+  numberline.replaceChildren(make('div', { class: 'track' }, segments, ...marker), labels, make('div', { class: 'ends' }, make('span', { text: '0' }), make('span', { text: '1' })));
+  const head = make('tr', {}, make('th', { text: 'token in the row' }), make('th', { text: 'probability' }), make('th', { text: 'running total' }), make('th', { class: 'words', text: latest ? `past r = ${show(latest.draw)}?` : 'past r?' }));
+  let running = 0;
+  find('#walk6').replaceChildren(head, ...shownRow.map((share, token) => {
+    running += share; const stepTaken = latest && latest.walk[token];
+    const answer = !latest ? '' : !stepTaken ? 'not reached: the walk already stopped' : stepTaken.passes ? `yes: write ${word(token)}` : 'no: keep walking';
+    return make('tr', {}, make('td', {}, make('span', { class: `swatch-key token${token}` }), `${word(token)} ${token}`), make('td', { text: show(share) }),
+      make('td', { text: latest && !stepTaken ? '' : show(running) }), make('td', { class: 'words' + (stepTaken && stepTaken.passes ? ' changed' : (latest && !stepTaken ? ' empty' : '')), text: answer }));
+  }));
+  const allDone = drawsDone === DRAW_COUNT, neverCounted = picks.filter((pick) => bigram.counts[pick.currentToken][pick.token] === 0);
+  find('#verdict6').hidden = !allDone;
+  find('#verdict6').replaceChildren(make('b', { text: `Six draws wrote: ${written.map(word).join(' ')}. ` }), neverCounted.length
+    ? `It contains ${neverCounted.length === 1 ? 'a move' : neverCounted.length + ' moves'} the table never counted (${neverCounted.map((pick) => `${word(pick.currentToken)} then ${word(pick.token)}`).join(', ')}). Smoothing gave ${neverCounted.length === 1 ? 'it' : 'them'} a small probability, so now and then ${neverCounted.length === 1 ? 'it gets' : 'they get'} written.`
+    : 'Every move in it is one the table counted in training.');
+  if (!isActive) return null;
+  return `Draw ${drawsDone} of ${DRAW_COUNT}: r = ${show(latest.draw)}. Walking the row for ${word(latest.currentToken)}, the running total passes r at ${word(latest.token)}, so ${word(latest.token)} is written next.`;
+}
+
+// ---- The pipeline strip, built once ----
+(function buildPipeline() {
+  const strip = find('#pipeline');
+  strip.append(...STEPS.map((step) => make('span', { class: 'stage-name stage-' + step.stage.toLowerCase(), text: step.stage })));
+  strip.append(...STEPS.map((step) => make('button', { type: 'button', class: 'jump', id: 'jump' + step.number, text: String(step.number), title: `Step ${step.number}: ${step.stage}, ${step.method}`, 'aria-label': `Jump to step ${step.number}: ${step.stage}, ${step.method}` })));
+  strip.append(make('span', { class: 'model-name', style: 'grid-column: span 2', text: 'unigram' }), make('span', { class: 'model-name', style: 'grid-column: span 2', text: 'bigram' }),
+    make('span', { class: 'model-name', text: 'all three' }), make('span', { class: 'model-name', text: 'bigram' }));
+  find('#tokenKey').append(make('span', { class: 'lead', text: 'tokens' }), ...WORDS.map((_, token) => tokenChip(token)), make('span', { class: 'lead', text: `V = ${VOCABULARY_SIZE}` }));
+})();
+
+const PAINTERS = [paintCountUnigram, paintForecastUnigram, paintCountBigram, paintForecastBigram, paintGrade, paintSpeak];
+function paint() {
+  const active = activeStep(); let caption = null;
+  STEPS.forEach((step, index) => {
+    const isActive = step === active, card = find('#card' + step.number), finished = beat > step.lastBeat;
+    const said = PAINTERS[index](step, isActive); if (isActive) caption = said;
+    card.classList.toggle('active', isActive);
+    find('.status', card).textContent = isActive ? `now: beat ${beat - step.firstBeat + 1} of ${step.beats}` : finished ? 'done' : 'not reached';
+    const button = find('#jump' + step.number);
+    button.classList.toggle('done', finished);
+    if (isActive) button.setAttribute('aria-current', 'step'); else button.removeAttribute('aria-current');
+  });
+  find('#back').disabled = beat === 0; find('#next').disabled = beat === TOTAL_BEATS;
+  find('#beatCount').textContent = active ? `beat ${beat} of ${TOTAL_BEATS}` : `beat 0 of ${TOTAL_BEATS}`;
+  find('#caption').replaceChildren(...(active ? [make('b', { text: `Step ${active.number}, ${active.stage}. ` }), caption] : ['Press Next to send the training line through Step 1, or Play to watch all six steps.']));
+  find('#settingsNote').replaceChildren(...(alpha === 0
+    ? ['Alpha 0 means raw counts. It is here only so you can see what goes wrong: your constructors call ', make('code', { text: 'requireAlpha' }), ', which refuses it.']
+    : ['Alpha is the pretend count added to every cell before dividing. Change either setting at any beat and every number is recomputed.']));
+  document.documentElement.style.setProperty('--transport-height', find('#transport').offsetHeight + 'px');
+  if (followStep && active && active.number !== lastActiveNumber) find('#card' + active.number).scrollIntoView({ behavior: calmMotion ? 'auto' : 'smooth', block: 'start' });
+  lastActiveNumber = active ? active.number : 0;
+}
+
+// ---- Controls ----
+const applyHash = (pattern, select) => { const found = pattern.exec(location.hash); if (found && [...select.options].some((option) => option.value === found[1])) select.value = found[1]; };
+applyHash(/[#&]alpha=([\d.]+)/, find('#alpha')); applyHash(/[#&]held=([AB])/, find('#heldOut'));   // page.html#alpha=0&held=B opens with those settings
+alpha = Number(find('#alpha').value); heldOutName = find('#heldOut').value;
+find('#alpha').addEventListener('change', (event) => { alpha = Number(event.target.value); paint(); });
+find('#heldOut').addEventListener('change', (event) => { heldOutName = event.target.value; paint(); });
+find('#play').addEventListener('click', () => { followStep = true; if (beat >= TOTAL_BEATS && find('#play').getAttribute('aria-pressed') !== 'true') beat = 0; });   // Play at the end starts over
+find('#next').addEventListener('click', () => { followStep = true; });
+const transportPlayer = player({ playButton: '#play', stepButton: '#next', resetButton: '#reset',
+  work: () => { if (beat >= TOTAL_BEATS) return false; beat++; return beat < TOTAL_BEATS; }, paint, reset: () => { beat = 0; }, delay: () => 1100 });
+find('#back').addEventListener('click', () => { followStep = true; transportPlayer.stop(); beat = Math.max(0, beat - 1); paint(); });
+for (const step of STEPS) find('#jump' + step.number).addEventListener('click', () => { followStep = true; transportPlayer.stop(); beat = step.firstBeat; paint(); });
+document.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (event.target instanceof Element && event.target.closest('select, input, textarea')) return;
+  event.preventDefault(); find(event.key === 'ArrowRight' ? '#next' : '#back').click();
+});
+window.addEventListener('resize', () => document.documentElement.style.setProperty('--transport-height', find('#transport').offsetHeight + 'px'));
+paint();
+
+</script>
+</body>
+</html>

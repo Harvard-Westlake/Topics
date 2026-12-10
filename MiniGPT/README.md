@@ -1,7 +1,6 @@
 <div align="center">
 
 # Project Strata
-
 *<font color="#8b949e">Project Strata is a tiny transformer language model that you build in Java, one layer at a time, from first principles.</font>*
 
 </div>
@@ -28,7 +27,7 @@ At the beginning, the machine cannot even distinguish a word from a newline. Ove
 10. A complete training and generation system.
 11. The ability to demonstrate, with evidence, that it improves over a Markov baseline.
 
-The pizzeria's archive is the shared default *initial* source of truth, because it provides a coherent continuing example that everyone already has opinions about: pineapple on pizza starts an argument in any classroom, and an argument about which token comes next is exactly this course's subject. You may later replace it with another approved archive. The story is not fictional decoration. Every narrative event exposes a real technical limitation. For example, the course repeatedly uses a diagnostic passages such as:
+The pizzeria's archive is the shared default *initial* source of truth, because it provides a coherent continuing example that everyone already has opinions about: pineapple on pizza starts an argument in any classroom, and an argument about which token comes next is exactly this course's subject. You may later replace it with another approved archive. The story is not fictional decoration. Every narrative event exposes a real technical limitation. For example, the course repeatedly uses diagnostic passages such as:
 
 ```text
 Order A was topped with pineapple.
@@ -36,21 +35,23 @@ Order B was topped with pepperoni.
 The topping on Order A was ______.
 ```
 
-A one-token Markov model cannot reliably connect the blank with "pineapple." A Markov or other fixed-window model may succeed only when the relevant phrase is nearby. An attention-based model has a mechanism for selecting the earlier mention of "Order A."  Fixed token models also cannot reliably exceed their possible tokenized spaces.
+A one-token Markov model cannot reliably connect the blank with "pineapple." A Markov model with a longer memory, or any other fixed-window model, succeeds only when the relevant phrase is nearby. Widening the window does not rescue it: every extra token of memory multiplies the number of contexts the model must already have seen, and Chapter 2 measures how quickly the examples run out. An attention-based model has a mechanism for selecting the earlier mention of "Order A."
 
 ---
 
 ## <font color="#388bfd">Five Ideas Hold the Course Together</font>
 
-Eleven chapters build many parts. Five ideas connect them, and each one is measured in a chapter instead of being asserted:
+Eleven chapters build many parts. Five ideas connect them, and each one is measured in a chapter instead of being asserted.
+
+Two words recur in the table. A **dial** is one adjustable number inside the machine, and training is the turning of dials. A **flashcard** is one training example: a few tokens of text on the front, and the token that really came next on the back.
 
 | | The idea | Where you watch it happen |
 | --- | --- | --- |
 | 1 | **The next token is the only teacher.** Nothing is ever labeled except what came next. | Chapter 4 grades a forecast against the next token. In Chapter 7 that one grade teaches a spotlight where to look. |
 | 2 | **Blame only flows through dials.** A part can learn only if a small turn changes the result a little. | Chapter 3 makes a lookup soft, Chapter 4 follows a smooth loss downhill, and Chapter 6 delivers exact blame to every dial. |
-| 3 | **Shared numbers carry a lesson from one example to the next.** That is what generalizing is, and it can hurt as well as help. | In Chapter 5 one flashcard moves nearly every dial, so one topping can teach the other. In Chapter 6 the same sharing erases a skill. | ** AI, please give a tiny bit more context here.  (one flashcare moves enarly every dial makes sense, but i need maybe one or two more words around how one topping can teach the other.. like do you mean teach by 'influence' or 'bias' to another because they are similarly used in context?). thats too verbose but it goes to talk about my question.   also in Chapter 6, the same sharing of ... what?  context?  erases a skill specific to just one of those contexts?  its ok to put a tiny tiny bit more context on this one too.
-| 4 | **The dials hold the procedure. ( ** AI , procedure for learning?) The page holds the facts.** | Chapter 7's head (head is latest token used for query?  maybe another tiny tiny elaboration here too) answers pairings it never trained on. Chapter 10's machine answers questions about tickets it wrote a moment ago. |
-| 5 | **The data decides what is worth learning, and only a separating test shows what was learned.** | Chapter 2's context ladder (**AI, what do you mean by context *ladder*), Chapter 7's "Order B first" failure, and Chapter 11's three suspects. (** AI ewe havent context on the three suspect yet so dont know how this applies) |
+| 3 | **Shared numbers carry a lesson from one example to the next.** That is what generalizing is, and it can hurt as well as help. | In Chapter 5 a flashcard about `pineapple` moves nearly every dial, and the forecast for `pepperoni` runs through those same dials, so a lesson learned on one topping carries over to the other. Chapter 6 shows the cost: retrain those shared dials on a new pattern, and the pizza skill they held is overwritten. |
+| 4 | **The dials hold the procedure. The page holds the facts.** Training teaches the dials how to look something up. The thing being looked up is in the text the machine is reading. | Chapter 7's attention head (one trained spotlight that chooses which earlier token to read) answers tickets whose toppings it never saw paired in training, so the answer cannot be stored in its dials. Chapter 10's machine answers questions about tickets it wrote a moment ago. |
+| 5 | **The data decides what is worth learning, and only a separating test shows what was learned.** | Chapter 2's context ladder: seven count tables, each reading one token further back than the last, where the amount of training text decides which one predicts best. Chapter 7's "Order B first" failure: a head trained only on tickets that list Order A first gets every ticket that lists Order B first wrong. Chapter 11's three suspects: three machines with the same perfect score for three different reasons, until one test tells them apart. |
 
 Three design reasons ride along with the chain:
 
@@ -60,12 +61,14 @@ Three design reasons ride along with the chain:
 
 ### <font color="#79c0ff">One animation per chapter</font>
 
-Each chapter has one interactive page that shows its idea happening, and a short activity that asks for a prediction before anything is pressed.
+Each chapter has one interactive page that shows its idea happening, and a short activity that asks for a prediction before anything is pressed. Chapter 2 is the largest chapter, so it has two more pages that step through its pipeline.
 
 | Chapter | Animation | What it leaves you with |
 | --- | --- | --- |
 | 1 | [The Merge Loom](https://harvard-westlake.github.io/Topics/MiniGPT/Tokenizer/demos/merge-loom.html) ([source](Tokenizer/demos/merge-loom.html)) | A token is a learned abbreviation, and every merge fits more text into the same view. |
 | 2 | [The Context Ladder](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/context-ladder.html) ([source](MarkovBaseline/demos/context-ladder.html)) | A longer memory sees more and runs out of examples faster. |
+| 2 | [Count, Forecast, Grade, Speak](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/count-forecast-grade-speak.html) ([source](MarkovBaseline/demos/count-forecast-grade-speak.html)) | Counting writes the tables, and forecasting, grading, and speaking only read them. |
+| 2 | [Split First, Then Merge](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/split-first-then-merge.html) ([source](MarkovBaseline/demos/split-first-then-merge.html)) | A tokenizer that has read the test text makes the score better than the model deserves. |
 | 3 | [The Soft Lookup](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/soft-lookup.html) ([source](FixedAttention/demos/soft-lookup.html)) | Attention is `HashMap.get` turned from a switch into a dial. |
 | 4 | [The Downhill Table](https://harvard-westlake.github.io/Topics/MiniGPT/TrainableBigram/demos/downhill-table.html) ([source](TrainableBigram/demos/downhill-table.html)) | A loss smooth enough to follow downhill rebuilds the counted table. |
 | 5 | [Shared Cards](https://harvard-westlake.github.io/Topics/MiniGPT/ObjectNetwork/demos/shared-cards.html) ([source](ObjectNetwork/demos/shared-cards.html)) | One flashcard moves one row of a table and nearly every dial of a network. |
@@ -99,7 +102,7 @@ Every chapter uses the same recognizable structure:
 
 ## <font color="#388bfd">Who This Course Is For</font>
 
-You should enter with Java. Nothing else is assumed:
+You should enter with Java and one earlier project, a Markov chain. Nothing else is assumed:
 
 - Classes, interfaces, and inheritance
 - Arrays and `ArrayList`
@@ -107,18 +110,19 @@ You should enter with Java. Nothing else is assumed:
 - File input and output
 - A method that calls itself (recursion)
 - Algebra: rearranging an equation and working with exponents
+- A Markov chain: you have built a table of what follows what and used it to generate text
 
 Everything else is taught in the chapter that first needs it:
 
 | Idea | Taught in |
 | --- | --- |
-| Counting what follows what, and a probability as a share of a count | Chapter 2 |
+| A probability as a share of a count, and a forecast for every possible next token | Chapter 2 (after a four-row reminder of the Markov chain) |
 | The natural logarithm, written $\ln$ and computed with `Math.log` | Chapter 2 |
 | A list of numbers as a card, and the dot product of two cards | Chapter 3 |
 | A slope, and stepping downhill along it | Chapter 4 |
 | Walking a chain of calculations in order, forward and then backward | Chapter 6 |
 
-Calculus, linear algebra, statistics, Markov chains, and graph algorithms are **not assumed**.
+Calculus, linear algebra, statistics, and graph algorithms are **not assumed**.
 
 ## <font color="#388bfd">Core Software Restriction</font>
 

@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split First, Then Merge</title>
+<!-- Project Strata, Chapter 2. One self-contained file: no network requests, nothing leaves this page. -->
+<style>
+  :root {
+    --paper: #f4f3ef; --card: #ffffff; --ink: #24292f; --muted: #67707b; --line: #d8d5cd; --grid: #ebe8e1;
+    --accent: #1f6feb; --accent-tint: #dbe9ff; --match: #b64a00; --match-tint: #ffe9d6; --mask: #eceae4;
+    --s1: #1f6feb; --s2: #b64a00; --s3: #8250df; --s4: #1a7f37;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+      --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+      --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0d1117; --card: #161b22; --ink: #e6edf3; --muted: #9aa4b2; --line: #30363d; --grid: #21262d;
+    --accent: #58a6ff; --accent-tint: #132a4d; --match: #f0883e; --match-tint: #3a2413; --mask: #10151c;
+    --s1: #4493f8; --s2: #e0782f; --s3: #a371f7; --s4: #2ea043;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); margin: 0; padding: 24px 20px 64px; line-height: 1.5; }
+  main { max-width: 980px; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-family: var(--mono); font-size: 1.35rem; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 2px; text-wrap: balance; }
+  .subtitle { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; max-width: 70ch; }
+  .insight { border-left: 4px solid var(--match); background: var(--match-tint); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 0 0 18px; max-width: 80ch; }
+  .insight b { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--match); display: block; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-top: 16px; }
+  .step h2 { font-family: var(--mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .step h2 .step-no { color: var(--accent); margin-right: 8px; }
+  .explain { color: var(--muted); font-size: 0.9rem; margin: 8px 0 12px; max-width: 80ch; }
+  .explain b, .explain code { color: var(--ink); }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .btn, .theme-btn { font-family: var(--mono); font-size: 0.85rem; padding: 7px 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint); font-weight: 700; }
+  .btn:disabled { color: var(--muted); cursor: default; border-color: var(--line); background: var(--mask); font-weight: 400; }
+  .theme-btn { border-color: var(--match); color: var(--match); white-space: nowrap; }
+  .theme-btn:hover { background: var(--match-tint); }
+  .btn:focus-visible, .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .field { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  .readouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+  .readout { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 132px; flex: 1 1 132px; max-width: 240px; }
+  .readout .name { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); min-height: 2.1rem; }
+  .readout .value { font-family: var(--mono); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .readout .value.waiting { font-size: 0.95rem; font-weight: 400; color: var(--muted); line-height: 2.025rem; white-space: nowrap; }
+  .readout .more { font-size: 0.78rem; color: var(--muted); }
+  .readout.leak { border-color: var(--match); background: var(--match-tint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 0.85rem; margin: 8px 0; }
+  .chip { border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; background: var(--card); white-space: pre; transition: background 0.25s, border-color 0.25s; }
+  .chip.hot { border-color: var(--match); background: var(--match-tint); }
+  .chip.cool { border-color: var(--accent); background: var(--accent-tint); }
+  .chip.faded { color: var(--muted); background: var(--mask); border-style: dashed; }
+  .chip.newest { outline: 2px solid var(--accent); outline-offset: 1px; }
+  table.num { border-collapse: collapse; font-family: var(--mono); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  table.num th, table.num td { padding: 5px 12px; text-align: right; border-bottom: 1px solid var(--grid); }
+  table.num th { color: var(--muted); font-weight: 400; }
+  table.num th:first-child, table.num td:first-child { text-align: left; }
+  table.num td.changed { background: var(--match-tint); font-weight: 700; }
+  table.num td.waiting { color: var(--muted); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+  .panel h3 { font-family: var(--mono); font-size: 0.8rem; margin: 0 0 6px; }
+  .note { font-size: 0.86rem; color: var(--muted); margin: 8px 0 0; max-width: 80ch; }
+  .note b { color: var(--ink); }
+  .verdict { font-family: var(--mono); font-size: 0.88rem; margin: 10px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 6px; }
+  .verdict b { color: var(--match); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 0.76rem; margin: 10px 0 2px; color: var(--muted); }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .swatch { width: 14px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+  .legend .swatch.bar { width: 4px; border: 0; background: var(--accent); border-radius: 2px; }
+  .legend .swatch.leak { border-color: var(--match); background: var(--match-tint); }
+  .legend .swatch.sealed { border-style: dashed; border-color: var(--muted); background: var(--mask); }
+  .legend .swatch.graded { border: 2px solid var(--s3); background: transparent; }
+  .legend .swatch.ring { border: 2px solid var(--accent); background: var(--accent-tint); }
+  .footnote { color: var(--muted); font-size: 0.82rem; margin-top: 18px; max-width: 80ch; }
+
+  /* The ten tickets: one row each. The blue bar marks rows Byte Pair Encoding may count pairs in. */
+  .tickets { margin: 8px 0 0; }
+  .ticket { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: center; padding: 2px 8px 2px 8px; border-left: 4px solid transparent; border-radius: 0 6px 6px 0; margin: 2px 0; outline-offset: -2px; transition: background 0.25s, border-color 0.25s; }
+  .ticket .chips { margin: 0; gap: 3px; font-size: 0.8rem; }
+  .ticket .chip { padding: 1px 5px; }
+  .ticket.counted { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent-tint) 55%, transparent); }
+  .ticket.sealed { border-left: 4px dashed var(--muted); background: var(--mask); }
+  .ticket.graded { outline: 2px solid var(--s3); }
+  .ticket.cut-above { margin-top: 9px; position: relative; }
+  .ticket.cut-above::before { content: ""; position: absolute; left: -4px; right: 0; top: -6px; border-top: 2px dashed var(--muted); }
+  .tag { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .tag.held { color: var(--s3); font-weight: 700; }
+  .tag.unset { visibility: hidden; }
+  .seal { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); align-self: center; margin-left: 4px; }
+  @media (max-width: 520px) {
+    .ticket { grid-template-columns: 1fr; gap: 1px; padding-top: 3px; padding-bottom: 4px; }
+    .tag.unset { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="page-head">
+    <h1>Split First, Then Merge</h1>
+    <button type="button" class="theme-btn" id="themeBtn"></button>
+  </div>
+  <p class="subtitle">Ten order tickets, one tokenizer, two orders of work. Watch which tickets Byte Pair Encoding gets to read before the model is graded.</p>
+  <p class="insight"><b>What this page shows</b>A tokenizer learns from text too. If it counts pairs in the whole file before the split is made, it has already read the validation and test tickets, and it builds tokens out of them. Split first, learn the merge rules from the training tickets only, and the held-out tickets stay unread until the moment they are graded.</p>
+
+  <section class="step">
+    <h2><span class="step-no">Step 1</span>Choose the order of work</h2>
+    <p class="explain">Both runs use the same file, the same split, the same bigram model and the same grading. Only one thing changes: <b>which tickets Byte Pair Encoding is allowed to read</b> while it learns its merge rules.</p>
+    <div class="controls" role="group" aria-label="Order of work">
+      <button type="button" class="btn" id="modeLeaky" aria-pressed="true">Merge first, then split</button>
+      <button type="button" class="btn" id="modeClean" aria-pressed="false">Split first, then merge</button>
+    </div>
+    <p class="note" id="modeNote"></p>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-no">Step 2</span>Step through the run</h2>
+    <p class="explain">Each box is one token, and <code>↵</code> is the end of a line. Tickets A to H will be the training text. Tickets I and J are the <b>held-out</b> text the model is graded on, and the word <code>anchovies</code> appears only there.</p>
+    <div class="controls">
+      <button type="button" class="btn" id="back">Back</button>
+      <button type="button" class="btn primary" id="next">Next</button>
+      <button type="button" class="btn" id="play" aria-pressed="false">Play</button>
+      <button type="button" class="btn" id="reset">Reset</button>
+      <span class="field" id="beatCount"></span>
+    </div>
+    <p class="verdict" id="caption" aria-live="polite"></p>
+    <div class="legend" aria-hidden="true">
+      <span class="key"><span class="swatch bar"></span>counted by Byte Pair Encoding</span>
+      <span class="key"><span class="swatch ring"></span>made by the newest rule</span>
+      <span class="key"><span class="swatch leak"></span>built from held-out text</span>
+      <span class="key"><span class="swatch sealed"></span>sealed: not read yet</span>
+      <span class="key"><span class="swatch graded"></span>being graded</span>
+    </div>
+    <div class="two" style="margin-top:10px">
+      <div class="panel">
+        <h3>The file: ten order tickets, 120 bytes</h3>
+        <p class="note" id="bandNote" style="margin-top:0"></p>
+        <div class="tickets" id="tickets" role="list"></div>
+      </div>
+      <div class="panel">
+        <h3>Merge rules learned, newest first</h3>
+        <p class="note" id="rulesNote" style="margin-top:0"></p>
+        <div class="chips" id="rules"></div>
+      </div>
+    </div>
+    <div class="readouts" id="readouts"></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="step-no">Step 3</span>Compare the two runs</h2>
+    <p class="explain">Take a run to its last beat and its column fills in. Before you run the second order, predict: will tickets I and J cost <b>more</b> bits, <b>fewer</b> bits, or the same?</p>
+    <div style="overflow-x:auto"><table class="num" id="compare"></table></div>
+    <p class="verdict" id="compareVerdict"></p>
+  </section>
+  <p class="footnote">A file this small exaggerates the effect. In a real archive most of the words in the held-out text also appear in the training text, so far fewer merge rules depend on the held-out part. The rule does not change: split first. The class tester also splits the token list after merging, so its cut lands in a slightly different place. Here the cut is held on the same tickets in both runs so that only one thing changes. Both runs merge until no pair of neighbors appears twice, and the bigram model uses alpha 1.</p>
+
+</main>
+<script>
+"use strict";
+// ---- Page helpers shared by every Project Strata animation ----
+const find = (selector, root = document) => root.querySelector(selector);
+function make(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (name === 'class') element.className = value;
+    else if (name === 'text') element.textContent = value;
+    else if (name.startsWith('on')) element.addEventListener(name.slice(2), value);
+    else element.setAttribute(name, value);
+  }
+  for (const child of children.flat()) element.append(child);
+  return element;
+}
+const show = (number, places = 3) => Number.isFinite(number) ? number.toFixed(places) : 'not a number';
+const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+(function themeButton() {
+  const button = find('#themeBtn'); if (!button) return;
+  const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const current = () => document.documentElement.getAttribute('data-theme') || (systemDark() ? 'dark' : 'light');
+  const label = () => { button.textContent = current() === 'dark' ? 'light theme' : 'dark theme'; };
+  button.addEventListener('click', () => { document.documentElement.setAttribute('data-theme', current() === 'dark' ? 'light' : 'dark'); label(); });
+  label();
+})();
+
+// Play / step / reset. work() does one unit of training or one animation beat and returns false when finished.
+function player(options) {
+  const playButton = options.playButton && find(options.playButton), stepButton = options.stepButton && find(options.stepButton), resetButton = options.resetButton && find(options.resetButton);
+  let running = false, handle = null;
+  const loop = () => {
+    if (!running) return;
+    let alive = true;
+    for (let repeat = 0; repeat < (options.perFrame ? options.perFrame() : 1) && alive; repeat++) alive = options.work() !== false;
+    options.paint();
+    if (!alive) { stop(); return; }
+    handle = options.delay ? setTimeout(loop, options.delay()) : requestAnimationFrame(loop);
+  };
+  const stop = () => { running = false; if (playButton) { playButton.textContent = options.playName || 'Play'; playButton.setAttribute('aria-pressed', 'false'); } };
+  const start = () => { running = true; playButton.textContent = 'Pause'; playButton.setAttribute('aria-pressed', 'true'); loop(); };
+  if (playButton) playButton.addEventListener('click', () => running ? stop() : start());
+  if (stepButton) stepButton.addEventListener('click', () => { stop(); options.work(); options.paint(); });
+  if (resetButton) resetButton.addEventListener('click', () => { stop(); options.reset(); options.paint(); });
+  const jump = /[#&]run=(\d+)/.exec(location.hash);                 // page.html#run=40 opens already 40 beats in
+  if (jump && !player.jumped) { player.jumped = true; for (let beat = 0; beat < Number(jump[1]); beat++) if (options.work() === false) break; options.paint(); }
+  return { stop, start, get running() { return running; } };
+}
+
+// ---- engine: Chapter 1's Byte Pair Encoding, Chapter 2's bigram and its grade ----
+const TICKET_LABELS = 'ABCDEFGHIJ';
+const TICKET_TOPPINGS = ['pineapple', 'pepperoni', 'pepperoni', 'pineapple', 'pineapple', 'pepperoni', 'pineapple', 'pepperoni', 'anchovies', 'anchovies'];
+const TICKET_LINES = TICKET_TOPPINGS.map((topping, ticket) => `${TICKET_LABELS[ticket]} ${topping}\n`);
+const FILE_TEXT = TICKET_LINES.join('');                              // one document: ten tickets, 12 bytes each
+const BYTES_PER_TICKET = TICKET_LINES[0].length;
+const toBytes = (text) => Array.from(text, (letter) => letter.charCodeAt(0));
+const FILE_BYTES = toBytes(FILE_TEXT);
+const TRAIN_END = Math.floor(FILE_BYTES.length * 0.80), VALIDATION_END = Math.floor(FILE_BYTES.length * 0.90);   // 96 and 108, cut like splitDocuments
+const TRAINING_TEXT = FILE_TEXT.slice(0, TRAIN_END);
+const FIRST_HELD_OUT_TICKET = TRAIN_END / BYTES_PER_TICKET;           // ticket I
+const SMOOTHING = 1;                                                  // alpha
+
+function countPairs(tokens) {
+  const counts = new Map();
+  for (let position = 0; position + 1 < tokens.length; position++) {
+    const key = tokens[position] + ',' + tokens[position + 1];
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts.entries()].map(([key, count]) => { const [left, right] = key.split(',').map(Number); return { left, right, count }; })
+    .sort((first, second) => second.count - first.count || first.left - second.left || first.right - second.right);   // the tie rule
+}
+function replacePair(tokens, left, right, newToken) {                 // one pass, left to right, no overlap
+  const merged = [];
+  for (let position = 0; position < tokens.length; position++) {
+    if (position + 1 < tokens.length && tokens[position] === left && tokens[position + 1] === right) { merged.push(newToken); position++; }
+    else merged.push(tokens[position]);
+  }
+  return merged;
+}
+function encodeWith(bytes, rules) {                                   // frozen rules, replayed in the order they were learned
+  let tokens = bytes.slice();
+  for (const rule of rules) tokens = replacePair(tokens, rule.left, rule.right, rule.newToken);
+  return tokens;
+}
+function bigramModel(trainingTokens, vocabularySize, alpha) {         // counts training transitions only
+  const counts = new Map(), rowTotals = new Map();
+  for (let position = 0; position + 1 < trainingTokens.length; position++) {
+    const currentToken = trainingTokens[position], key = currentToken + ',' + trainingTokens[position + 1];
+    counts.set(key, (counts.get(key) || 0) + 1);
+    rowTotals.set(currentToken, (rowTotals.get(currentToken) || 0) + 1);
+  }
+  return (currentToken, nextToken) => ((counts.get(currentToken + ',' + nextToken) || 0) + alpha) / ((rowTotals.get(currentToken) || 0) + alpha * vocabularySize);
+}
+function totalNll(probability, tokens) {                              // positions 1 to n-1, like evaluate
+  let total = 0;
+  for (let position = 1; position < tokens.length; position++) total += -Math.log(probability(tokens[position - 1], tokens[position]));
+  return total;
+}
+// One whole run. mergeFirst is the only difference: which bytes the merge rules are learned from.
+function buildRun(mergeFirst) {
+  const rules = [], tokenText = new Map();
+  const spell = (token) => token < 256 ? String.fromCharCode(token) : tokenText.get(token);
+  const heldOutBytes = FILE_BYTES.slice(TRAIN_END);
+  let working = mergeFirst ? FILE_BYTES.slice() : FILE_BYTES.slice(0, TRAIN_END);
+  const ticketRows = (tokens) => {                                    // cut one token list back into its ten tickets
+    const rows = TICKET_LINES.map(() => []); let offset = 0;
+    for (const token of tokens) { rows[Math.min(rows.length - 1, Math.floor(offset / BYTES_PER_TICKET))].push(token); offset += spell(token).length; }
+    return rows;
+  };
+  const rowsNow = () => ticketRows(mergeFirst ? working : working.concat(heldOutBytes));
+  const beats = [{ kind: 'bytes', rows: rowsNow(), rulesLearned: 0, newest: -1 }];
+  if (!mergeFirst) beats.push({ kind: 'split', rows: rowsNow(), rulesLearned: 0, newest: -1 });
+  for (;;) {
+    const winner = countPairs(working)[0];
+    if (!winner || winner.count < 2) break;                           // no pair appears twice: training stops
+    let inTraining = 0, inHeldOut = 0, offset = 0;
+    for (let position = 0; position + 1 < working.length; position++) {
+      if (working[position] === winner.left && working[position + 1] === winner.right) { if (offset < TRAIN_END) inTraining++; else inHeldOut++; }
+      offset += spell(working[position]).length;
+    }
+    const newToken = 256 + rules.length, text = spell(winner.left) + spell(winner.right);
+    tokenText.set(newToken, text);
+    const rule = { left: winner.left, right: winner.right, newToken, count: winner.count, inTraining, inHeldOut, text, heldOutOnly: !TRAINING_TEXT.includes(text) };
+    rules.push(rule);
+    working = replacePair(working, winner.left, winner.right, newToken);
+    beats.push({ kind: 'merge', rows: rowsNow(), rulesLearned: rules.length, newest: newToken, rule });
+  }
+  // The split: the same bytes in both runs, each region cut on its own with this run's rules.
+  const [training, validation, test] = [FILE_BYTES.slice(0, TRAIN_END), FILE_BYTES.slice(TRAIN_END, VALIDATION_END), FILE_BYTES.slice(VALIDATION_END)].map((bytes) => encodeWith(bytes, rules));
+  const finalRows = ticketRows(training.concat(validation, test));
+  beats.push({ kind: mergeFirst ? 'split' : 'freeze', rows: finalRows, rulesLearned: rules.length, newest: -1 });
+  const vocabularySize = 256 + rules.length, probability = bigramModel(training, vocabularySize, SMOOTHING);
+  const nll = totalNll(probability, validation) + totalNll(probability, test), heldOutByteCount = FILE_BYTES.length - TRAIN_END;
+  const result = { merges: rules.length, vocabularySize, heldOutRules: rules.filter((rule) => rule.heldOutOnly).length, heldOutTokens: validation.length + test.length,
+    predictions: Math.max(0, validation.length - 1) + Math.max(0, test.length - 1), bits: nll / Math.log(2), bitsPerByte: nll / (Math.log(2) * heldOutByteCount), heldOutByteCount,
+    trainingTokens: training.length };
+  beats.push({ kind: 'grade', rows: finalRows, rulesLearned: rules.length, newest: -1 });
+  return { mergeFirst, rules, spell, beats, result };
+}
+// ---- page ----
+const runs = { leaky: buildRun(true), clean: buildRun(false) };
+const MODE_NAMES = { leaky: 'Merge first, then split', clean: 'Split first, then merge' };
+const beatOf = { leaky: 0, clean: 0 }, finished = { leaky: false, clean: false };
+let mode = 'leaky';
+
+const visible = (text) => text.replace(/ /g, '·').replace(/\n/g, '↵');   // show a space as a middle dot and a newline as ↵
+const quoted = (text) => '“' + visible(text) + '”';
+const regionOf = (ticket) => ticket * BYTES_PER_TICKET < TRAIN_END ? 'training' : ticket * BYTES_PER_TICKET < VALIDATION_END ? 'validation' : 'test';
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+function viewOf(which, index) {
+  const run = runs[which], beat = run.beats[index], kind = beat.kind, leaky = which === 'leaky';
+  const splitDrawn = leaky ? (kind === 'split' || kind === 'grade') : index >= 1;
+  const sealing = !leaky && splitDrawn && (kind === 'split' || kind === 'merge');
+  return { run, beat, kind, leaky, splitDrawn, sealing, grading: kind === 'grade' };
+}
+function captionFor(view) {
+  const { run, beat, kind, leaky } = view, result = run.result;
+  const heldOutLengths = `${beat.rows[FIRST_HELD_OUT_TICKET].length} and ${beat.rows[FIRST_HELD_OUT_TICKET + 1].length}`;
+  if (kind === 'bytes') return leaky
+    ? [make('b', { text: 'The file as bytes. ' }), 'Ten tickets, 120 byte tokens. Nothing has been set aside, so Byte Pair Encoding is about to count pairs in all ten tickets.']
+    : [make('b', { text: 'The same file as bytes. ' }), 'Ten tickets, 120 byte tokens. This time nothing is counted until the split has been made.'];
+  if (kind === 'merge') {
+    const rule = beat.rule, where = leaky ? ` (${rule.inTraining} in tickets A to H, ${rule.inHeldOut} in tickets I and J)` : ' in tickets A to H';
+    const lead = `Merge ${beat.rulesLearned} of ${run.rules.length}: ${quoted(run.spell(rule.left))} + ${quoted(run.spell(rule.right))} appeared ${plural(rule.count, 'time')}${where}, so it becomes token ${rule.newToken}.`;
+    return rule.heldOutOnly ? [lead + ' ', make('b', { text: 'That text is nowhere in the training tickets.' }), ' This rule exists only because the tokenizer read tickets I and J.'] : [lead];
+  }
+  if (kind === 'split') return leaky
+    ? [make('b', { text: 'Now the split is made, too late. ' }), `Tickets A to H are training, ticket I is validation, ticket J is test. The ${run.rules.length} rules were already learned from all ten tickets, and the held-out tickets are down to ${heldOutLengths} tokens.`]
+    : [make('b', { text: 'The split comes first. ' }), 'Tickets A to H are training, ticket I is validation, ticket J is test. Tickets I and J are sealed: Byte Pair Encoding may count pairs in tickets A to H only.'];
+  if (kind === 'freeze') return [make('b', { text: 'The rules are frozen. ' }), `Tickets I and J are opened and cut with the ${run.rules.length} frozen rules, replayed in the order they were learned. `,
+    result.heldOutTokens === result.heldOutByteCount ? 'No rule matches anything in them, so they stay 12 byte tokens each.' : `They become ${heldOutLengths} tokens.`];
+  const grade = `The bigram model counts the ${result.trainingTokens} training tokens, then is graded on tickets I and J: ${plural(result.predictions, 'prediction')}, ${show(result.bits, 1)} bits, `;
+  return leaky
+    ? [grade, make('b', { text: `${show(result.bitsPerByte, 2)} bits per byte` }), '. It looks as if this model can write an anchovies ticket almost for free.']
+    : [grade, make('b', { text: `${show(result.bitsPerByte, 2)} bits per byte` }), '. That is close to the 8 bits per byte of plain storage, and it is the truth: this model never saw the word anchovies.'];
+}
+function bandNoteFor(view) {
+  const { kind, leaky, splitDrawn } = view;
+  if (leaky) return splitDrawn ? 'The split came after the counting. All ten tickets, the held-out two included, shaped the rules.' : 'Byte Pair Encoding may count pairs in all ten tickets. Nothing has been set aside yet.';
+  if (!splitDrawn) return 'Nothing has been counted yet. The split comes first.';
+  return kind === 'freeze' || kind === 'grade' ? 'The rules were learned from tickets A to H only. Tickets I and J were opened after the rules were frozen.' : 'Byte Pair Encoding may count pairs in tickets A to H only. Tickets I and J are sealed.';
+}
+function chipFor(token, view, faded) {
+  const { run, beat } = view, rule = token >= 256 ? run.rules[token - 256] : null;
+  const classes = ['chip'];
+  if (faded) classes.push('faded'); else if (rule && rule.heldOutOnly) classes.push('hot'); else if (token === beat.newest) classes.push('cool');
+  if (token === beat.newest) classes.push('newest');
+  return make('span', { class: classes.join(' '), title: `token ${token}`, text: visible(run.spell(token)) });
+}
+
+function paint() {
+  const index = beatOf[mode], view = viewOf(mode, index), { run, beat, kind, leaky, splitDrawn, sealing, grading } = view, last = run.beats.length - 1, result = run.result;
+  if (index === last) finished[mode] = true;
+  for (const [which, id] of [['leaky', '#modeLeaky'], ['clean', '#modeClean']]) find(id).setAttribute('aria-pressed', String(which === mode));
+  find('#modeNote').textContent = leaky
+    ? 'The order the class tester uses this week: the tokenizer trains on the whole file, and the split comes afterward.'
+    : 'The leak-free order: split, learn merge rules from the training tickets only, freeze them, then cut the held-out tickets with the frozen rules.';
+  find('#back').disabled = index === 0; find('#next').disabled = index === last;
+  find('#beatCount').textContent = index === 0 ? `start, ${last} beats to go` : `beat ${index} of ${last}`;
+  find('#caption').replaceChildren(...captionFor(view));
+  find('#bandNote').textContent = bandNoteFor(view);
+
+  find('#tickets').replaceChildren(...beat.rows.map((tokens, ticket) => {
+    const heldOut = ticket >= FIRST_HELD_OUT_TICKET, region = regionOf(ticket);
+    const counted = leaky ? true : (splitDrawn && !heldOut), sealed = sealing && heldOut;
+    const classes = ['ticket'];
+    if (sealed) classes.push('sealed'); else if (counted) classes.push('counted');
+    if (grading && heldOut) classes.push('graded');
+    if (splitDrawn && ticket > 0 && regionOf(ticket - 1) !== region) classes.push('cut-above');
+    const tagText = splitDrawn ? region : 'ticket';
+    const state = [splitDrawn ? region : 'not split yet', sealed ? 'sealed' : (counted ? 'counted by Byte Pair Encoding' : 'not counted'), grading && heldOut ? 'being graded' : ''].filter(Boolean).join(', ');
+    return make('div', { class: classes.join(' '), role: 'listitem', 'aria-label': `Ticket ${TICKET_LABELS[ticket]}: ${plural(tokens.length, 'token')}, ${state}` },
+      make('span', { class: 'tag' + (splitDrawn ? (heldOut ? ' held' : '') : ' unset'), text: tagText }),
+      make('div', { class: 'chips' }, ...tokens.map((token) => chipFor(token, view, sealed)), sealed ? make('span', { class: 'seal', text: 'sealed' }) : []));
+  }));
+
+  const learned = run.rules.slice(0, beat.rulesLearned), fromHeldOut = learned.filter((rule) => rule.heldOutOnly).length;
+  find('#rules').replaceChildren(...(learned.length ? [...learned].reverse().map((rule) => make('span', {
+    class: 'chip' + (rule.heldOutOnly ? ' hot' : '') + (rule.newToken === beat.newest ? ' newest' : ''),
+    title: `seen ${plural(rule.count, 'time')}${rule.heldOutOnly ? ', only in tickets I and J' : ''}`, text: `${rule.newToken} = ${quoted(rule.text)}` })) : [make('span', { class: 'note', text: 'none yet' })]));
+  find('#rulesNote').replaceChildren(...(learned.length === 0 ? ['Each merge writes one rule here.']
+    : fromHeldOut ? [`${plural(learned.length, 'rule')} so far. `, make('b', { text: `${fromHeldOut} in orange` }), ` ${fromHeldOut === 1 ? 'spells' : 'spell'} text that appears nowhere in the training tickets.`]
+    : [`${plural(learned.length, 'rule')} so far. Every one spells text found in the training tickets.`]));
+
+  const heldOutTokens = beat.rows[FIRST_HELD_OUT_TICKET].length + beat.rows[FIRST_HELD_OUT_TICKET + 1].length;
+  const waiting = { value: 'not yet', waiting: true };
+  const cards = [
+    { name: 'merge rules learned', value: String(learned.length), more: `vocabulary ${256 + learned.length}` },
+    { name: 'rules from held-out text', value: String(fromHeldOut), more: 'text found nowhere in tickets A to H', leak: fromHeldOut > 0 },
+    { name: 'tokens in I and J', value: String(heldOutTokens), more: `${result.heldOutByteCount} bytes of text` },
+    Object.assign({ name: 'predictions graded', more: 'every token after the first' }, grading ? { value: String(result.predictions) } : waiting),
+    Object.assign({ name: 'bits for I and J', more: 'lower looks better' }, grading ? { value: show(result.bits, 1) } : waiting),
+    Object.assign({ name: 'bits per byte', more: 'plain storage costs 8' }, grading ? { value: show(result.bitsPerByte, 2) } : waiting),
+  ];
+  find('#readouts').replaceChildren(...cards.map((card) => make('div', { class: 'readout' + (card.leak ? ' leak' : '') },
+    make('div', { class: 'name', text: card.name }), make('div', { class: 'value' + (card.waiting ? ' waiting' : ''), text: card.value }), make('div', { class: 'more', text: card.more }))));
+  paintComparison();
+}
+
+const MEASURES = [
+  ['merge rules learned', (result) => String(result.merges)],
+  ['rules that needed held-out text', (result) => String(result.heldOutRules)],
+  ['tokens in tickets I and J', (result) => String(result.heldOutTokens)],
+  ['predictions graded', (result) => String(result.predictions)],
+  ['bits for tickets I and J', (result) => show(result.bits, 1)],
+  ['bits per byte', (result) => show(result.bitsPerByte, 2)],
+];
+function paintComparison() {
+  const both = finished.leaky && finished.clean, leaky = runs.leaky.result, clean = runs.clean.result;
+  const cell = (which, read, lastRow) => finished[which] ? make('td', { class: both && lastRow && which === 'leaky' ? 'changed' : '', text: read(runs[which].result) }) : make('td', { class: 'waiting', text: 'not run yet' });
+  find('#compare').replaceChildren(
+    make('tr', {}, make('th', { text: 'on the same two held-out tickets' }), make('th', { text: MODE_NAMES.leaky }), make('th', { text: MODE_NAMES.clean })),
+    ...MEASURES.map(([name, read], row) => make('tr', {}, make('td', { text: name }), cell('leaky', read, row === MEASURES.length - 1), cell('clean', read, row === MEASURES.length - 1))));
+  const perGuess = (result) => show(result.bits / result.predictions, 1), perTicket = (result) => result.predictions / 2;
+  find('#compareVerdict').replaceChildren(...(both
+    ? [make('b', { text: 'The lower number is the wrong one. ' }), `Same two tickets, same model, same grading: ${show(leaky.bitsPerByte, 2)} bits per byte when the tokenizer had already read them, ${show(clean.bitsPerByte, 2)} when it had not. ` +
+        `Each guess cost about the same in both runs (${perGuess(leaky) === perGuess(clean) ? 'about ' + perGuess(leaky) : perGuess(leaky) + ' and ' + perGuess(clean)} bits, an even guess over the whole vocabulary). The leaky tokenizer turned ${perTicket(clean)} guesses per ticket into ${perTicket(leaky)}, using a token it built from the test text. ` +
+        `The honest ${show(clean.bitsPerByte, 2)} is close to the 8 bits per byte of plain storage, because this model never saw the word anchovies.`]
+    : finished.leaky || finished.clean ? [`One column is in. Choose “${MODE_NAMES[finished.leaky ? 'clean' : 'leaky']}” in Step 1, write down your prediction, and run it to the end.`]
+    : ['Run either order to its last beat to fill its column.']));
+}
+
+function advance() { const last = runs[mode].beats.length - 1; if (beatOf[mode] >= last) return false; beatOf[mode]++; return beatOf[mode] < last; }
+function retreat() { if (beatOf[mode] > 0) beatOf[mode]--; }
+player.jumped = true;                                                  // this page runs its own #run jump below, after any #press
+const controller = player({ playButton: '#play', stepButton: '#next', resetButton: '#reset', work: advance, paint, reset: () => { beatOf[mode] = 0; }, delay: () => calmMotion ? 0 : 520 });
+find('#back').addEventListener('click', () => { controller.stop(); retreat(); paint(); });
+for (const [which, id] of [['leaky', '#modeLeaky'], ['clean', '#modeClean']]) find(id).addEventListener('click', () => { controller.stop(); mode = which; paint(); });
+document.addEventListener('keydown', (event) => {                      // Left and Right step the timeline
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const target = event.target, name = target && target.tagName;
+  if (name === 'INPUT' || name === 'SELECT' || name === 'TEXTAREA' || (target && target.isContentEditable)) return;
+  event.preventDefault(); controller.stop();
+  if (event.key === 'ArrowRight') advance(); else retreat();
+  paint();
+});
+paint();
+
+// Testing and deep-link hook: page.html#press=modeClean&run=40 clicks those buttons once the page has loaded, then steps 40 beats.
+// With one run= the presses always go first, so the jump lands in the chosen order of work. With several run= parts the hash is
+// followed left to right: #run=40&press=modeClean&run=40 finishes both runs.
+window.addEventListener('load', () => {
+  const commands = location.hash.replace(/^#/, '').split('&').map((part) => /^(press|run)=([\w,-]+)$/.exec(part)).filter(Boolean).map((hit) => ({ verb: hit[1], value: hit[2] }));
+  const jumps = commands.filter((command) => command.verb === 'run');
+  const ordered = jumps.length === 1 ? commands.filter((command) => command.verb !== 'run').concat(jumps) : commands;
+  for (const command of ordered) {
+    if (command.verb === 'press') for (const id of command.value.split(',')) { const target = document.getElementById(id); if (target) target.click(); }
+    else { for (let beat = 0; beat < Number(command.value); beat++) if (advance() === false) break; paint(); }
+  }
+});
+</script>
+</body>
+</html>
