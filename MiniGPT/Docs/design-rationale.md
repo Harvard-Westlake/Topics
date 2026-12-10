@@ -19,7 +19,7 @@ Three major hazards shaped this design:
 2. A "backpropagation cliff" in which Java indexing, computation graphs, and multivariable calculus arrive simultaneously.
 3. A technically competent but socially and personally sterile curriculum.
 
-The audience is students who are fluent in Java: classes, arrays, `HashMap`, and recursion. Nothing else is assumed (see "It assumes Java and nothing else" below). The synthesis:
+The audience is students who are fluent in Java (classes, arrays, `HashMap`, and recursion) and who have built a Markov chain. Nothing else is assumed (see "It assumes Java and one Markov chain" below). The synthesis:
 
 | Recommendation | Adaptation for this course |
 |---|---|
@@ -82,9 +82,9 @@ Learned attention used to follow the dense engine. It now comes first, as Chapte
 
 The earlier standard was one block. Measured on shuffled order tickets, a one-block machine stays near 50%, and a two-block machine reaches 100% on its training tickets and 96% to 100% on pairings it never saw. A course that claims depth matters should have students build the depth, so the standard configuration has two blocks and about 42,000 parameters.
 
-### <font color="#79c0ff">It assumes Java and nothing else</font>
+### <font color="#79c0ff">It assumes Java and one Markov chain</font>
 
-Earlier drafts assumed Markov chains, graph traversal, and probability. Each is now taught where it is first needed. Chapter 2 opens with a four-move tally before the word "Markov" appears, and introduces conditional probability, the summation sign, and the natural logarithm in one notation table. Chapter 6 explains the audit order from one value that is used twice, with no graph algorithms.
+Earlier drafts also assumed graph traversal and probability. Each is now taught where it is first needed. Students arrive having built a Markov chain, so Chapter 2 opens with a four-move tally as a reminder and spends its time on what is new: conditional probability, the summation sign, and the natural logarithm, introduced in one notation table. Chapter 6 explains the audit order from one value that is used twice, with no graph algorithms.
 
 ### <font color="#79c0ff">It keeps every model for comparison</font>
 

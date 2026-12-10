@@ -53,7 +53,7 @@ Implement the six TODOs in this order and re-run your tests after each. Each ste
 | 2 | `UnigramModel.probability` | Additive smoothing: $\frac{\text{count}(j)+\alpha}{\text{total}+\alpha V}$ |
 | 3 | `BigramModel.train` | Count `current -> next` transitions; update `counts` and `rowTotals`; never cross a document boundary |
 | 4 | `BigramModel.probability` | One row, normalized: $\frac{\text{count}(i,j)+\alpha}{\text{rowTotal}(i)+\alpha V}$ |
-| 5 | `MarkovRevisited.evaluate` | Accumulate $-\log P(\text{target} \mid \text{context})$ over positions 1 through $n-1$ of every document |
+| 5 | `MarkovRevisited.evaluate` | Accumulate $-\ln P(\text{target} \mid \text{context})$ over positions 1 through $n-1$ of every document |
 | 6 | `MarkovRevisited.sampleNext` | Walk the cumulative distribution past one random draw |
 
 Then run the full experiment:
@@ -73,7 +73,7 @@ Confirm every one of these behaviors: each catches a specific, common bug:
 - Every probability is between zero and one.
 - Every next-token distribution sums to approximately one.
 - Additive smoothing gives nonzero probability to an unseen transition.
-- A known synthetic count table produces known probabilities (use `[0, 1, 0, 1, 1]` with $V=2$, $\alpha=1$: the answers are 0.75 / 0.25 / 0.50 / 0.50).
+- A known count table produces known probabilities. Use the lesson's pizza line `[0, 1, 2, 1, 0]` with $V=3$, $\alpha=1$: rows 0 and 2 are 0.25 / 0.50 / 0.25, and row 1 is 0.40 / 0.20 / 0.40.
 - A fixed random seed produces reproducible generation.
 - Evaluating validation data does not alter training counts or probabilities.
 - Generation never emits a token identifier outside $[0, V)$.
@@ -110,7 +110,7 @@ Answer these in your own words in the Canvas text box, below the stencil. Short,
 
 1. **The underflow question.** Your test split has 20,000 tokens. Explain what happens if you compute its raw likelihood by multiplication, and exactly how the logarithm fixes it.
 2. **The negation question.** Log-likelihood already ranks models correctly. Why negate it? What convention does the sign change serve?
-3. **The milk question.** The text says *"I drank a glass of milk."* Model A predicted "water" at 51% and "milk" at 49%; Model B predicted "concrete" at 99% and "milk" at 1%. What score does accuracy give each model? What penalty does NLL charge each ($-\log 0.49$ vs $-\log 0.01$)? Which grading is right, and why?
+3. **The milk question.** The text says *"I drank a glass of milk."* Model A predicted "water" at 51% and "milk" at 49%; Model B predicted "concrete" at 99% and "milk" at 1%. What score does accuracy give each model? What penalty does NLL charge each ($-\ln 0.49$ vs $-\ln 0.01$)? Which grading is right, and why?
 4. **The die question.** Your bigram model reports validation perplexity 38. Say what that number means in one sentence. Then explain why the uniform model's perplexity must be exactly $V$, with no training data involved.
 5. **The compression question.** Your bigram model achieves 3.5 bits per byte. What claim does that make about compressing the original file, and what is the uncompressed baseline? Why is bits per byte the only fair metric when two models use different tokenizers?
 6. **The infinity question.** Connect smoothing to the loss: what exact numerical disaster does one unseen transition cause in an unsmoothed model's evaluation, and how does $\alpha$ prevent it?
@@ -137,7 +137,7 @@ Answer these in your own words in the Canvas text box, below the stencil. Short,
 Confirm each of the following before submitting:
 
 - [ ] **All six TODOs implemented:** no `UnsupportedOperationException` remains reachable.
-- [ ] **The synthetic trace reproduces by hand:** training a bigram model on `[0, 1, 0, 1, 1]` with $\alpha=1$ yields 0.75 / 0.25 / 0.50 / 0.50.
+- [ ] **The pizza line reproduces by hand:** training a bigram model on `[0, 1, 2, 1, 0]` with $V=3$, $\alpha=1$ yields 0.25 / 0.50 / 0.25 for rows 0 and 2, and 0.40 / 0.20 / 0.40 for row 1.
 - [ ] **Rows normalize:** summing `probability(i, j)` over all $j$ gives approximately 1 for several rows $i$.
 - [ ] **Uniform anchors the evaluation:** its average loss equals $\ln V$ on every split.
 - [ ] **Only training data updates counts:** evaluating validation or test data changes nothing.

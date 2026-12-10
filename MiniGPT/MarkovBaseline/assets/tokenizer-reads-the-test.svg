@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 398" width="720" height="398" role="img">
+  <title>Byte Pair Encoding learned from all ten tickets, so it built a token out of the held-out text</title>
+  <rect width="720" height="398" fill="#0d1117" rx="8"/>
+  <text x="24" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#79c0ff" text-anchor="start" font-weight="bold" xml:space="preserve">Merge first, then split: the tokenizer reads the test</text>
+  <text x="24" y="52" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">The word anchovies appears only in the two held-out tickets.</text>
+  <text x="86" y="95" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">A pineapple</text>
+  <text x="86" y="120" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">B pepperoni</text>
+  <text x="86" y="145" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">C pepperoni</text>
+  <text x="86" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">D pineapple</text>
+  <text x="86" y="195" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">E pineapple</text>
+  <text x="86" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">F pepperoni</text>
+  <text x="86" y="245" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">G pineapple</text>
+  <text x="86" y="270" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">H pepperoni</text>
+  <text x="86" y="295" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">I anchovies</text>
+  <rect x="97.66" y="280" width="78.47" height="21" rx="4" fill="none" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="86" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">J anchovies</text>
+  <rect x="97.66" y="305" width="78.47" height="21" rx="4" fill="none" stroke="#f0883e" stroke-width="1.5"/>
+  <line x1="194.13" y1="80" x2="194.13" y2="274" stroke="#388bfd" stroke-width="3"/>
+  <text x="204.13" y="174" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#388bfd" text-anchor="start" font-weight="bold" xml:space="preserve">training</text>
+  <text x="204.13" y="191" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">first 80%</text>
+  <line x1="194.13" y1="281" x2="194.13" y2="299" stroke="#a371f7" stroke-width="3"/>
+  <text x="204.13" y="295" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#a371f7" text-anchor="start" font-weight="bold" xml:space="preserve">validation 10%</text>
+  <line x1="194.13" y1="306" x2="194.13" y2="324" stroke="#3fb950" stroke-width="3"/>
+  <text x="204.13" y="320" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3fb950" text-anchor="start" font-weight="bold" xml:space="preserve">test 10%</text>
+  <line x1="64" y1="78" x2="64" y2="326" stroke="#f0883e" stroke-width="2"/>
+  <line x1="64" y1="78" x2="74" y2="78" stroke="#f0883e" stroke-width="2"/>
+  <line x1="64" y1="326" x2="74" y2="326" stroke="#f0883e" stroke-width="2"/>
+  <text x="54" y="202" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#f0883e" text-anchor="middle" font-weight="bold" transform="rotate(-90 54 202)">Byte Pair Encoding counted pairs here</text>
+  <text x="356" y="92" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="bold" xml:space="preserve">28 merge rules learned</text>
+  <text x="356" y="112" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#f0883e" text-anchor="start" font-weight="normal" xml:space="preserve">10 of them are spelled only by tickets I and J</text>
+  <text x="356" y="152" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e" text-anchor="start" font-weight="normal" xml:space="preserve">The held-out tickets, as tokens:</text>
+  <rect x="356" y="164" width="21.83" height="26" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="366.915" y="181.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">I</text>
+  <rect x="381.83" y="164" width="100.13" height="26" rx="5" fill="#3a2413" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="431.895" y="181.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve"> anchovies↵</text>
+  <rect x="356" y="196" width="21.83" height="26" rx="5" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="366.915" y="213.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve">J</text>
+  <rect x="381.83" y="196" width="100.13" height="26" rx="5" fill="#3a2413" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="431.895" y="213.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="normal" xml:space="preserve"> anchovies↵</text>
+  <text x="356" y="254" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="start" font-weight="normal" xml:space="preserve">1 prediction to grade per ticket</text>
+  <text x="356" y="286" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#f0883e" text-anchor="start" font-weight="bold" xml:space="preserve">0.68 bits per byte</text>
+  <line x1="24" y1="360" x2="696" y2="360" stroke="#30363d" stroke-width="1.5"/>
+  <text x="360" y="382" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal" xml:space="preserve">The score says the model knows a word it never counted. The tokenizer read it first.</text>
+</svg>
