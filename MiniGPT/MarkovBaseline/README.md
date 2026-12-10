@@ -21,7 +21,7 @@ Every term below is used in this chapter, roughly in the order it appears.
 | --- | --- |
 | Language model | A system that gives a probability to every possible next token. |
 | Context | The earlier tokens a model is allowed to use when it predicts. |
-| Markov model | A model whose context is the current token alone. |
+| Markov model | A model whose forecast depends on its current state alone. The Markov chain you have already built is one. |
 | State | What a Markov model remembers at one moment: here, exactly one token. |
 | Transition | One move from a token to the token right after it. |
 | Unigram | One token on its own. A unigram model counts how often each token appears. |
@@ -44,7 +44,7 @@ Every term below is used in this chapter, roughly in the order it appears.
 | Validation set | Text the model never counts, used to compare settings. |
 | Test set | Text the model never counts, scored once at the end. |
 | Held-out text | The validation and test sets together: text kept away from the counting. |
-| Data leakage, or a leak | Any way information from held-out text reaches the model before it is graded on that text. |
+| Data leakage | Any way information from held-out text reaches the model before it is graded on that text. |
 | Sampling | Picking one outcome at random, with each outcome's chance equal to its probability. |
 | Seed | The starting number of a random generator. The same seed gives the same draws. |
 
@@ -65,9 +65,17 @@ Five tokens hold four moves from one token to the next. Tally each move under th
 | `pizza` | `pineapple` | 1 |
 | `pepperoni` | `pizza` | 1 |
 
-After `pizza`, the tally says `pepperoni` half the time and `pineapple` half the time. That table is the entire model. A model that predicts from the current token alone is called a **Markov model**, and because it counts tokens two at a time it is also called a **bigram model**. The counting is a `HashMap` and a loop.
+After `pizza`, the tally says `pepperoni` half the time and `pineapple` half the time. This is the table your Markov chain kept: each current token is a **state**, and each row counts the moves out of that state. The table is the entire model. A model that predicts from its current state alone is called a **Markov model**, and because this one counts tokens two at a time it is also called a **bigram model**. The counting is a `HashMap` and a loop.
 
-The new idea is what the model does with the tally. Your earlier Markov chain used its table to pick one next word. This model does not answer "what comes next?" with one token. It answers with a **probability for every possible next token**, and that raises a question a lookup never has to face:
+The chapter keeps that table and changes three things about how it is used:
+
+| | The Markov chain you built | This chapter's bigram model |
+| --- | --- | --- |
+| What the table is for | Picking one next word | Giving a **probability to every possible next token** |
+| How you know it is good | You read what it wrote | A score measured on text it never counted |
+| A move it never counted | Can never happen | Gets a small probability: unlikely instead of impossible |
+
+The first change raises a question a lookup never has to face:
 
 > **How do you grade a prediction that never commits to a single answer?**
 
@@ -262,7 +270,7 @@ Later chapters add rungs to this same ladder, always judged by the same loss.
 
 ## <font color="#388bfd">From Counts to Probabilities</font>
 
-Models 2 and 3 are built by counting, and counting is the familiar part. Your earlier Markov chain stopped there: it used the counts to pick a next word. The loss cannot grade a pick. It needs a **probability for every possible next token**, so each row of counts has to become a row of fractions that add up to 1. That conversion is the one new step on the modeling side, and it takes two moves: divide (this section) and repair the zeros (the next section).
+Models 2 and 3 are built by counting, and counting is the familiar part. Your earlier Markov chain stopped there: it used the counts to pick a next word. The loss cannot grade a pick. It needs a **probability for every possible next token**, so each row of counts has to become a row of fractions that add up to 1. That conversion is the one new step on the modeling side, and it takes two moves: divide (this section) and repair the zeros (the next section, where this model stops matching your Markov chain).
 
 The model never sees words. Chapter 1 turned text into token identifiers, so give the three tokens of the pizza line their numbers:
 
@@ -359,6 +367,20 @@ Redo the pizza grid with $\alpha = 1$ and $V = 3$. Every count gains 1 and every
 
 Every row still adds to 1, and $P(1 \mid 1)$ went from $0$ to $0.20$. The order `pizza pizza` now costs $-\ln 0.20 = 1.609$ instead of infinity. The impossible became merely unlikely, and normalization survived.
 
+### <font color="#79c0ff">No longer the Markov chain you built</font>
+
+Your Markov chain kept raw counts and added nothing to them. That was enough for its job: a chain that only writes text never needs a move it did not count. A model that is graded does, because held-out text will contain moves the table never saw. Adding $\alpha$ to every cell of every row is the point where the two models part ways:
+
+| | Your Markov chain (raw counts) | This chapter's bigram model ($\alpha = 1$) |
+| --- | --- | --- |
+| Forecast after `pizza` | 0.50, 0, 0.50 | 0.40, 0.20, 0.40 |
+| `pizza` then `pizza` in held-out text | Probability 0, so the loss is infinite | Probability 0.20, which costs 1.609 |
+| What it can write | Only moves it counted | Any move, including ones it never counted |
+
+- **It is still a Markov model.** The forecast still depends on the current token alone. The numbers in the table changed, not what the model remembers.
+- **The counted moves paid for it.** `pineapple` after `pizza` fell from 0.50 to 0.40 so that `pizza` after `pizza` could have 0.20. Smoothing moves probability from one cell to another and never creates any.
+- **A row with few counts changes the most.** The `pizza` row holds 2 real counts and 3 pretend ones, so more than half of it is pretend. A row with thousands of real counts barely moves.
+
 ### <font color="#79c0ff">The three models, graded</font>
 
 Now there is something to measure and a stick to measure it with. Grade the line from Step A, `pizza pineapple pizza pepperoni pizza`, with all three rungs of the ladder (the unigram's smoothed forecast is $\frac{2+1}{5+3} = 0.375$ for `pineapple` and for `pizza`, and $\frac{1+1}{5+3} = 0.25$ for `pepperoni`):
@@ -433,9 +455,9 @@ The required tests enforce every one of these:
 
 ### <font color="#79c0ff">When the tokenizer reads the test</font>
 
-Rule 4 is the easiest one to break without noticing, and it has a name. Any way that information from held-out text reaches the model before the model is graded on that text is called **data leakage**, or a **leak**: the test was supposed to stay sealed, and something seeped out of it.
+Rule 4 is the easiest one to break without noticing, and it has a name. Any way that information from held-out text reaches the model before the model is graded on that text is called **data leakage**: the test was supposed to stay sealed, and something seeped out of it.
 
-> **Warning:** Our own `Ch2_MarkovBaseline_Tester.java` learns its merges from the full files before splitting, which is a leak.
+> **Warning:** Our own `Ch2_MarkovBaseline_Tester.java` learns its merges from the full files before splitting, which is data leakage.
 
 It is a small, deliberate simplification for this week, and it is worth seeing exactly what it does. Take ten order tickets of 12 bytes each. The first eight are training, and the word `anchovies` appears only in the last two:
 
@@ -443,7 +465,7 @@ It is a small, deliberate simplification for this week, and it is worth seeing e
 
 Byte Pair Encoding counted `anchovies` twice, so it built a token for it, out of the very text the model is about to be graded on. Each held-out ticket shrinks to 2 tokens, which leaves 1 prediction to grade where there should be 11. The model's score on a word it has never counted comes out at $0.68$ bits per byte, as if it knew the word well.
 
-When the course begins making **formal held-out comparisons**, the pipeline must change to the leak-free order, and the pieces are already in place for it:
+When the course begins making **formal held-out comparisons**, the pipeline must change to the order that has no data leakage, and the pieces are already in place for it:
 
 1. **Split first.** The provided `splitDocuments` already keeps each document's training, validation, and test regions contiguous: that separation must survive every later design change.
 2. **Learn merge rules from the training text only**, then freeze them. This is exactly why your Chapter 1 tokenizer records an ordered `MergeRule` list instead of just mutating its documents.
@@ -467,7 +489,7 @@ Run the same ten tickets in that order and `anchovies` stays nine separate bytes
 2. With **Merge first, then split** selected, press **Play**. Record how many merge rules were learned, how many of them needed the held-out tickets, and the tokens that tickets I and J became.
 3. Select **Split first, then merge** and press **Play**. Record the same three things.
 4. Read the comparison table. Record the bits per byte for each run, and write one sentence on why the lower number is the wrong one.
-5. Each guess costs about the same in both runs. Write one sentence saying what the leak changed instead.
+5. Each guess costs about the same in both runs. Write one sentence saying what the data leakage changed instead.
 
 *(Standalone file: [activities/01-catch-the-tokenizer-reading-the-test.md](activities/01-catch-the-tokenizer-reading-the-test.md))*
 
@@ -513,7 +535,7 @@ The animation below runs all six methods on the pizza line, one beat at a time, 
 
 *Concept: Follow one order line through the six methods you write, and predict each number before the page shows it.*
 
-![Six numbered boxes joined by arrows, in four colors for four stages. Count: box 1 turns the training line pineapple pizza pepperoni pizza pineapple into counts 2, 2, 1 with a total of 5, and box 3 turns the same line into a three by three grid of transition counts with row totals 1, 2, 1. Forecast: box 2 turns the counts into 0.375, 0.375, 0.25, and box 4 turns the pizza row into 0.40, 0.20, 0.40. Grade: box 5 reads a held-out line and reports average loss 1.099 for uniform, 1.082 for unigram and 0.805 for bigram. Speak: box 6 draws the random number 0.73, walks the pizza row past it and picks pepperoni.](assets/six-steps-one-line.svg)
+![Six numbered boxes joined by arrows, in four colors for four stages. Count: box 1 turns the training line pineapple pizza pepperoni pizza pineapple into counts 2, 2, 1 with a total of 5, and box 3 turns the same line into a three by three grid of transition counts with row totals 1, 2, 1. The pizza row of that grid is purple, and a purple arrow carries it into box 4. Forecast: box 2 turns the counts into 0.375, 0.375, 0.25, and box 4 says the current token is pizza, takes the purple pizza row, and smooths it into the forecast 0.40, 0.20, 0.40 for the next token. Grade: box 5 shows a second, held-out line that steps 1 and 3 never read, pizza pineapple pizza pepperoni pizza, with the probability the bigram gave each token after the first written under it (0.40, 0.50, 0.40, 0.50), and reports average loss 1.099 for uniform, 1.082 for unigram and 0.805 for bigram. Speak: box 6 starts from the current token pizza, lays its forecast on a line from 0 to 1, draws the random number 0.73, and writes pepperoni.](assets/six-steps-one-line.svg)
 
 ## Task
 
@@ -541,6 +563,8 @@ Scoring is how models are judged; generation is how their limits become visible.
 5. Append it and repeat.
 
 Picture the cumulative walk for the smoothed `pizza` row $[0.40, 0.20, 0.40]$: the interval $[0, 0.40)$ belongs to token 0, $[0.40, 0.60)$ to token 1, and $[0.60, 1)$ to token 2. A draw of $r = 0.73$ passes the first two running totals ($0.40$, then $0.60$) and lands in token 2's territory: `pepperoni`. Over many draws, each token wins in exact proportion to its probability: that is all "sampling from a distribution" means.
+
+One thing here differs from the Markov chain you built. Smoothing left no zero in any row, so this model can write a move it never counted: after `pizza` it writes `pizza` one time in five. On real text the effect is strongest after rare tokens. A token seen only twice in training, with $V = 256$ and $\alpha = 1$, has 2 real counts against 256 pretend ones, so nearly every draw after it is a move the table never counted. Look for this when you read your own output.
 
 Use a **fixed seed** while debugging so every run reproduces the same text. Before you run the three models, write down your prediction: what should uniform output look like? Unigram? Bigram? (Expect: structureless noise; common characters with no local syntax; convincing local texture that loses the thread beyond one step.)
 

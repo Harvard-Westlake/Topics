@@ -10,4 +10,4 @@
 2. With **Merge first, then split** selected, press **Play**. Record how many merge rules were learned, how many of them needed the held-out tickets, and the tokens that tickets I and J became.
 3. Select **Split first, then merge** and press **Play**. Record the same three things.
 4. Read the comparison table. Record the bits per byte for each run, and write one sentence on why the lower number is the wrong one.
-5. Each guess costs about the same in both runs. Write one sentence saying what the leak changed instead.
+5. Each guess costs about the same in both runs. Write one sentence saying what the data leakage changed instead.
