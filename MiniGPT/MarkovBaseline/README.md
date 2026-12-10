@@ -1,6 +1,7 @@
 <div align="center">
 
 # The Reader with One-Step Memory
+
 *<font color="#8b949e">A bigram model predicts the next token from the one before it by counting what followed what, and a loss function grades every such prediction.</font>*
 
 </div>
@@ -24,7 +25,7 @@ pineapple  pizza  pepperoni  pizza  pineapple
 Five tokens hold four moves from one token to the next. Tally each move under the token it started from:
 
 | Current token | Followed by | Times |
-|---|---|---:|
+| --- | --- | ---: |
 | `pineapple` | `pizza` | 1 |
 | `pizza` | `pepperoni` | 1 |
 | `pizza` | `pineapple` | 1 |
@@ -47,7 +48,7 @@ If a model is good, it will say that the actual text in your test set (the text 
 Three pieces of notation appear below. Each one is something you already write in Java.
 
 | Symbol | Read it as | In code |
-|---|---|---|
+| --- | --- | --- |
 | $P(\text{dog} \mid \text{The})$ | the probability that `dog` comes next, given that the current token is `The` | one cell of the tally, turned into a fraction |
 | $\sum_{i=1}^{N}$ | add up one term for each $i$ from 1 to $N$ | a `for` loop with `total +=` |
 | $\ln$ | the natural logarithm, the only logarithm this course uses | `Math.log` |
@@ -64,7 +65,7 @@ This number is the **likelihood**. The higher it is, the better the model matche
 
 ### <font color="#79c0ff">Step B: The logarithm - the engineering fix</font>
 
-Pure likelihood has a fatal mechanical problem. Probabilities are fractions: numbers like $0.05$. If your test document has 10,000 tokens, you are multiplying 10,000 tiny fractions together. Very quickly the product becomes so infinitesimally small (on the order of $10^{-500}$) that a computer's floating-point representation rounds it to exactly $0.0$. This is called **arithmetic underflow**, and once it happens, every model scores identically: zero.
+Pure likelihood has a fatal mechanical problem. Probabilities are fractions: numbers like $0.05$. If your test document has 10,000 tokens, you are multiplying 10,000 tiny fractions together. Very quickly the product becomes so infinitesimally small (on the order of $10^{-500}$) that a computer's floating-point representation rounds it to exactly $0.0$. This is called **arithmetic underflow**, and once it happens, every model scores identically: zero.   ** yo AI, you mention the probabilities are like multiplying 10,000 tiny fractions together, which your probability motivates is P(next. | current) but the round goes to 0 only on the probability of checking the whole string of probabilities.  is a model measured on the total string proability or just the next token?  there might need to be one more brief comment on why we all of a sudden are measureing the total probabilitiy when most people i assume would be biased towards caring about just nexttoken prediction, especially with the mention of 'the next sequence' above but right above that talking about the next token being the core metric.  However we DO need to measure the sequence due to the next motivations.  i need one or two more blurbls to link these two ideas.
 
 The fix is the logarithm. Because of the rule
 
@@ -118,6 +119,8 @@ Every real model lives between those poles, and this week you will watch the big
 
 ### <font color="#79c0ff">Bits per byte: the compression test</font>
 
+** yo AI, this part seems a bit out of place.  Why did we all of a sudden divide by two?  The comment later talks about predictin and compression being the same, we should likely start with that motivation and use it to lead into how to discover bits per byte and even a bit slower.  Also maybe a tiny bit more detail on how prediction and compressino are actually the same ability with maybea more insightful context based aid helping understand that insight.
+
 NLL uses the natural logarithm (base $e$). Divide by $\ln 2$ and it converts to base 2: the unit becomes **bits**, the currency of Claude Shannon's information theory. Spread the total over the original file size and you get **bits per byte**:
 
 $$\text{bits per byte} = \frac{\text{totalNll}}{\ln(2) \cdot \text{originalByteCount}}$$
@@ -129,7 +132,7 @@ Bits per byte has one more job: it is the only fair way to compare models that u
 ### <font color="#79c0ff">Where each idea lives in your code</font>
 
 | Concept | In `EvaluationResult` |
-|---|---|
+| --- | --- |
 | Total NLL, summed over held-out targets | `totalNll` (you accumulate this in `evaluate`) |
 | Average loss per prediction | `averageLoss()` |
 | Perplexity | `perplexity()`: literally `Math.exp(averageLoss())` |
@@ -137,8 +140,10 @@ Bits per byte has one more job: it is the only fair way to compare models that u
 
 ## <font color="#388bfd">Vocabulary</font>
 
+** Yo AI, some ofthis vocab i dont see anywhere else in this chapter and so should likely be omitted.  only keep it if its found in this lesson or the assignment here too.  Dont introduce concepts too early.
+
 | Term | Definition |
-|---|---|
+| --- | --- |
 | Language model | A system that assigns probabilities to token sequences or predicts likely next tokens. |
 | State | The information a Markov model currently remembers. |
 | Transition | A move from one state or token to the next. |
@@ -171,10 +176,12 @@ Bits per byte has one more job: it is the only fair way to compare models that u
 
 ## <font color="#388bfd">The Ladder of Three Models</font>
 
-With the measuring stick built, you need something to measure. You will build three models, not one, because each answers a different question:
+** AI please describe the measuring stick... is it bits/sec or is it NLL?  measuring stick for loss for predictions or intelligence via compression? (please feel free to elaborate if i didnt get those right). Also you drop in the ladder of 3 models and the count to probabilities quickly without explaining the flow of ideas from the previous sections.   I need these sections to more naturally motivate one another so the human mind can link one section to another such as a motivational question ilke:  The probabilities can be measured mroe accurately using NLL or bit comrpression so how can we apply that to... x?
+
+With the measuring stick built, you need something to measure. You will build three models (can you number these and explicitly call them out?), not one, because each answers a different question (.. and measures something different):
 
 | Model | What it knows | What it ignores | Its probability |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Uniform | Only the vocabulary size | The corpus *and* the current token | $P(j) = \frac{1}{V}$ |
 | Unigram | How often each token appears overall | The current token | $P(j) = \frac{\text{count}(j)+\alpha}{\text{total}+\alpha V}$ |
 | Bigram | What followed each token in training | Everything before the current token | $P(j \mid i) = \frac{\text{count}(i,j)+\alpha}{\text{rowTotal}(i)+\alpha V}$ |
@@ -183,7 +190,7 @@ Read the ladder top to bottom as *adding one piece of knowledge at a time*. What
 
 ## <font color="#388bfd">From Counts to Probabilities</font>
 
-Counting is the familiar part. The step your earlier Markov work may have skipped is turning a count table into a *forecast* that can be graded by the loss above.
+Counting is the familiar part. The step your earlier Markov work may have skipped is turning a count table into a *forecast* that can be graded by the loss above.  ** elaborate just a bit more to connect concepts here..
 
 Take a tiny synthetic sequence with a two-token vocabulary ($V = 2$), small enough to check every number by hand:
 
@@ -193,8 +200,10 @@ Take a tiny synthetic sequence with a two-token vocabulary ($V = 2$), small enou
 
 Walk it once, recording each transition `current -> next`:
 
+** This is a bit confusing because we jumped from words in the example above to random numbers.  It woud be worth it to show that these states are token representations of the same above samples for consistency between the examples we are using and to focus intellectual leaps on the lesson at hand and not trying to determine how and where these numbers appeared from.
+
 | Transition | Count |
-|---|---:|
+| --- | ---: |
 | 0 → 0 | 0 |
 | 0 → 1 | 2 |
 | 1 → 0 | 1 |
@@ -237,6 +246,8 @@ and here is the additively smoothed version:
 $$P(w) = \frac{\text{count}(w) + \alpha}{N + \alpha V}$$
 
 Exactly how the two new pieces work:
+
+- A key for each term in these equations would be helpful
 
 - **The numerator ($+\,\alpha$).** We pretend we saw every possible token $\alpha$ more times than we actually did. A token that appeared 0 times now has an effective count of $\alpha$. It is no longer impossible, just highly unlikely.
 - **The denominator ($+\,\alpha V$).** The golden rule of probability is that all possible outcomes must sum to exactly $1.0$. We just added $\alpha$ to the numerator of *every one* of the $V$ tokens in the vocabulary, so the fractions became top-heavy. To rebalance the scales, we add $\alpha \times V$ to the denominator, exactly the total amount of fake count we handed out.
@@ -284,16 +295,18 @@ document: [------------------------------------------]
           [        80% train        ][10% val][10% test]
 ```
 
-The provided `splitDocuments` cuts each document into **contiguous** sections. Contiguous matters: nearby passages share near-identical local patterns, so randomly scattering windows across the three sets would plant near-copies of training text inside the test set, and every score would flatter the model.
+The provided `splitDocuments` cuts each document into **contiguous** sections. Contiguous matters: nearby passages share near-identical local patterns, so randomly scattering windows across the three sets would plant near-copies of training text inside the test set, and every score would flatter the model. ** Can you explain this last sentence more simply?  so basically randomly scattering windows would order cut up documents into something like 5,2,1,4,3 for numbered cut documents but what do you mean 'of training text *inside* the test set and what does it mean to 'flatter' the model.
 
 The boundary rules, all of which the required tests enforce:
 
-1. **Only training data updates counts.** Validation and test data are scored, never counted.
-2. **No transition crosses a boundary.** The split hands you three separate lists per document, so a pair can never straddle train → validation.
-3. **Validation chooses settings; test is touched once.** Tune $\alpha$ by comparing validation losses. Report test loss only after your choices are frozen.
-4. **A learned tokenizer can leak too.** Merge rules learned from the *whole* corpus have already extracted statistics from the held-out text.
+- boardary rules for what?*. the experiment boundary may need a bit more context what it is and where it came from.  A count model is not the one we chose, right?  so we need a system to handle prediction not memorization, whchi may be more descriptive of this section.  
 
-> **Warning:** Our own `Ch2_MarkovBaseline_Tester.java` trains BPE merges on the full files *before* splitting: a small, deliberate simplification for this week. Can you explain precisely why it is a leak? (Hint: merge rules learned from the whole corpus have already read the test text.)
+1. **Only training data updates counts.** Validation and test data are scored, never counted.
+2. **No transition crosses a boundary.** The split hands you three separate lists per document, so a pair can never straddle train → validation.  No transition between what?  between the cut up traning documents which are still contiguous? ohh i see, like train, validation and tests are always separated into distinct sets.
+3. **Validation chooses settings; test is touched once.** Tune $\alpha$ by comparing validation losses. Report test loss only after your choices are frozen. *chooses settings means what?  it sounds like test loss only returns a progress report and isnt allowed to modify anything.
+4. **A learned tokenizer can leak too.** Merge rules learned from the *whole* corpus have already extracted statistics from the held-out text.  leak means what?  why is it important to know that the byte pair encoding has an issue and not cover that in the byte pair encoding phase?  Ah you do explain it next but i still don't know what a leak is?
+
+> **Warning:** Our own `Ch2_MarkovBaseline_Tester.java` trains BPE merges on the full files *before* splitting: a small, deliberate simplification for this week. Can you explain precisely why it is a leak? (Hint: merge rules learned from the whole corpus have already read the test text.). ahh so its statistics are already incorporated into the final set.  very clever.  this IS the place to motivate it but im not sure leak is the way?  this needs a nice graphic which shows BPE encoding counting repeated phrases in the final 20% of a corpus so its clear and should be put below this.
 
 When the course begins making **formal held-out comparisons**, the pipeline must change to the leak-free order, and the pieces are already in place for it:
 
@@ -301,12 +314,14 @@ When the course begins making **formal held-out comparisons**, the pipeline must
 2. **Learn merge rules from the training text only**, then freeze them. This is exactly why your Chapter 1 tokenizer records an ordered `MergeRule` list instead of just mutating its documents.
 3. **Encode validation and test text with the frozen rules:** the job of the `encode` stub waiting in your tokenizer. The held-out text gets *tokenized* by the learned vocabulary but never *shapes* it.
 
+it should show another tiny animation of the BPE with the same text being split and then the BPE runing only on the left 80% (if i understood that correctly).
+
 ## <font color="#388bfd">What You Are Given</font>
 
 The programming this week is reinforcement: familiar counting and lookup patterns, kept short so your effort goes to the measurement ideas above. The starter code is in [starter/](starter/): eight files. Three contain TODOs; the rest are complete infrastructure:
 
 | File | Status | Role |
-|---|---|---|
+| --- | --- | --- |
 | [LanguageModel.java](starter/LanguageModel.java) | Complete | The two-method interface every model implements: this contract survives to Chapter 11 |
 | [UniformModel.java](starter/UniformModel.java) | Complete | A fully worked example of the interface: read it first |
 | [UnigramModel.java](starter/UnigramModel.java) | **TODO 1–2** | Frequency counting and smoothed probability |
@@ -326,6 +341,8 @@ Implement the TODOs in this order, testing after each one. Each step isolates ex
 4. `BigramModel.probability`: normalize one outgoing row with additive smoothing.
 5. `MarkovRevisited.evaluate`: the heart of the chapter. Accumulate $-\ln P(\text{target} \mid \text{context})$ over positions $1$ through $n-1$ of each document, so all three models are scored on identical targets (uniform and unigram simply ignore the context argument).
 6. `MarkovRevisited.sampleNext`: draw one token from a categorical distribution.
+
+lastly we need a graphic which demonstrates each step in a minified way for each of these.  this is a HUGE lesson and keeping each step in the mind of my students is going to require a comprehensive animation which shows each part very simplyand clearly one after another so they can see how the data flows.  not sure if this is possible but we should breakdown 1-6 into clear steps and then make it work.
 
 The dense `long[V][V]` table in `BigramModel` is a deliberate choice: each row is *visible* as a distribution, which makes the concept and the tests easy. With byte tokens the whole table is about half a megabyte. It does not stay cheap: see the optional extensions.
 
@@ -350,7 +367,7 @@ Use a **fixed seed** while debugging so every run reproduces the same text. Befo
 Fill in this table from your own runs, and record $\alpha$, $V$, the tokenizer used, and the random seed beside it so the experiment can be reproduced:
 
 | Model | Training loss | Validation loss | Test loss |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | Uniform | | | |
 | Unigram | | | |
 | Bigram | | | |
@@ -386,7 +403,7 @@ Both tickets end in `? A`. A reader that looks back one token, or four, sees the
 So build seven count tables, each reading one token further back than the last. Train them on 120 tickets and grade them on 60 tickets they never read:
 
 | Tokens read back | Rows in the table | Training loss | Validation loss | Validation contexts never seen in training |
-|---:|---:|---:|---:|---:|
+| ---: | ---: | ---: | ---: | ---: |
 | 0 | 1 | 2.066 | 2.082 | 0% |
 | 1 (your bigram) | 9 | 1.334 | **1.351** | 0% |
 | 2 | 32 | 1.268 | 1.380 | 0% |
@@ -404,6 +421,7 @@ Every counting model hits this wall. Each extra token of context multiplies the 
 [The Context Ladder](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/context-ladder.html) ([source](demos/context-ladder.html))
 
 ### <font color="#79c0ff">Activity 1</font>
+
 <details>
 <summary><strong>Climb the Context Ladder</strong></summary>
 
@@ -430,7 +448,7 @@ Every counting model hits this wall. Each extra token of context multiplies the 
 More traps worth defusing now:
 
 | If you catch yourself thinking… | Remember |
-|---|---|
+| --- | --- |
 | "A model that guessed the wrong word deserves zero credit." | Accuracy thinks so; NLL correctly distinguishes a near-miss from an arrogant miss. |
 | "Bigram means it remembers two previous tokens." | A bigram is *current and next*; the state holds exactly one token. |
 | "Smoothing invents evidence." | Smoothing reserves probability mass so unseen events are not called impossible. |

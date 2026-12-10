@@ -1,13 +1,14 @@
 <div align="center">
 
 # Project Strata
+
 *<font color="#8b949e">Project Strata is a tiny transformer language model that you build in Java, one layer at a time, from first principles.</font>*
 
 </div>
 
 ---
 
-A neighborhood pizzeria has kept everything for fifty years: order tickets, recipe cards, customer reviews, and delivery notebooks. The whole collection (the pizzeria's archive) has been digitized, but sections are damaged or missing. (*Strata* are layers; a pizza is built in layers, and so is this machine.)
+A neighborhood pizzeria has kept everything for fifty years: order tickets, recipe cards, customer reviews, and delivery notebooks. The whole collection of documents (the pizzeria's archive) has been digitized, but sections are damaged or missing. (*Strata* are layers; a pizza is built in layers, and so is this machine.)
 
 Your task is not to build a chatbot. It is to build a transparent statistical instrument that answers one precise question:
 
@@ -27,7 +28,7 @@ At the beginning, the machine cannot even distinguish a word from a newline. Ove
 10. A complete training and generation system.
 11. The ability to demonstrate, with evidence, that it improves over a Markov baseline.
 
-The pizzeria archive is the shared default because it provides a coherent continuing example that everyone already has opinions about: pineapple on pizza starts an argument in any classroom, and an argument about which token comes next is exactly this course's subject. You may later replace it with another approved archive. The story is not fictional decoration. Every narrative event exposes a real technical limitation. For example, the course repeatedly uses a diagnostic passage such as:
+The pizzeria's archive is the shared default *initial* source of truth, because it provides a coherent continuing example that everyone already has opinions about: pineapple on pizza starts an argument in any classroom, and an argument about which token comes next is exactly this course's subject. You may later replace it with another approved archive. The story is not fictional decoration. Every narrative event exposes a real technical limitation. For example, the course repeatedly uses a diagnostic passages such as:
 
 ```text
 Order A was topped with pineapple.
@@ -35,7 +36,7 @@ Order B was topped with pepperoni.
 The topping on Order A was ______.
 ```
 
-A one-token Markov model cannot reliably connect the blank with "pineapple." A fixed-window model may succeed only when the relevant phrase is nearby. An attention-based model has a mechanism for selecting the earlier mention of "Order A."
+A one-token Markov model cannot reliably connect the blank with "pineapple." A Markov or other fixed-window model may succeed only when the relevant phrase is nearby. An attention-based model has a mechanism for selecting the earlier mention of "Order A."  Fixed token models also cannot reliably exceed their possible tokenized spaces.
 
 ---
 
@@ -44,12 +45,12 @@ A one-token Markov model cannot reliably connect the blank with "pineapple." A f
 Eleven chapters build many parts. Five ideas connect them, and each one is measured in a chapter instead of being asserted:
 
 | | The idea | Where you watch it happen |
-|---|---|---|
+| --- | --- | --- |
 | 1 | **The next token is the only teacher.** Nothing is ever labeled except what came next. | Chapter 4 grades a forecast against the next token. In Chapter 7 that one grade teaches a spotlight where to look. |
 | 2 | **Blame only flows through dials.** A part can learn only if a small turn changes the result a little. | Chapter 3 makes a lookup soft, Chapter 4 follows a smooth loss downhill, and Chapter 6 delivers exact blame to every dial. |
-| 3 | **Shared numbers carry a lesson from one example to the next.** That is what generalizing is, and it can hurt as well as help. | In Chapter 5 one flashcard moves nearly every dial, so one topping can teach the other. In Chapter 6 the same sharing erases a skill. |
-| 4 | **The dials hold the procedure. The page holds the facts.** | Chapter 7's head answers pairings it never trained on. Chapter 10's machine answers questions about tickets it wrote a moment ago. |
-| 5 | **The data decides what is worth learning, and only a separating test shows what was learned.** | Chapter 2's context ladder, Chapter 7's "Order B first" failure, and Chapter 11's three suspects. |
+| 3 | **Shared numbers carry a lesson from one example to the next.** That is what generalizing is, and it can hurt as well as help. | In Chapter 5 one flashcard moves nearly every dial, so one topping can teach the other. In Chapter 6 the same sharing erases a skill. | ** AI, please give a tiny bit more context here.  (one flashcare moves enarly every dial makes sense, but i need maybe one or two more words around how one topping can teach the other.. like do you mean teach by 'influence' or 'bias' to another because they are similarly used in context?). thats too verbose but it goes to talk about my question.   also in Chapter 6, the same sharing of ... what?  context?  erases a skill specific to just one of those contexts?  its ok to put a tiny tiny bit more context on this one too.
+| 4 | **The dials hold the procedure. ( ** AI , procedure for learning?) The page holds the facts.** | Chapter 7's head (head is latest token used for query?  maybe another tiny tiny elaboration here too) answers pairings it never trained on. Chapter 10's machine answers questions about tickets it wrote a moment ago. |
+| 5 | **The data decides what is worth learning, and only a separating test shows what was learned.** | Chapter 2's context ladder (**AI, what do you mean by context *ladder*), Chapter 7's "Order B first" failure, and Chapter 11's three suspects. (** AI ewe havent context on the three suspect yet so dont know how this applies) |
 
 Three design reasons ride along with the chain:
 
@@ -62,7 +63,7 @@ Three design reasons ride along with the chain:
 Each chapter has one interactive page that shows its idea happening, and a short activity that asks for a prediction before anything is pressed.
 
 | Chapter | Animation | What it leaves you with |
-|---|---|---|
+| --- | --- | --- |
 | 1 | [The Merge Loom](https://harvard-westlake.github.io/Topics/MiniGPT/Tokenizer/demos/merge-loom.html) ([source](Tokenizer/demos/merge-loom.html)) | A token is a learned abbreviation, and every merge fits more text into the same view. |
 | 2 | [The Context Ladder](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/context-ladder.html) ([source](MarkovBaseline/demos/context-ladder.html)) | A longer memory sees more and runs out of examples faster. |
 | 3 | [The Soft Lookup](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/soft-lookup.html) ([source](FixedAttention/demos/soft-lookup.html)) | Attention is `HashMap.get` turned from a switch into a dial. |
@@ -82,7 +83,7 @@ Each chapter has one interactive page that shows its idea happening, and a short
 Every chapter uses the same recognizable structure:
 
 | Stage | What happens |
-|---|---|
+| --- | --- |
 | **Opening scene** | A short narrative shows the existing model failing. You see the failure before receiving the solution. |
 | **Question to carry** | One persistent question you should be able to repeat while programming. |
 | **Vocabulary before notation** | Every new term is defined before it appears in an equation, diagram, method name, or assignment specification. Acronyms are written in full before abbreviated forms appear. |
@@ -110,7 +111,7 @@ You should enter with Java. Nothing else is assumed:
 Everything else is taught in the chapter that first needs it:
 
 | Idea | Taught in |
-|---|---|
+| --- | --- |
 | Counting what follows what, and a probability as a share of a count | Chapter 2 |
 | The natural logarithm, written $\ln$ and computed with `Math.log` | Chapter 2 |
 | A list of numbers as a card, and the dot product of two cards | Chapter 3 |
@@ -140,7 +141,7 @@ It may **not** use:
 You will build a small **decoder-only transformer language model**. "Decoder-only" means the model processes previous tokens and predicts the next token; it does not contain a separate input encoder. A reasonable standard configuration:
 
 | Setting | Standard value |
-|---|---:|
+| --- | ---: |
 | Vocabulary size | 320–384 tokens |
 | Context length | 32 tokens |
 | Internal vector width | 32 numbers |
@@ -164,7 +165,7 @@ The transformer must make measurably better held-out next-token predictions than
 ## <font color="#388bfd">The Eleven Chapters at a Glance</font>
 
 | Chapter | Title | Persistent question | Capability gained |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | [Patterns Become Tokens](Tokenizer/) | What should count as one symbol? | Byte-level tokens and learned Byte Pair Encoding merges |
 | 2 | [The Reader with One-Step Memory](MarkovBaseline/) | What can be predicted from only the previous token? | Markov baseline and rigorous evaluation |
 | 3 | [The Hand-Built Spotlight](FixedAttention/) | How can a token selectively use earlier information? | Conceptual causal self-attention without learning |
@@ -188,7 +189,7 @@ This is a spiral curriculum. Attention appears first in a simple, non-learning f
 Cross-cutting references consulted throughout the course:
 
 | Document | Covers |
-|---|---|
+| --- | --- |
 | [Model Museum](Docs/model-museum.md) | The cumulative comparison directory every assignment contributes to |
 | [Ethics and Context Strand](Docs/ethics-and-context.md) | The per-chapter social-context questions |
 | [Java Architecture](Docs/java-architecture.md) | The common cumulative package structure and shared interfaces |
@@ -202,7 +203,7 @@ Cross-cutting references consulted throughout the course:
 ## <font color="#388bfd">Lessons</font>
 
 | Week | Lesson | What you'll build |
-|---|---|---|
+| --- | --- | --- |
 | 1 | [Patterns Become Tokens](Tokenizer/) | Byte Pair Encoding trainer: count adjacent pairs, merge the most frequent |
 | 2 | [The Reader with One-Step Memory](MarkovBaseline/) | Uniform, unigram, and bigram models with held-out evaluation |
 | 3 | [The Hand-Built Spotlight](FixedAttention/) | Three non-learning causal attention mechanisms |
