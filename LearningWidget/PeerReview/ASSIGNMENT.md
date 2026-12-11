@@ -26,7 +26,7 @@ Next class you present **your partner's widget**, the one you reviewed. Build it
 
 | Part | Length | What you show |
 |---|---|---|
-| **Walkthrough** | 1 minute | The live widget, from arriving to the payoff, the way a first-time visitor would use it. |
+| **Walkthrough** | 1 minute | Who the widget is for, then the live widget from arriving to the payoff, the way a first-time visitor would use it. |
 | **What you tested** | about 30 seconds | The checks you ran, and the one way you tried hardest to break it. |
 | **What you found** | about 30 seconds | The most important problem from your review, shown live or as a screenshot. |
 | **What got fixed** | about 30 seconds | How it was fixed, or why it is still open, and your final status. |
@@ -41,10 +41,10 @@ Write a short speaker note for each part, and have the live widget and your revi
 
 | Criterion (weight) | Full credit | Partial or no credit |
 |---|---|---|
-| **Functional behavior** (25) | Every core feature works as stated. | Key features missing, broken, or unclear. |
-| **Correctness** (20) | What it teaches matches real, checked sources, including edge cases. | Wrong or unchecked content. |
+| **Functional behavior** (25) | Every core feature works as stated, and the widget does what its verified idea promised. | Key features missing, broken, or unclear, or the promise is not kept. |
+| **Correctness** (20) | What it teaches matches real, checked sources, or what it tells the user matches results checked by hand, including edge cases. | Wrong or unchecked content or results. |
 | **Errors and stability** (15) | No Console errors on load or during use. | Errors, flaky behavior, or unhandled failures. |
-| **UX quality** (10) | Engaging, quick to respond, clear feedback and empty states, works on a phone. | Clunky, slow, or confusing. No phone support unless your teacher excused it. |
+| **UX quality** (10) | Good at its own purpose, quick to respond, clear feedback and empty states, works on a phone. | Clunky, slow, or confusing. No phone support unless your teacher excused it. |
 | **UI clarity** (10) | Labels and paths are obvious without explanation. | Hard to discover or misleading. |
 | **UI match with `/admin`** (10) | Looks and behaves like the `/admin` page. | Noticeably different. |
 | **Review write-up and accountability** (10) | Every section, steps to reproduce, every problem called out, no approval with known bugs. | Vague notes, missed bugs, or approval with known problems. |

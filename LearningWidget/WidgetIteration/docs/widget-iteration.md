@@ -27,13 +27,15 @@ Because you built it, you already know which parts are buttons, what order to re
 
 Fresh testers are walking [heatmaps](../../../WebProgramming/UserFlowAndLogging/). Watch where they hesitate, what they click that is not clickable, and where they ask "what now?" Write down their **exact words**, not your summary of them.
 
+Start with the user from your verified idea. The widget was built for them, so what stops them matters most.
+
 | You see | A fresh tester sees |
 |---|---|
 | The obvious start button | Three equally sized boxes, none saying "start" |
 | A clever minimal icon | A mystery symbol they are afraid to click |
 | The intended order | A page they read bottom to top on a phone |
 
-> **Note:** "I didn't know what to do" is not an insult. It is a bug report against your design.
+> **Note:** "I didn't know what to do" is not an insult: it is a bug report against your design.
 
 ## <font color="#388bfd">The feedback.md Workflow</font>
 
@@ -45,7 +47,9 @@ Feedback that lives in your memory disappears. Feedback that lives in your repos
 
 Anyone reading your history can watch the feedback arrive, shrink, and disappear.
 
-> **Tip:** Keep each item's original words until the moment it is fixed. Rewriting "I couldn't find the quiz" as "improve discoverability" turns a specific, checkable complaint into something vague.
+Rewriting "I couldn't find the quiz" as "improve discoverability" turns a specific, checkable complaint into something vague.
+
+> **Tip:** Keep each item's original words until the moment it is fixed.
 
 ## <font color="#388bfd">A Silent Console</font>
 

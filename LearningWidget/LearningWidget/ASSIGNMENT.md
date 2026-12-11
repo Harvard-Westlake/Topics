@@ -8,18 +8,25 @@
 
 ## What to Build
 
-An educational widget for one hard-to-understand topic, approved by your teacher, live on your website.
+A small web page built for one real person, live on your website. Choose one kind:
+
+| Kind | What it does for its user |
+|---|---|
+| **A teaching widget** | Teaches one hard idea better than it was taught to you. |
+| **A useful tool** | Does one job the user keeps doing the slow way. |
+
+Whichever you choose, the idea is verified before you plan it:
 
 | Result | What it means |
 |---|---|
-| **An approved topic** | Your teacher said yes to the topic before you planned it. |
-| **A plan that came first** | `PLAN.md` in your fork, in your own words, committed before any widget code and before any AI rewrite. |
+| **A verified idea** | A real user other than you, their exact words, and the closest existing thing are written down, and your teacher approved the idea. |
+| **A plan that came first** | `PLAN.md` in your fork, in your own words, opening with the verified idea, committed before any widget code and before any AI rewrite. |
 | **Built on a branch** | Every widget commit is on a branch in your fork, not the default branch. |
-| **It remembers** | A learner's progress survives a reload (local storage or Firestore). |
+| **It remembers** | What the user did survives a reload (local storage or Firestore). |
 | **House style** | The look matches [learnhw.web.app/admin](https://learnhw.web.app/admin). |
 | **Live and linked** | Deployed on your Firebase site and reachable from a button on your main page. |
 | **Clean console** | Zero errors on load and during use. |
-| **A pull request** | Open, with a description of what the widget teaches. |
+| **A pull request** | Open, with a description of who the widget is for and what it does for them. |
 
 ---
 
@@ -27,21 +34,21 @@ An educational widget for one hard-to-understand topic, approved by your teacher
 
 | Milestone | What it does | Commit label |
 |---|---|---|
-| [Widget-1: Topic and Plan](milestones/widget-1.md) | An approved topic and a `PLAN.md` committed in your own words | `(Widget-1): Committed Plan` |
+| [Widget-1: Verified Idea and Plan](milestones/widget-1.md) | A verified, approved idea and a `PLAN.md` committed in your own words | `(Widget-1): Committed Plan` |
 | [Widget-2: Build and Ship](milestones/widget-2.md) | The widget built on a branch, live, and in a pull request | `(Widget-2): Shipped Widget` |
 
 ---
 
 ## Success Criteria
 
-- [ ] **Topic approved:** your teacher approved the topic before you planned it.
+- [ ] **Idea verified:** `PLAN.md` opens with a real user, their exact words, and the closest existing thing, and your teacher approved the idea before you planned.
 - [ ] **Plan committed first:** the first version of `PLAN.md` comes before all widget code and all AI formatting in your history.
 - [ ] **Built on a branch:** no widget commits on the default branch.
-- [ ] **Remembers the learner:** progress survives a reload.
+- [ ] **Remembers the user:** what the user did survives a reload.
 - [ ] **Style match:** the widget uses the learnhw.web.app/admin styles.
 - [ ] **Live and linked:** the widget is deployed and reachable from your main page.
 - [ ] **Console clean:** zero errors on load and during use.
-- [ ] **Pull request open:** it contains the widget and says what it teaches.
+- [ ] **Pull request open:** it contains the widget and says who it is for and what it does for them.
 
 ---
 
@@ -50,11 +57,13 @@ An educational widget for one hard-to-understand topic, approved by your teacher
 Submit **text** on Canvas. Copy the stencil below, fill in each line, and paste it into the Canvas text box:
 
 ```
-Approved topic:            
-Why a widget helps:        (1-2 sentences)
+Kind:                      teaching widget / useful tool
+Verified idea:             (who it is for, and what it does for them)
+Your user's exact words:   
+Closest existing thing:    (and what yours does differently)
 Fork URL:                  https://github.com/
 Pull request URL:          https://github.com/
 Live widget URL:           https://
 ```
 
-> **Note:** Later lessons build on this pull request: you collect feedback on it, iterate on it, and a classmate reviews it. Make sure it is pushed and the live URL works.
+> **Note:** Later lessons build on this pull request, so make sure it is pushed and the live URL works.

@@ -1,7 +1,7 @@
 {
   "name": "The Learning Widget",
   "slug": "learning-widget",
-  "description": "Plan, build, and ship an educational widget, improve it from feedback, review a partner's, then a unit test.",
+  "description": "Verify an idea, then plan, build, and ship a teaching widget or a useful tool, improve it from feedback, review a partner's, then a unit test.",
   "unit_number": 0,
   "points_per_assignment": 10,
   "scale_factor": 1.5,
@@ -9,7 +9,7 @@
   "topic_names": [
     "LearningWidget"
   ],
-  "updated": "2026-11-21",
+  "updated": "2026-12-11",
   "assignments": [
     {
       "day": 1,

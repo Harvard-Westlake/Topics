@@ -99,9 +99,9 @@ Build a live, database-backed site hosted on Firebase, give it a service on a cl
 - [Debugging JavaScript](WebProgramming/DebuggingJavaScript/) — DevTools, console methods, and reading stack traces (reference, not a scheduled day)
 
 **[The Learning Widget](LearningWidget/)**  
-Plan, build, and ship an educational widget, improve it from feedback, and review a partner's before a unit test.
+Verify an idea, then plan, build, and ship a teaching widget or a useful tool, improve it from feedback, and review a partner's before a unit test.
 
-- [The Learning Widget Project](LearningWidget/LearningWidget/) — plan and build an educational widget published via GitHub and Firebase
+- [The Learning Widget Project](LearningWidget/LearningWidget/) — verify an idea, then plan and build a teaching widget or a useful tool published via GitHub and Firebase
 - [Widget Iteration from Feedback](LearningWidget/WidgetIteration/) — a shrinking feedback.md and a zero-error console
 - [Collaborative Peer Review](LearningWidget/PeerReview/) — reviewing a partner's widget and preparing to present it
 - [Widget Presentations](LearningWidget/WidgetPresentations/) — in-class walkthroughs of the reviewed widgets and their findings

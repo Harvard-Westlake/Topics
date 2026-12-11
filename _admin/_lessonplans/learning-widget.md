@@ -2,9 +2,9 @@
 
 *Generated from [`_modules/learning-widget.json`](../../_modules/learning-widget.json) — do not edit by hand. Regenerate with `python3 _admin/_verification/verify.py --fix` or by saving from the planner UI.*
 
-**Unit 0** · 10 pts/assignment · scale ×1.5 · updated 2026-11-21
+**Unit 0** · 10 pts/assignment · scale ×1.5 · updated 2026-12-11
 
-Plan, build, and ship an educational widget, improve it from feedback, review a partner's, then a unit test.
+Verify an idea, then plan, build, and ship a teaching widget or a useful tool, improve it from feedback, review a partner's, then a unit test.
 
 | Day | Lesson | Source | Review |
 |---|---|---|---|
