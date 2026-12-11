@@ -1,6 +1,7 @@
 <div align="center">
 
 # The Hand-Built Spotlight
+
 *<font color="#8b949e">Attention lets one position blend information from earlier positions, giving the most weight to the ones that match what it is looking for.</font>*
 
 </div>
@@ -20,7 +21,7 @@ This chapter deliberately introduces self-attention before any neural-network tr
 The chapter is two class periods. Each day ends with homework:
 
 | Day | In class | Homework |
-|---|---|---|
+| --- | --- | --- |
 | 1 | The table of cards · Stage 1: remember everything equally · Stage 2: write the scores by hand · Softmax | [Assignment](ASSIGNMENT.md) Part 1: TODOs 1–3 plus problem sets A and B on paper |
 | 2 | The bridge: words become stat cards · Stage 3: the dot product · The causal mask · The complete pipeline · From loop to grid · the Classmate Matrix activity | [Assignment](ASSIGNMENT.md) Part 2: TODOs 4–7 plus the concept questions |
 
@@ -44,17 +45,24 @@ Three ground rules:
 
 Each card has two distinct things on it: the token written on its face (`PINEAPPLE`), and the information it carries (`SWEET`). Keep those separate: the face is how a card gets *found*; what it carries is what gets *used*. That split becomes the vocabulary of attention in Stage 2.
 
-## <font color="#388bfd">One Matrix, Three Fillings</font>
+** Its probably worth discussing WHY the cards all of a sudden carry other information.  The concept of tokens carrying additional information is just plopped into the given details without saying how many dimensions or attributes or what type of or why cards now carry more information and are no longer just a single token group or word.
 
+## <font color="#388bfd">One Matrix, Three Fillings</font>. *Maybe One Matrix, Three Different Techniques for Filling It?  
+
+Reading row i holdes the weights that position i uses is tremendousuly hard to follow without a reference and the student is forced to try and image a matric in their mind.  usually a variable constitues one dimension so and i,j would be indecies for a matrix.  we need to motivate the prerequiste with an actual graphic with labelled values for context.
+We could even introduce that *as* the attention matrix so all the concepts dont need to be imagined and there's a visual reference for each idea in this motivation.
 Everything you build this week produces the **same object**: an attention matrix, positions × positions, where row $i$ holds the mixing weights position $i$ uses, every row sums to 1, and everything above the diagonal is exactly 0. You will fill that one matrix **three different ways**, and the *only* thing that changes between them is where the scores come from:
 
 | | The scorer | What it adds | Row 2, three-card table |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Filling 1: equal scores** (Stage 1) | Nobody: every permitted card scores the same | Information flows forward at all; the future is silenced | `0.333  0.333  0.333` |
 | **Filling 2: hand-rule scores** (Stage 2) | You, with rules on an index card | *Selectivity*: relevant cards speak louder | `0.965  0.018  0.018` |
 | **Filling 3: dot-product scores** (Stage 3) | Arithmetic on the cards themselves | *No rules about words*: selectivity emerges from numbers | `0.384  0.233  0.384` |
 
+hand-rule should be 'manual'.  also the 3rd column needs to render with a min length so the words dont wrap.  also if we show the context before we need to say clearly Filling 1 OR filing 2 OR filling 3 explicitly instead of having that later defined.
 The three are flavors of one another, not different machines. Each keeps everything the previous one had (the mask, the softmax, the blend) and upgrades **only the scorer**. They replace each other; they never stack. Keep the one-sentence version of this chapter within reach all week:
+
+** once again mentioning vocab without context and out of order of motivating the concept like ( (the mask, the softmax, the blend) ) is hard to follow because those ideas have no frame of reference before they are first mentioned.  make sure to correct this in all subsequent instances throughout all the next chapters and make a note to check for this for further generation.
 
 > **The pipeline (score, mask, softmax, blend) never changes. Only the scorer does.**
 
@@ -63,7 +71,7 @@ That sentence is also the course's trajectory: Chapter 7 upgrades the scorer a f
 ## <font color="#388bfd">Vocabulary - Day 1 of 2</font>
 
 | Term | Definition | Picture to hold |
-|---|---|---|
+| --- | --- | --- |
 | Context window | The maximum number of earlier tokens the model can examine. | The cards physically on the table |
 | Causal | Restricted so a position may use only itself and earlier positions. | Reading left to right; no peeking ahead |
 | Causal mask | A rule that removes future positions from consideration. | A hand covering the cards to the right |
@@ -93,10 +101,12 @@ Before the spotlight can be *selective*, information has to be able to travel fr
 Apply it to the table, position by position:
 
 | Standing at | Cards mixed | Weight each |
-|---|---|---|
+| --- | --- | --- |
 | position 0 | PINEAPPLE | $1$ |
 | position 1 | PINEAPPLE, PEPPERONI | $\frac{1}{2}, \frac{1}{2}$ |
 | position 2 | PINEAPPLE, PEPPERONI, PINEAPPLE | $\frac{1}{3}, \frac{1}{3}, \frac{1}{3}$ |
+
+There are two things whih are changing here.  The cards mizxed AND the position.  What if we are at position 0 and the cards mixed are PINEAPPLE, PEPPERONI, PINEAPPLE?  is that possible?
 
 Position 0 has no past, so its mixture is itself. Position 1 mixes two cards at half volume each. Position 2 mixes all three at a third each. No position ever receives information from its future: that restriction is the word **causal**.
 
@@ -120,8 +130,9 @@ Stage 1 proves information can flow forward. It also creates the next failure on
 ## <font color="#388bfd">Stage 2: Write the Scores by Hand</font>
 
 *<font color="#8b949e">Filling 2 of 3: hand-rule scores. Same matrix, but now a person chooses who speaks louder.</font>*
+*Who speaks louder, needs to be rephrased or elaborated on.  I think you mean which is more vaulable given the previous set (or single?) card.  importance or more valuable may be better suggestions that 'speaks louder' unless there's good reasoning for that.
 
-Here is the reasoning, in plain words: *standing at position 2, if an earlier card looks useful for what happens next, I want to turn its volume up; if it looks irrelevant, I want to turn its volume down.* Stage 2 does exactly that with a rule simple enough to write on an index card:
+Here is the reasoning, in plain words: *standing at position 2, if an earlier card looks useful for what happens next, I want to turn its volume up; if it looks irrelevant, I want to turn its volume down.* Stage 2 does exactly that with a rule simple enough to write on an index card: maybe with: rules that we are going to make up right now and can use to label:  (also when i make comments like this, its a suggestion at more human understandable wording and not exactly the final output. please feel free to use the suggestions as guidelines but you don't have to execute the sentence or phrase directly) (or at all if my understanding is inaccurate or you see reason no to!)
 
 - If an earlier card's face matches what the current card is looking for: **+4 points**.
 - If it does not match: **0 points**.
@@ -130,8 +141,9 @@ Here is the reasoning, in plain words: *standing at position 2, if an earlier ca
 
 The current card's face reads `PINEAPPLE`, so that is what it looks for. Applying the rule:
 
+- If the current card is pinapple, the header of this table referrs to the Next potential card?  is the current card only at position 0 or does position no longer matter and we are just looking at the most recent card and grading the next card.  is there any reason why current state pineapple would actually want to score pineapple again highly?  shouldnt the score sensibly want to score PIZZA highly after pineapple?  since we are manually scoring, even though its arbitrary, we should (or should we eve?) haven the scores make sense?  the query is answered just under, but i think we need to hint at or even discuss that motivation here like:  we WANT to find PINEAPPLE and so will value that highly.  also why odes the asker even have a score?  and shouldnt it be 4 if its a pineapple?
 | Position | Card | Score |
-|---|---|---:|
+| --- | --- | ---: |
 | 0 | PINEAPPLE (carries SWEET) | 4 |
 | 1 | PEPPERONI (carries SAVORY) | 0 |
 | 2 | PINEAPPLE: the asker | 0 |
@@ -139,7 +151,7 @@ The current card's face reads `PINEAPPLE`, so that is what it looks for. Applyin
 Two things to say out loud about those numbers:
 
 - **The 4 is arbitrary.** It could have been +100, or +4 and −50. Stage 2's entire job is to separate *what we want* (relevant cards speak louder) from *how a machine calculates it* (Stage 3's math). The specific points do not matter yet; the *ranking* does.
-- **A score is not a probability.** Scores can be any real number: 4, 0, −2.7. They do not sum to anything in particular, so they cannot be volume settings yet. Compare Stage 1, where the weights $\frac{1}{3}, \frac{1}{3}, \frac{1}{3}$ summed to exactly 1.
+- **A score is not a probability.** Scores can be any real number: 4, 0, −2.7. They do not sum to anything in particular, so they cannot be volume settings yet. Compare Stage 1, where the weights $\frac{1}{3}, \frac{1}{3}, \frac{1}{3}$ summed to exactly 1.  each section here can use some very specific visuals whihch are custom rendered to motivate just the one little piece of the puzzle that is being motivated.
 
 ### <font color="#79c0ff">Naming the three roles</font>
 
@@ -155,7 +167,11 @@ So the entire Stage 2 rule, restated in the new vocabulary: *compare the query a
 
 Why do keys matter at all: why not just look at the query? Because the same query means different things in different company. If the query is `pineapple` and the surrounding keys are `pizza`, `oven`, `mozzarella`, the useful values are about dinner. If the keys are `smoothie`, `beach`, `piña colada`, the useful values are about a vacation drink. The keys are what let one word find the right context.
 
+Stage 3 is below instead of here and we go right into softmax?  is this the most optimal time to handle this or would it make sense to do stage 3 here?  we havent goe through the way to score all 3 then we talk about softmaxing these 2.  then go over number 3.  its a bit hard to follow that order when the expectation is #3 we don't and to be fighting the idea of 'where did #3 go?'  
+
 ## <font color="#388bfd">Softmax: Scores Become Weights</font>
+
+*This file is too long, we need to separate this into two days clearly, im not sure if its possible to link the sections from the top where Day 1 and Day2 jump to the sections but this is too long for a student to read and follow and needs to be wisely broken up in a way the original README.md still links or contains the content
 
 The scores are `[4, 0, 0]`. To mix values we need volume settings: numbers that are nonnegative and sum to exactly 1, like Stage 1's thirds. **Softmax** is the machine that converts any list of scores into exactly that. Three steps, always in this order:
 
@@ -206,7 +222,7 @@ Notice also what softmax refuses to do: no permitted position ever gets weight *
 ## <font color="#388bfd">Vocabulary - Day 2 of 2</font>
 
 | Term | Definition | Picture to hold |
-|---|---|---|
+| --- | --- | --- |
 | Feature | One numerical property used to represent an item. | One slot on a stat card |
 | Feature vector | An ordered list of numerical features. | The whole stat card |
 | Vector dimension | The number of values in a vector. | How many slots the card has |
@@ -226,7 +242,7 @@ Stage 2's rule was *"does this card's face match the word PINEAPPLE?"*: a string
 **The fix: give every token a list of numbers instead of one number.** Think of it as a **stat card** from a game. Each slot on the card is a **feature**, one measurable property. The whole list is a **feature vector**, and the number of slots is its **dimension**. With four features `[topping, sweet, savory, laundry]`:
 
 | Card | topping | sweet | savory | laundry |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | PINEAPPLE | 1.0 | 1.0 | 0.0 | 0.0 |
 | PEPPERONI | 1.0 | 0.0 | 1.0 | 0.0 |
 | GYM SOCK | 0.0 | 0.0 | 0.0 | 1.0 |
@@ -258,7 +274,7 @@ A feature only scores when **both** sides have it. Watch it run on all three sce
 **Scenario 1: perfect match.** Query PINEAPPLE `[1, 1, 0, 0]` against key PINEAPPLE `[1, 1, 0, 0]`:
 
 | Feature | queryCard | keyCard | product |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | topping | 1.0 | 1.0 | 1.0 |
 | sweet | 1.0 | 1.0 | 1.0 |
 | savory | 0.0 | 0.0 | 0.0 |
@@ -268,7 +284,7 @@ A feature only scores when **both** sides have it. Watch it run on all three sce
 **Scenario 2: partial match.** Query PINEAPPLE against key PEPPERONI `[1, 0, 1, 0]`:
 
 | Feature | queryCard | keyCard | product |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | topping | 1.0 | 1.0 | 1.0 |
 | sweet | 1.0 | 0.0 | 0.0 |
 | savory | 0.0 | 1.0 | 0.0 |
@@ -278,7 +294,7 @@ A feature only scores when **both** sides have it. Watch it run on all three sce
 **Scenario 3: complete mismatch.** Query PINEAPPLE against key GYM SOCK `[0, 0, 0, 1]`:
 
 | Feature | queryCard | keyCard | product |
-|---|---:|---:|---:|
+| --- | ---: | ---: | ---: |
 | topping | 1.0 | 0.0 | 0.0 |
 | sweet | 1.0 | 0.0 | 0.0 |
 | savory | 0.0 | 0.0 | 0.0 |
@@ -349,7 +365,7 @@ y2 = 0.3837*[1,1,0,0] + 0.2327*[1,0,1,0] + 0.3837*[1,1,0,0]
 Put that next to Stage 1's equal mixture at the same position:
 
 | Mixture at position 2 | topping | sweet | savory | laundry |
-|---|---:|---:|---:|---:|
+| --- | ---: | ---: | ---: | ---: |
 | Stage 1: uniform | 1.000 | 0.667 | 0.333 | 0.000 |
 | Stage 3: dot product | 1.000 | **0.767** | **0.233** | 0.000 |
 
@@ -374,7 +390,7 @@ One column changes; three survive every upgrade. This also settles a bug student
 You already own a tool that finds earlier information by matching: `HashMap.get`. Put the two side by side.
 
 | | `HashMap.get(key)` | The spotlight |
-|---|---|---|
+| --- | --- | --- |
 | What counts as a match | the key is exactly equal | the dot product is large |
 | What comes back | one stored value, or nothing | a blend of every permitted value |
 | How much each entry contributes | all of it or none of it | a weight between 0 and 1 |
@@ -392,6 +408,7 @@ Two more facts follow from the blend being a weighted sum:
 [The Soft Lookup](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/soft-lookup.html) ([source](demos/soft-lookup.html))
 
 ### <font color="#79c0ff">Activity 1</font>
+
 <details>
 <summary><strong>Dial or Switch</strong></summary>
 
@@ -487,7 +504,7 @@ Feature vectors feel abstract until the vector is *you*. In this activity the cl
 The starter code is in [starter/](starter/): four files. One contains all the TODOs; the rest are complete:
 
 | File | Status | Role |
-|---|---|---|
+| --- | --- | --- |
 | [FixedAttention.java](starter/FixedAttention.java) | **TODO 1–7** | Every attention calculation in the chapter, plus provided validators |
 | [AttentionFixtures.java](starter/AttentionFixtures.java) | Complete | The hand-written stat cards: the three-card table, GYM SOCK, the Order A retrieval sequence, and two example scoring rules |
 | [ScoreRule.java](starter/ScoreRule.java) | Complete | The one-method interface a hand-written scoring rule implements |
@@ -542,7 +559,7 @@ Four observations your finished code must produce:
 More traps worth defusing now: each one caught a real learner:
 
 | If you catch yourself thinking… | Remember |
-|---|---|
+| --- | --- |
 | "The positions are being generated as we go." | The sequence is given. Attention reads; Chapter 2's sampler is off. |
 | "All previous positions means everything in the training corpus." | Only the cards on the table: the context window. This chapter has no corpus at all. |
 | "The query is built from the whole sentence." | The query comes from the current position alone; it is *compared against* every permitted key. |

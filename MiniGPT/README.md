@@ -1,6 +1,7 @@
 <div align="center">
 
 # Project Strata
+
 *<font color="#8b949e">Project Strata is a tiny transformer language model that you build in Java, one layer at a time, from first principles.</font>*
 
 </div>
@@ -243,3 +244,5 @@ Most importantly, the story remains focused from the first page to the last:
 ## <font color="#388bfd">🚀 Stretch Goals</font>
 
 - [ ] Estimate the parameter count of the standard configuration from its settings table.
+
+** OK, along with the lessons in each folder i actually need a worksheet which is printable which walks through and asks each concept in a formative way and then once more in a summative way.  there need to be reinforcement materials of the base concepts.  also when asking questions for the worksheet it may be good to also even ask prerequisite questions for the scope and environment decissions which were made to get to that point.  for example: when we are looking at based fixed attention with dumb equal weights, one questions may be whether or not there is any logic applied to weights of items chosen in that way.  please go through and make worksheets for each lesson.  for the questions, you can now refer to the worksheet like :  To see if you understand this, now do worksheet questions 2.3 and 2.4.  or something to that effect.
