@@ -107,38 +107,38 @@
     <h1>The Soft Lookup</h1>
     <button type="button" class="theme-btn" id="themeBtn"></button>
   </div>
-  <p class="subtitle">The same three cards as the lesson, looked up two ways: the way a HashMap does it, and the way the spotlight does it.</p>
-  <p class="insight"><b>What this page shows</b>Attention is a lookup made soft. A HashMap returns one entry or nothing. The spotlight lets every permitted card answer a little, so a small change to the question makes a small change to the answer. That smoothness is what will let a machine learn the question.</p>
+  <p class="subtitle">Extra example with four features. Slide one question from savory to sweet. Which topping comes closest?</p>
+  <p class="insight"><b>What this page shows</b>The hard lookup picks the earlier card with the larger dot product. If both scores tie, the first position wins. The soft lookup mixes all visible cards, including the asking card. Move the slider a little and compare how each responds.</p>
   <section class="step">
     <h2><span class="step-no">Step 1</span>One question, two kinds of lookup</h2>
-    <p class="explain">Position 2 is asking. Slide its card from savory to sweet and watch both lookups. At the far right the asking card is the lesson's <code>PINEAPPLE [1, 1, 0, 0]</code>, and with sharpness 1 the weights are the lesson's row <code>0.384 0.233 0.384</code>.</p>
+    <p class="explain">Here the same four numbers serve as query, key and value. The cards describe topping, sweetness, savoriness and laundry. At full sweetness and sharpness 1, the question matches <code>PINEAPPLE [1, 1, 0, 0]</code>. The soft weights are about <code>0.384 0.233 0.384</code>.</p>
     <div class="controls">
-      <label class="field">Asking card: savory <input type="range" id="sweetness" min="0" max="1" step="0.01" value="1"> sweet <b id="sweetnessValue" class="mono"></b></label>
+      <label class="field">Asking card, savory <input type="range" id="sweetness" min="0" max="1" step="0.01" value="1"> sweet <b id="sweetnessValue" class="mono"></b></label>
       <label class="field">Sharpness <input type="range" id="sharpness" min="0" max="8" step="0.1" value="1"> <b id="sharpnessValue" class="mono"></b></label>
       <button type="button" class="btn" id="lessonRow">The lesson's row</button>
     </div>
     <div class="chips" id="table"></div>
     <div class="two">
-      <div class="panel"><h3>HashMap.get: one earlier card answers</h3><div id="hardBars" style="--bar-label: 200px"></div><p class="note" id="hardNote"></p></div>
-      <div class="panel"><h3>The spotlight: every permitted card answers a little</h3><div id="softBars" style="--bar-label: 200px"></div><p class="note" id="softNote"></p></div>
+      <div class="panel"><h3>Best earlier match</h3><div id="hardBars" style="--bar-label: 200px"></div><p class="note" id="hardNote"></p></div>
+      <div class="panel"><h3>Soft mix of all visible cards</h3><div id="softBars" style="--bar-label: 200px"></div><p class="note" id="softNote"></p></div>
     </div>
   </section>
 
   <section class="step">
     <h2><span class="step-no">Step 2</span>Dial or switch</h2>
-    <p class="explain">One number, plotted for every position of the first slider: how loudly the earlier <code>PINEAPPLE</code> card speaks. The orange line marks where the slider is now.</p>
+    <p class="explain">The chart tracks the weight of the earlier <code>PINEAPPLE</code> card as sweetness rises. The orange line marks the current setting.</p>
     <div id="chart"></div>
     <p class="verdict" id="slopeLine"></p>
   </section>
 
   <section class="step">
     <h2><span class="step-no">Step 3</span>Shuffle the earlier cards</h2>
-    <p class="explain">Swap the two earlier cards. The weights travel with the cards, and the blend that arrives at position 2 does not change at all.</p>
+    <p class="explain">Swap the two complete cards. Their soft weights travel with them, so the blend at position 2 stays the same. Try sweetness 0.50 to see how a tie affects the hard pick.</p>
     <div class="controls"><button type="button" class="btn primary" id="shuffle">Swap positions 0 and 1</button></div>
     <div style="overflow-x:auto"><table class="num" id="blendTable"></table></div>
     <p class="verdict" id="shuffleLine"></p>
   </section>
-  <p class="footnote">Sharpness multiplies every score before the softmax. At 0 every card scores the same (Filling 1). At 1 you have the dot-product scores (Filling 3). Turn it up and the soft lookup approaches a hard pick, and its slope flattens almost everywhere.</p>
+  <p class="footnote">Sharpness multiplies the scores before softmax. At 0 the three cards share equally. At 1 the scores are scaled dot products. Higher settings favor larger scores. Cards tied for first still share the lead.</p>
 
 </main>
 <script>
@@ -317,33 +317,34 @@ function hardLookup(order, sweet) {
     if (dotProduct(askingCard(sweet), EARLIER_CARDS[order[position]].statCard) > dotProduct(askingCard(sweet), EARLIER_CARDS[order[best]].statCard)) best = position;
   return best;
 }
-const loudnessOfPineapple = (sweet, sharp) => softLookup([0, 1], sweet, sharp).weights[0];
-const chart = lineChart(find('#chart'), { label: 'How loudly the earlier PINEAPPLE card speaks as the asking card slides from savory to sweet', xLabel: 'asking card: 0 = savory, 100 = sweet', xMax: 100, xTicks: [0, 25, 50, 75, 100], yMax: 1, yPlaces: 2, height: 230, rightRoom: 120, marker: () => sweetness * 100 });
+const loudnessOfPineapple = (sweet, sharp) => softLookup(tableOrder, sweet, sharp).weights[tableOrder.indexOf(0)];
+const hardPineapple = sweet => tableOrder[hardLookup(tableOrder, sweet)] === 0 ? 1 : 0;
+const chart = lineChart(find('#chart'), { label: 'How loudly the earlier PINEAPPLE card speaks as the asking card slides from savory to sweet', xLabel: '0 = savory, 100 = sweet', xMax: 100, xTicks: [0, 25, 50, 75, 100], yMax: 1, yPlaces: 2, height: 230, rightRoom: 160, marker: () => sweetness * 100 });
 
 function paint() {
   find('#sweetnessValue').textContent = `[1, ${sweetness.toFixed(2)}, ${(1 - sweetness).toFixed(2)}, 0]`; find('#sharpnessValue').textContent = sharpness.toFixed(1);
   const soft = softLookup(tableOrder, sweetness, sharpness), picked = hardLookup(tableOrder, sweetness);
   const faces = [...tableOrder.map((which) => EARLIER_CARDS[which].face), 'asking card'];
-  find('#table').replaceChildren(...faces.map((face, position) => make('span', { class: 'chip' + (position === 2 ? ' hot' : ''), text: `position ${position}: ${face} [${soft.cards[position].map((value) => Number(value.toFixed(2))).join(', ')}]` })));
+  find('#table').replaceChildren(...faces.map((face, position) => make('span', { class: 'chip' + (position === 2 ? ' hot' : ''), text: `position ${position} | ${face} [${soft.cards[position].map((value) => Number(value.toFixed(2))).join(', ')}]` })));
   drawBars(find('#hardBars'), tableOrder.map((which, position) => ({ name: `position ${position} ${EARLIER_CARDS[which].face}`, value: position === picked ? 1 : 0, tone: 'second' })));
   find('#hardNote').textContent = `Returns ${EARLIER_CARDS[tableOrder[picked]].face} [${EARLIER_CARDS[tableOrder[picked]].statCard.join(', ')}] and nothing else.`;
   drawBars(find('#softBars'), faces.map((face, position) => ({ name: `position ${position} ${face}`, value: soft.weights[position] })));
-  find('#softNote').textContent = `Blend arriving at position 2: [${soft.blend.map((value) => value.toFixed(3)).join(', ')}]`;
+  find('#softNote').textContent = `Blend at position 2 = [${soft.blend.map((value) => value.toFixed(3)).join(', ')}]`;
   const samples = Array.from({ length: 101 }, (_, step) => step / 100);
   chart.update([{ name: 'spotlight', color: seriesColor(1), points: samples.map((sweet) => [sweet * 100, loudnessOfPineapple(sweet, sharpness)]) },
-    { name: 'HashMap.get', color: seriesColor(2), points: samples.flatMap((sweet) => { const now = hardLookup([0, 1], sweet) === 0 ? 1 : 0, before = sweet > 0 && hardLookup([0, 1], sweet - 0.01) === 0 ? 1 : 0; return sweet > 0 && now !== before ? [[sweet * 100 - 0.01, before], [sweet * 100, now]] : [[sweet * 100, now]]; }) }]);
+    { name: 'Best earlier match', color: seriesColor(2), points: samples.flatMap((sweet) => { const point = [sweet * 100, hardPineapple(sweet)]; if (sweet !== 0.5) return [point]; return point[1] ? [[49.999, 0], point] : [point, [50.001, 1]]; }) }]);
   const nudge = 0.001, softSlope = (loudnessOfPineapple(Math.min(1, sweetness + nudge), sharpness) - loudnessOfPineapple(Math.max(0, sweetness - nudge), sharpness)) / (Math.min(1, sweetness + nudge) - Math.max(0, sweetness - nudge));
-  find('#slopeLine').replaceChildren('Nudge the slider a hair from here. The spotlight’s weight changes at a rate of ', make('b', { text: show(softSlope, 4) }), ' per unit of sweetness. The hard lookup changes by ', make('b', { text: '0' }), ' unless you happen to be standing on the jump. A nudge that changes nothing teaches nothing.');
+  find('#slopeLine').replaceChildren('Near this setting the soft weight changes by about ', make('b', { text: show(softSlope, 4) }), ' per unit of sweetness. The hard pick stays fixed until the winner changes at the tie.');
   const straight = softLookup([0, 1], sweetness, sharpness), swapped = softLookup([1, 0], sweetness, sharpness);
   const gap = Math.max(...straight.blend.map((value, slot) => Math.abs(value - swapped.blend[slot])));
   find('#blendTable').replaceChildren(make('tr', {}, make('th', { text: 'blend at position 2' }), ...SLOT_NAMES.map((name) => make('th', { text: name }))),
     make('tr', {}, make('td', { text: 'PINEAPPLE first' }), ...straight.blend.map((value) => make('td', { text: show(value, 6) }))),
     make('tr', {}, make('td', { text: 'PEPPERONI first' }), ...swapped.blend.map((value) => make('td', { text: show(value, 6) }))));
-  find('#shuffleLine').replaceChildren(`Right now ${EARLIER_CARDS[tableOrder[0]].face} is first. Largest difference between the two blends: `, make('b', { text: gap.toExponential(1) }), '. The spotlight cannot tell which card came first. If order matters, it has to be written onto the cards themselves, which is exactly what Chapter 7 adds.');
+  find('#shuffleLine').replaceChildren(`Right now ${EARLIER_CARDS[tableOrder[0]].face} is first. Largest difference between the two blends = `, make('b', { text: gap.toExponential(1) }), '. This blend contains no record of which topping came first. Chapter 7 adds position information to each card.');
 }
 find('#sweetness').addEventListener('input', (event) => { sweetness = Number(event.target.value); paint(); });
 find('#sharpness').addEventListener('input', (event) => { sharpness = Number(event.target.value); paint(); });
-find('#lessonRow').addEventListener('click', () => { sweetness = 1; sharpness = 1; find('#sweetness').value = 1; find('#sharpness').value = 1; paint(); });
+find('#lessonRow').addEventListener('click', () => { tableOrder = [0, 1]; sweetness = 1; sharpness = 1; find('#sweetness').value = 1; find('#sharpness').value = 1; paint(); });
 find('#shuffle').addEventListener('click', () => { tableOrder = [tableOrder[1], tableOrder[0]]; paint(); });
 paint();
 

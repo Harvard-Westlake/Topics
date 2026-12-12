@@ -108,10 +108,10 @@
     <button type="button" class="theme-btn" id="themeBtn"></button>
   </div>
   <p class="subtitle">In Chapter 3 you wrote the spotlight's scores by hand. Here the same next-token loss that trained your table writes them instead.</p>
-  <p class="insight"><b>What this page shows</b>The text supplies the correct next token and nothing else. No one labels where to look. Blame flows from the forecast, back through the blend, into the scores, and the head learns where to look as a side effect of being less surprised. What it stores is a procedure for reading the ticket, and the facts stay in the ticket.</p>
+  <p class="insight"><b>What this page shows</b>The text supplies the correct next token and nothing else. No one labels where to look. Blame flows from the forecast, back through the mix, into the scores, and the head learns where to look as a side effect of being less surprised. What it stores is a procedure for reading the ticket, and the facts stay in the ticket.</p>
   <section class="step">
     <h2><span class="step-no">Step 1</span>One wrong guess, one nudge, by hand</h2>
-    <p class="explain">The smallest head there is: <b>one dial</b>. Two earlier positions hold a topping each. The dial is how much more the asking position scores the first one than the second. The blend of what it hears becomes its forecast. Everything starts even.</p>
+    <p class="explain">The smallest head there is: <b>one dial</b>. Two earlier positions hold a topping each. The dial is how much more the asking position scores the first one than the second. The mix of what it hears becomes its forecast. Everything starts even.</p>
     <div class="chips" id="handTable"></div>
     <div class="controls">
       <button type="button" class="btn primary" id="handStep">Take one step</button>
@@ -609,7 +609,7 @@ function allTickets(options) {
 let handDial, handTruth = 'first', handRows;
 function handState(dial) {
   const lookFirst = 1 / (1 + Math.exp(-dial));                 // softmax over two scores whose gap is the dial
-  const forecastGap = lookFirst - (1 - lookFirst);              // the blend: one slot per topping
+  const forecastGap = lookFirst - (1 - lookFirst);              // the mix: one slot per topping
   const chanceFirst = 1 / (1 + Math.exp(-forecastGap));         // softmax over the two toppings
   return { lookFirst, chanceFirst };
 }
@@ -630,7 +630,7 @@ function paintHand() {
   drawBars(find('#handLook'), [{ name: 'position 1 (pineapple)', value: now.lookFirst }, { name: 'position 3 (pepperoni)', value: 1 - now.lookFirst }]);
   drawBars(find('#handForecast'), [{ name: 'pineapple', value: now.chanceFirst, star: handTruth === 'first', tone: 'second' }, { name: 'pepperoni', value: 1 - now.chanceFirst, star: handTruth === 'second', tone: 'second' }]);
   find('#handChain').replaceChildren(`Surprise at ${truthName}: ${show(now.loss, 4)}. Blame on the dial = `, make('b', { text: `${show(now.lossPerForecastGap)} × ${now.forecastGapPerLook} × ${show(now.lookPerDial)} = ${show(now.blame)}` }),
-    ' (forecast minus answer sheet, times how the blend follows the look, times how the look follows the dial). ', `One step would move the dial to ${show(handDial - now.blame)}. Nobody said “look at position ${handTruth === 'first' ? 1 : 3}”: only “the next token was ${truthName}”.`);
+    ' (forecast minus answer sheet, times how the mix follows the look, times how the look follows the dial). ', `One step would move the dial to ${show(handDial - now.blame)}. Nobody said “look at position ${handTruth === 'first' ? 1 : 3}”: only “the next token was ${truthName}”.`);
   find('#handTrace').replaceChildren(make('tr', {}, ...['step', 'the dial', 'look at position 1', `chance of ${truthName}`, 'loss'].map((name) => make('th', { text: name }))),
     ...handRows.slice(-8).map((row) => make('tr', {}, make('td', { text: String(row.step) }), make('td', { text: show(row.dial) }), make('td', { text: percent(row.look) }), make('td', { text: percent(row.chance) }), make('td', { text: show(row.loss, 4) }))));
 }

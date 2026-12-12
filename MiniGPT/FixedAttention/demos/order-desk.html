@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Order Desk | Project Strata</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#f4f3ef, #0d1117);
+    --card: light-dark(#fff, #161b22);
+    --ink: light-dark(#1a2738, #e6edf3);
+    --muted: light-dark(#526174, #b2bece);
+    --line: light-dark(#d7dcdF, #394553);
+    --blue: light-dark(#1558bd, #81bbff);
+    --tint: light-dark(#e8f1ff, #152c4b);
+    --gold: light-dark(#975000, #ffbf60);
+    --red: light-dark(#af323b, #ff9198);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; color: var(--ink); background: var(--paper); font: 1.04rem/1.45 system-ui, sans-serif; }
+  main { max-width: 1200px; margin: auto; padding: 22px clamp(12px, 3vw, 36px) 60px; }
+  header, .controls, .group, .result, .grade, .chances {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  header, .controls, .result { justify-content: space-between; }
+  h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); letter-spacing: -.045em; line-height: 1.1; margin: 0; }
+  .eyebrow, .label { font: bold .8rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  .eyebrow { color: var(--blue); margin-bottom: 6px; }
+  .label, .muted { color: var(--muted); }
+  p { margin: 10px 0; }
+  .intro { margin: 12px 0 18px; }
+  button, summary { cursor: pointer; font: 650 .96rem/1.3 system-ui, sans-serif; color: var(--ink); }
+  button { background: var(--card); border: 1px solid var(--line); border-radius: 7px; padding: 9px 13px; }
+  button:hover { border-color: var(--blue); }
+  button[aria-pressed=true], #grade { color: var(--card); background: var(--blue); border-color: var(--blue); }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .group { gap: 6px; }
+  .group .label { margin-right: 3px; }
+  .sheet, details { border-radius: 12px; background: var(--card); border: 1px solid var(--line); margin-top: 14px; }
+  .prompt, .result, .note, summary, .inside { padding: 14px clamp(12px, 1.7vw, 22px); }
+  .prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  #rule { flex: 1 1 300px; font-size: .97rem; }
+  #records { width: 100%; border-spacing: 0; text-align: center; }
+  #records th, #records td { border-top: 1px solid var(--line); padding: 12px 8px; }
+  #records thead { font-size: .9rem; color: var(--muted); }
+  #records thead th { padding-block: 8px; }
+  #records th:first-child { text-align: left; padding-left: clamp(12px, 1.7vw, 22px); }
+  #records tbody th { font-size: 1rem; }
+  #records td, code, output { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  #records td { white-space: nowrap; }
+  .query { background: var(--tint); }
+  .number { color: var(--muted); font: bold .9rem var(--mono); margin-right: 10px; }
+  .query .number { color: var(--blue); }
+  .masked, .masked .weight, .masked .pineapple, .masked .pepperoni { background: var(--paper); color: var(--muted); }
+  .weight { color: var(--blue); font-weight: 750; }
+  .share { display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .track { height: 13px; background: var(--line); border-radius: 3px; width: clamp(78px, 11vw, 146px); }
+  .fill { display: block; height: 100%; border-radius: 3px; background: var(--blue); }
+  .pineapple { color: var(--gold); font-weight: 700; }
+  .pepperoni { color: var(--red); font-weight: 700; }
+  .result { border-top: 2px solid var(--line); }
+  .result p { margin: 3px 0 0; font-size: .95rem; }
+  output { font-size: clamp(1.33rem, 2.5vw, 1.9rem); font-weight: 700; }
+  .note { margin: 0; border-top: 1px solid var(--line); color: var(--muted); }
+  .note strong { color: var(--ink); }
+  summary { color: var(--blue); }
+  .inside { border-top: 1px solid var(--line); }
+  .inside p:first-child { margin-top: 0; }
+  .inside p:last-child { margin-bottom: 0; }
+  .inside code { overflow-wrap: anywhere; }
+  .math { display: grid; grid-template-columns: 170px auto; gap: 6px 12px; margin: 12px 0; }
+  .math span { color: var(--muted); }
+  .chances { gap: 10px 36px; font-size: 1.15rem; margin: 12px 0 16px; }
+  .grade { gap: 8px 16px; }
+  .grade span { flex: 1 1 290px; }
+  .small { color: var(--muted); font-size: .91rem; }
+  @media (max-width: 960px) {
+    #records, #records tbody, #records th, #records td { display: block; }
+    #records thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+    #records tr { display: grid; grid-template-columns: 1fr 1fr 1.8fr; gap: 6px 15px; align-items: center; padding: 10px 12px; border-top: 1px solid var(--line); }
+    #records th, #records td, #records th:first-child { border: 0; padding: 0; text-align: left; }
+    #records th { grid-column: 1 / -1; }
+    #records td::before { content: attr(data-label); color: var(--muted); display: block; font: 550 .8rem/1.6 system-ui, sans-serif; }
+    #records .weight { grid-column: 1; grid-row: 3; }
+    #records .value { grid-column: 2; grid-row: 3; }
+    #records .part { grid-column: 3; grid-row: 3; }
+    #records .op { display: none; }
+    .share { flex-direction: column-reverse; gap: 3px; align-items: start; }
+    .track { height: 6px; width: 100%; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: .96rem; }
+    button { padding: 8px 10px; font-size: .9rem; }
+    .group .label { width: 100%; }
+    #records tr { font-size: clamp(.78rem, 3.45vw, .96rem); gap: 4px 6px; }
+    .math { grid-template-columns: 1fr; gap: 3px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">Project Strata &nbsp; / &nbsp; 03</div>
+      <h1>The Order Desk</h1>
+    </div>
+    <button id="reset">Reset</button>
+  </header>
+  <p class="intro">Each position holds a whole handwritten record. The tag identifies the order. The value carries the topping. What will change if you swap just the toppings?</p>
+  <div class="controls">
+    <div class="group" role="group" aria-label="Question on the last record">
+      <button id="askA" data-ask="A">Ask A</button>
+      <button id="askB" data-ask="B">Ask B</button>
+      <button id="swap">Swap toppings</button>
+    </div>
+    <div class="group" role="group" aria-label="Scoring rule">
+      <button id="equal" data-mode="equal">Equal scores</button>
+      <button id="match" data-mode="match">Matching tags (+4)</button>
+      <button id="dot" data-mode="dot">Dot product</button>
+    </div>
+  </div>
+  <section class="sheet" aria-label="Attention at the selected position">
+    <div class="prompt">
+      <div class="group" role="group" aria-label="Choose the position that reads">
+        <span class="label">Read from</span>
+        <button id="row0" data-row="0">Row 0</button>
+        <button id="row1" data-row="1">Row 1</button>
+        <button id="row2" data-row="2">Row 2</button>
+      </div>
+      <div id="rule"></div>
+    </div>
+    <table id="records" aria-label="One row of attention, shown one source at a time">
+      <thead>
+        <tr>
+          <th scope="col">Source record</th><th scope="col">Tag</th><th scope="col">Score</th>
+          <th scope="col">Attention weight</th><th scope="col" class="op">×</th>
+          <th scope="col">Value</th><th scope="col" class="op">=</th><th scope="col">Contribution</th>
+        </tr>
+      </thead>
+      <tbody id="sources"></tbody>
+    </table>
+    <div class="result" aria-live="polite">
+      <div>
+        <strong id="resultLabel"></strong>
+        <p>Add each column separately. The slots are <span class="pineapple">pineapple</span> and <span class="pepperoni">pepperoni</span>.</p>
+      </div>
+      <output id="blend"></output>
+    </div>
+    <p id="note" class="note"></p>
+  </section>
+  <details id="work">
+    <summary>Show the calculation</summary>
+    <div class="inside">
+      <p id="comparison"></p>
+      <p id="mask"></p>
+      <p>To turn scores into shares, subtract the highest score, apply <code>Math.exp</code> to each result and divide by their sum. This is <strong>softmax</strong>.</p>
+      <div class="math" id="math"></div>
+      <p id="sum"></p>
+      <p class="small">The display rounds numbers. All calculations use the original values.</p>
+    </div>
+  </details>
+  <details id="forecast">
+    <summary>Forecast the next topping</summary>
+    <div class="inside">
+      <p>This extra step treats the two numbers in the blend as scores for two possible next tokens. A second softmax divides 100% between the toppings. The first softmax divided 100% among positions.</p>
+      <div class="chances">
+        <span class="pineapple">Pineapple &nbsp;<code id="p0"></code></span>
+        <span class="pepperoni">Pepperoni &nbsp;<code id="p1"></code></span>
+      </div>
+      <div class="grade">
+        <button id="grade">Grade the forecast</button>
+        <span id="feedback" role="status"></span>
+      </div>
+    </div>
+  </details>
+  <p id="returnHint" class="small" hidden>Choose Row 2 to forecast the next topping.</p>
+</main>
+
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const tags = { A: [1, 0], B: [0, 1] };
+  const toppings = ['pineapple', 'pepperoni'];
+  const initial = { asked: 'A', swapped: false, row: 2, mode: 'match' };
+  let state = { ...initial };
+
+  function records() {
+    const first = state.swapped ? 1 : 0;
+    return [
+      { label: 'A ordered ' + toppings[first], tag: tags.A, value: [1 - first, first] },
+      { label: 'B ordered ' + toppings[1 - first], tag: tags.B, value: [first, 1 - first] },
+      { label: 'Ask ' + state.asked, tag: tags[state.asked], value: [0, 0] }
+    ];
+  }
+
+  function score(query, key, mode) {
+    if (mode === 'equal') return 0;
+    if (mode === 'match') return query.every((n, i) => n === key[i]) ? 4 : 0;
+    return (query[0] * key[0] + query[1] * key[1]) / Math.sqrt(2);
+  }
+
+  function softmax(scores) {
+    const maximum = Math.max(...scores);
+    const raised = scores.map(x => Math.exp(x - maximum));
+    const total = raised.reduce((sum, x) => sum + x, 0);
+    return { maximum, raised, total, weights: raised.map(x => x / total) };
+  }
+
+  function read(cards, row, mode) {
+    // Include the selected record itself. Future records never enter softmax.
+    const visible = cards.slice(0, row + 1);
+    const scores = visible.map(card => score(cards[row].tag, card.tag, mode));
+    const shares = softmax(scores);
+    const weights = cards.map((_, i) => i <= row ? shares.weights[i] : 0);
+    const parts = cards.map((card, i) => card.value.map(x => x * weights[i]));
+    const blend = [0, 1].map(slot => parts.reduce((sum, part) => sum + part[slot], 0));
+    return { scores, shares, weights, parts, blend };
+  }
+
+  const fmt = (x, digits = 4) => x.toFixed(digits);
+  const vector = values => '[' + values.join(', ') + ']';
+  const numbers = values => vector(values.map(x => fmt(x, 6)));
+  const slots = (values, digits) => vector(values.map((v, i) =>
+    '<span class="' + toppings[i] + '">' + fmt(v, digits) + '</span>'));
+
+  function showCalculation(cards, result) {
+    const { row, mode } = state;
+    const { scores, shares, parts, blend } = result;
+    const query = cards[row].tag;
+    const tagText = 'The selected tag ' + vector(query) + ' is the query. Each visible tag is a key. ';
+    const comparisons = scores.map((s, i) => {
+      const key = cards[i].tag;
+      return '(' + query[0] + ' × ' + key[0] + ' + ' + query[1] + ' × ' + key[1] + ') ÷ √2 = ' + fmt(s);
+    });
+    byId('comparison').textContent = tagText + ({
+      equal: 'Every key gets a score of 0.',
+      match: 'Each identical key scores 4, including the selected record’s own key. Every other visible key scores 0.',
+      dot: 'Multiply matching slots, add, then divide by the square root of the tag width. ' + comparisons.join('  •  ')
+    })[mode];
+    byId('mask').textContent = (row === 0 ? 'Row 0 can only read itself.' : 'Row ' + row + ' can read positions 0 through ' + row + '.') +
+      ' The causal mask excludes all later records before the shares are calculated.';
+    const lines = [
+      ['Positions', vector(scores.map((_, i) => i))],
+      ['Scores', numbers(scores)],
+      ['Subtract ' + fmt(shares.maximum), numbers(scores.map(s => s - shares.maximum))],
+      ['Apply Math.exp', numbers(shares.raised)],
+      ['Divide by ' + fmt(shares.total), numbers(shares.weights)]
+    ];
+    byId('math').innerHTML = lines.map(([label, values]) =>
+      '<span>' + label + '</span><code>' + values + '</code>').join('');
+    byId('sum').innerHTML = 'Weight × value for each visible source, added together<br><code>' +
+      parts.slice(0, row + 1).map(numbers).join(' + ') + ' ≈ ' + numbers(blend) + '</code>';
+  }
+
+  function paint() {
+    const { row, asked, mode } = state;
+    for (const btn of document.querySelectorAll('[data-row]')) btn.setAttribute('aria-pressed', +btn.dataset.row === row);
+    for (const btn of document.querySelectorAll('[data-ask]')) btn.setAttribute('aria-pressed', btn.dataset.ask === asked);
+    for (const btn of document.querySelectorAll('[data-mode]')) btn.setAttribute('aria-pressed', btn.dataset.mode === mode);
+    const cards = records(), result = read(cards, row, mode);
+    const { scores, weights, parts, blend } = result;
+    byId('rule').textContent = ({
+      equal: 'Every visible record scores 0. Each gets an equal share.',
+      match: 'Tag ' + (row === 2 ? asked : 'AB'[row]) + ' scores 4, including this row itself. Other visible tags score 0.',
+      dot: 'Multiply the two tags slot by slot, add the products and divide by √2.'
+    })[mode];
+    byId('sources').innerHTML = cards.map((card, i) => {
+      const blocked = i > row;
+      const scoreText = blocked ? 'Masked' : (mode === 'dot' ? fmt(scores[i]) : scores[i]);
+      return '<tr class="' + (blocked ? 'masked' : (i === row ? 'query' : '')) + '">' +
+        '<th scope="row"><span class="number">' + i + '</span> ' + card.label + '</th>' +
+        '<td data-label="Tag">' + vector(card.tag) + '</td>' +
+        '<td data-label="Score">' + scoreText + '</td>' +
+        '<td data-label="Weight" class="weight"><div class="share">' +
+        '<div class="track" aria-hidden="true"><span class="fill" style="width:' + (100 * weights[i]) + '%"></span></div>' +
+        fmt(weights[i]) + '</div></td>' +
+        '<td class="op">×</td><td class="value" data-label="× Value">' + slots(card.value, 0) + '</td>' +
+        '<td class="op">=</td><td class="part" data-label="= Contribution">' + slots(parts[i], 4) + '</td></tr>';
+    }).join('');
+    byId('resultLabel').textContent = 'Blend at row ' + row;
+    byId('blend').innerHTML = slots(blend, 4);
+    byId('note').innerHTML = row < 2
+      ? '<strong>Switch between Ask A and Ask B.</strong> The question is in the future. Its weight is exactly zero here.'
+      : '<strong>Why does the question contribute zero?</strong> It gets a weight of ' + fmt(weights[2]) +
+        ', but it carries no topping. Multiplying by [0, 0] gives [0, 0].';
+    showCalculation(cards, result);
+    byId('forecast').hidden = row !== 2;
+    byId('returnHint').hidden = row === 2;
+    byId('feedback').textContent = '';
+    if (row === 2) {
+      const chance = softmax(blend).weights;
+      chance.forEach((p,i) => { byId('p' + i).textContent = fmt(p * 100, 2) + '%'; });
+    }
+  }
+
+  byId('grade').addEventListener('click', () => {
+    if (state.row !== 2) return;
+    const cards = records();
+    const forecast = softmax(read(cards, 2, state.mode).blend).weights;
+    // Only grading consults the recorded answer.
+    const target = cards[state.asked === 'A' ? 0 : 1].value.indexOf(1);
+    const p = forecast[target];
+    byId('feedback').textContent = 'Order ' + state.asked + ' had ' + toppings[target] +
+      '. The forecast gave it ' + fmt(p * 100, 2) + '%.' +
+      (p === 0.5 ? ' The two toppings tied.' : '') + ' Loss = −ln(' + fmt(p, 5) + ') ≈ ' + fmt(-Math.log(p)) + '.';
+  });
+  byId('reset').addEventListener('click', () => {
+    state = { ...initial };
+    byId('work').open = byId('forecast').open = false;
+    paint();
+  });
+  byId('swap').addEventListener('click', () => { state.swapped = !state.swapped; paint(); });
+  for (const btn of document.querySelectorAll('[data-row], [data-mode], [data-ask]')) {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.row) state.row = +btn.dataset.row;
+      if (btn.dataset.ask) state.asked = btn.dataset.ask;
+      if (btn.dataset.mode) state.mode = btn.dataset.mode;
+      paint();
+    });
+  }
+  paint();
+</script>
+</body>
+</html>

@@ -240,7 +240,7 @@ for (int unit = 0; unit < layerWeights.length; unit++) {
 }
 ```
 
-This is `weighAndAdd` (TODO 3), and its inner loop should look familiar: multiply matching slots, total them, the **dot product** from Chapter 3, now weighing an input row against a unit's weight row instead of two stat cards. The whole practice network becomes three calls. The first uses the table above. The third uses the same kind of table for the two output units: weight rows `[2, -1]` and `[1, 1]`, biases `[0, 2]`:
+This is `weighAndAdd` (TODO 3), and its inner loop should look familiar: multiply matching slots, total them, the **dot product** from Chapter 3, now weighing an input row against a unit's weight row instead of a query against a key. The whole practice network becomes three calls. The first uses the table above. The third uses the same kind of table for the two output units: weight rows `[2, -1]` and `[1, 1]`, biases `[0, 2]`:
 
 ```text
 weighAndAdd([1, 2], [[1, -2], [3, 1]], [1, -1])  =  [-2, 4]
@@ -288,7 +288,7 @@ Every term below is used on Day 2. Each one is explained again where it first co
 | Term | Definition | Picture to hold |
 |---|---|---|
 | Representation | The numbers a machine uses internally to stand for an input. | What the machine writes on its scratch paper |
-| Feature | Chapter 3's word, unchanged: one numerical property of an item. | One slot on a stat card |
+| Feature | Chapter 3's word, unchanged: one numerical property of an item. | One slot on a stat card: a short card of numbers, like Chapter 3's four-feature cards |
 | Embedding | The standard name for a *learned* stat card: a vector of features adjusted during training. | A stat card the machine filled in itself |
 | Embedding table | One embedding per token, stacked. This page calls it **the binder**. | A binder of stat cards, one page per token |
 | Look-up | Fetching a token's card from the binder by its token number. | Opening the binder to page 2 |
@@ -347,7 +347,7 @@ the binder (statCards):
 context [1, 0, 1] fetches:  card 1, card 0, card 1
 ```
 
-Chapter 3's stat cards had slots you named yourself: `[topping, sweet, savory, laundry]`. These cards have **no named slots**. Each slot holds whatever value made forecasts better during offline training; slot 0 does not "mean" anything you could put into English. That is what *learned features* are. The standard name for a learned stat card is an **embedding**, and the whole binder is an **embedding table**. A card is also the token's **representation**: the numbers the machine uses internally to stand for it.
+Chapter 3's four-feature cards had slots a person named: `[topping, sweet, savory, laundry]`. These cards have **no named slots**. Each slot holds whatever value made forecasts better during offline training; slot 0 does not "mean" anything you could put into English. That is what *learned features* are. The standard name for a learned stat card is an **embedding**, and the whole binder is an **embedding table**. A card is also the token's **representation**: the numbers the machine uses internally to stand for it.
 
 One question you must be able to answer cold: **why is look-up not multiplication?** Token 2 does not mean "two of something": it means *page 2 of the binder*. If the machine instead multiplied the token number by some vector, then pepperoni's representation would be forced to be exactly twice pineapple's, and pizza's (token 0) would be forced to be all zeros forever. The token number never enters any arithmetic. It is an address, and look-up is a fetch.
 
@@ -810,7 +810,7 @@ More traps worth defusing now:
 | "The network multiplies by the token number." | The token number is an address. Card 2 is *fetched*, never computed: otherwise pepperoni would be forced to be twice pineapple, and pizza all zeros. |
 | "ReLU throws information away, so it must hurt." | Silencing is the mechanism: which units wake depends on the input, which is exactly what a gateless stack cannot do: it collapses into one weighted sum. |
 | "`forecast` slowly changes the network as it runs." | The forward pass is pure reading. A hundred forecasts leave the model bit-for-bit identical: the Tester proves it. |
-| "The hidden slots mean things, like Chapter 3's `[topping, sweet, savory]`." | Chapter 3's slots were named by you. These were learned; they mean whatever made the loss fall, and nothing nameable. |
+| "The hidden slots mean things, like Chapter 3's `[topping, sweet, savory]`." | Chapter 3's slots were named by a person. These were learned; they mean whatever made the loss fall, and nothing nameable. |
 | "More parameters means better forecasts." | 49 lost to Chapter 4's 9 this week. Parameters are capacity; only *training* converts capacity into skill, and this chapter's training is frozen. |
 | "The scratch rows (joined row, hidden sums, scores) are parameters too." | Parameters are the numbers training may change: the five frozen arrays. Scratch rows are created per forecast and discarded. |
 | "The loss will nudge the weights, like last week." | Not this week. The grade is computed and nothing happens: the slope machinery for this machine does not exist until Chapter 6. |

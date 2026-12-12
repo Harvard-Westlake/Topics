@@ -268,7 +268,7 @@ Can a logit be $-3.8$? Can a probability? Can a loss?
 
 <div class="exercise-body-text">
 
-From Chapter 3 you already know softmax of `[2, 1, 0]` is `[0.6652, 0.2447, 0.0900]`. If the target is index 2, what is the loss?
+Chapter 3's starter checked that softmax of `[2, 1, 0]` is `[0.6652, 0.2447, 0.0900]`. If the target is index 2, what is the loss?
 
 </div>
 

@@ -160,6 +160,7 @@
     border: 1px solid var(--line); border-radius: 6px;
     background: var(--card); color: var(--ink);
   }
+  .query-grid[hidden] { display: none; }
   .query-grid { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 8px 0 12px; }
   .query-grid label { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
   .query-grid input {
@@ -185,16 +186,13 @@
 <body>
 <main>
   <h1>The Classmate Matrix</h1>
-  <p class="subtitle">Your self-rankings are a feature vector. The class roster is a stack of keys.
-  One dot product per pair, softmax per row — and the class becomes an attention matrix.</p>
-  <p class="privacy">Everything typed here stays in this browser tab — nothing is uploaded or saved.
-  A nickname or invented persona works exactly as well as a real one.</p>
+  <p class="subtitle">Extra example with a fictional roster. Each student’s ratings act as both query and key.
+  Rank a few qualities, then see how each row divides its attention across the roster.</p>
+  <p class="privacy">Use the invented names and ratings below. This demo runs entirely in your browser.</p>
 
   <section class="step">
-    <h2><span class="step-no">Step 1</span>The roster — one stat card per student</h2>
-    <p class="explain">Rank each quality 0&ndash;10. Before scoring, every ranking is divided by 10 so
-    features live between 0 and 1 — that keeps the dot products in a range softmax can spread
-    sensibly, whatever <code>d</code> is.</p>
+    <h2><span class="step-no">Step 1</span>One stat card per student</h2>
+    <p class="explain">Rank each quality from 0 to 10. The demo divides every ranking by 10 to put it between 0 and 1.</p>
     <div class="controls">
       <button type="button" class="small-btn" id="addStudent">+ student</button>
       <button type="button" class="small-btn" id="addQuality">+ quality</button>
@@ -203,7 +201,7 @@
     <details class="paste">
       <summary>paste a roster (CSV or tab-separated)</summary>
       <p class="explain">First line may be a header starting with <code>name</code> followed by the
-      quality names. Every other line: <code>name, 4, 7, 2, &hellip;</code></p>
+      quality names. For each student use <code>name, 4, 7, 2, &hellip;</code></p>
       <textarea id="pasteBox" spellcheck="false" aria-label="Roster CSV"></textarea>
       <button type="button" class="small-btn" id="importBtn">Import</button>
       <button type="button" class="small-btn" id="exportBtn">Fill with current roster (to copy out)</button>
@@ -212,14 +210,13 @@
 
   <section class="step">
     <h2><span class="step-no">Step 2</span>The class attention matrix</h2>
-    <p class="explain">Cell (row <em>i</em>, column <em>j</em>) is how much of student <em>i</em>'s
-    attention lands on student <em>j</em>: <code>score = (q &middot; k) / &radic;d</code> over the
-    normalized features, then softmax across each row. Darker cell, bigger share. Every row sums
-    to 1. Cell shade is scaled within each row so the classmate with the biggest share stands out: the printed
-    number is the true weight. Hover a cell for the raw score.</p>
+    <p class="explain">Read across Avery’s row to see how much weight each student receives. The score is the dot product
+    of two rating lists divided by the square root of the number of qualities. Softmax turns these scores
+    into shares that sum to 1 before rounding. Each row has its own color scale. If both options below are on,
+    row 0 has nobody left to read, so the demo skips that row.</p>
     <div class="controls">
-      <label><input type="checkbox" id="causalBox"> causal mask (roster order — a student may only attend to themselves and earlier rows)</label>
-      <label><input type="checkbox" id="selfBox"> hide self-matches (everyone matches themselves perfectly; hide it to see who else the math finds)</label>
+      <label><input type="checkbox" id="causalBox"> Causal mask (keep the current and earlier rows)</label>
+      <label><input type="checkbox" id="selfBox"> Extra experiment (also exclude each row’s own card)</label>
     </div>
     <div class="scroll" id="heatWrap"></div>
   </section>
@@ -236,9 +233,7 @@
     <div id="spotBars"></div>
   </section>
 
-  <p class="footnote">A dark cell between two students is a statement about a handful of
-  self-reported numbers — not about friendship, compatibility, or worth. That is the same reason a
-  large attention weight is never a complete explanation of a model's decision.</p>
+  <p class="footnote">These weights describe the ratings you picked. They say nothing about friendship, compatibility or worth.</p>
 </main>
 
 <script>
@@ -284,18 +279,22 @@
     return { weights, scores };
   }
 
+  // Keep pasted names and qualities as plain text when rendering the tables.
+  const escaped = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
   function renderRoster() {
     const qHead = qualities.map((q, k) =>
-      `<th><input value="${q}" data-q="${k}" aria-label="Quality ${k}">
-       <button type="button" class="del" data-delq="${k}" title="remove quality" aria-label="Remove ${q}">&times;</button></th>`).join("");
+      `<th><input value="${escaped(q)}" data-q="${k}" aria-label="Quality ${k}">
+       <button type="button" class="del" data-delq="${k}" title="remove quality" aria-label="Remove ${escaped(q)}">&times;</button></th>`).join("");
     const rows = students.map((st, i) => {
       const cells = st.vals.map((v, k) =>
-        `<td><input class="val" type="number" min="0" max="10" step="1" value="${v}" data-s="${i}" data-q="${k}" aria-label="${st.name}, quality ${k}"></td>`).join("");
+        `<td><input class="val" type="number" min="0" max="10" step="1" value="${v}" data-s="${i}" data-q="${k}" aria-label="${escaped(st.name)}, quality ${k}"></td>`).join("");
       return `<tr>
         <td class="pos">${i}</td>
-        <td><input class="name" value="${st.name}" data-name="${i}" aria-label="Student ${i} name"></td>
+        <td><input class="name" value="${escaped(st.name)}" data-name="${i}" aria-label="Student ${i} name"></td>
         ${cells}
-        <td><button type="button" class="del" data-dels="${i}" title="remove student" aria-label="Remove ${st.name}">&times;</button></td>
+        <td><button type="button" class="del" data-dels="${i}" title="remove student" aria-label="Remove ${escaped(st.name)}">&times;</button></td>
       </tr>`;
     }).join("");
     document.getElementById("rosterWrap").innerHTML = `<table class="roster">
@@ -305,7 +304,7 @@
   }
 
   function renderHeat() {
-    const cols = students.map((st) => `<th class="col">${st.name}</th>`).join("");
+    const cols = students.map((st) => `<th class="col">${escaped(st.name)}</th>`).join("");
     const body = students.map((st, i) => {
       const { weights, scores } = attentionRow(i);
       const present = weights.filter((w) => w !== null);
@@ -314,16 +313,16 @@
       const cells = students.map((other, j) => {
         const w = weights[j];
         if (w === null) {
-          return `<td class="masked" title="${st.name} &larr; ${other.name}: masked">&mdash;</td>`;
+          return `<td class="masked" title="${escaped(st.name)} &larr; ${escaped(other.name)} (masked)">×</td>`;
         }
         const rel = rowMax === rowMin ? 0.5 : (w - rowMin) / (rowMax - rowMin);
         const pct = Math.round(10 + rel * 90);
         const cls = pct > 62 ? "hi" : "";
         return `<td class="${cls}"
           style="background:color-mix(in srgb, var(--accent) ${pct}%, var(--card))"
-          title="${st.name} &larr; ${other.name}: score ${fmt(scores[j])}, weight ${fmt(w)}">${fmt(w)}</td>`;
+          title="${escaped(st.name)} &larr; ${escaped(other.name)} | score ${fmt(scores[j])}, weight ${fmt(w)}">${fmt(w)}</td>`;
       }).join("");
-      return `<tr><th class="row">${i} ${st.name}</th>${cells}</tr>`;
+      return `<tr><th class="row">${i} ${escaped(st.name)}</th>${cells}</tr>`;
     }).join("");
     document.getElementById("heatWrap").innerHTML = `<table class="heat">
       <thead><tr><th></th>${cols}</tr></thead><tbody>${body}</tbody></table>`;
@@ -332,7 +331,7 @@
   function renderSpotlight() {
     const pick = document.getElementById("studentPick");
     pick.innerHTML = students.map((st, i) =>
-      `<option value="${i}" ${i === spot.index ? "selected" : ""}>${st.name} (pos ${i})</option>`).join("");
+      `<option value="${i}" ${i === spot.index ? "selected" : ""}>${escaped(st.name)} (pos ${i})</option>`).join("");
     pick.hidden = spot.mode !== "student";
     document.getElementById("queryGrid").hidden = spot.mode !== "custom";
 
@@ -340,29 +339,30 @@
     if (spot.mode === "student") {
       const i = Math.min(spot.index, students.length - 1);
       ({ weights, scores } = attentionRow(i));
-      explain = `${students[i].name}'s own stat card is the query — this is row ${i} of the matrix above, one bar per classmate.`;
+      explain = `${students[i].name}'s own stat card is the query. This is row ${i} of the matrix above, one bar per classmate.`;
     } else {
       if (!spot.custom || spot.custom.length !== qualities.length) {
         spot.custom = qualities.map(() => 5);
       }
       document.getElementById("queryGrid").innerHTML = qualities.map((q, k) =>
-        `<label>${q}<input type="number" min="0" max="10" step="1" value="${spot.custom[k]}" data-cq="${k}"></label>`).join("");
+        `<label>${escaped(q)}<input type="number" min="0" max="10" step="1" value="${spot.custom[k]}" data-cq="${k}"></label>`).join("");
       scores = students.map((st) => score(spot.custom, st.vals));
       weights = softmax(scores);
-      explain = "The query is not anyone's card — it is a request you wrote. The keys are still the roster. This is retrieval: describe what you are looking for and see whom the spotlight lands on.";
+      explain = "Your custom request is the query. It compares against the whole roster, so the two row filters above do not apply.";
     }
+    if (weights.every(w => w === null)) explain += " All sources are masked. Choose another row or change a filter.";
     document.getElementById("spotExplain").textContent = explain;
 
     const best = Math.max(...weights.filter((w) => w !== null));
     document.getElementById("spotBars").innerHTML = students.map((st, j) => {
       const w = weights[j];
       if (w === null) {
-        return `<div class="bar-row"><span class="bar-label">${st.name}</span>
+        return `<div class="bar-row"><span class="bar-label">${escaped(st.name)}</span>
           <div class="bar-track"></div><span class="bar-val">masked</span></div>`;
       }
       const val = w === best ? `<b>${fmt(w)}</b>` : fmt(w);
       return `<div class="bar-row">
-        <span class="bar-label">${st.name}</span>
+        <span class="bar-label">${escaped(st.name)}</span>
         <div class="bar-track"><div class="bar-fill" style="width:${(w * 100).toFixed(1)}%"></div></div>
         <span class="bar-val">score ${scores[j] === null ? "&mdash;" : fmt(scores[j])} &rarr; ${val}</span>
       </div>`;

@@ -47,9 +47,9 @@ the history reads:  pineapple pizza pineapple pizza pepperoni pizza ...
 as tokens:          1, 0, 1, 0, 2, 0, ...
 ```
 
-Three ground rules, mirroring Chapter 3's:
+Three ground rules, like the ones Chapter 3 set for its order desk:
 
-1. **The corpus is back.** Chapter 3 deliberately had no training data: you wrote every number by hand. This week training data returns: a **training history** (122 tokens) and a **validation history** (42 tokens), provided in the starter fixtures. Chapter 2's boundary rule is still law: validation data is scored, never trained on.
+1. **The corpus is back.** Chapter 3 deliberately had no training data: a person supplied the slips and wrote the rules. This week training data returns: a **training history** (122 tokens) and a **validation history** (42 tokens), provided in the starter fixtures. Chapter 2's boundary rule is still law: validation data is scored, never trained on.
 2. **Nothing is written by hand this week.** The table starts as small random numbers (junk) and from that moment on, only the training loop touches it. Your job is to build the loop, not the numbers.
 3. **This is training, not generation.** The sampler stays off. Training reads a transition that *already happened* in the history, measures how surprised the model was, and nudges. Nothing is being predicted into existence. (After training, the finished table could be handed straight to Chapter 2's sampler, but that is a different activity, on a different day.)
 
@@ -169,7 +169,7 @@ The dial, for intuition:
 | 0.10 | 2.303 | Badly surprised |
 | 0.01 | 4.605 | Arrogantly wrong |
 
-One quiet gift of the architecture: Chapter 2 needed **smoothing** to dodge $-\ln(0) = \infty$. This table cannot produce that disaster at all, because softmax never outputs an exact zero: the same fact you proved about attention weights in Chapter 3. The loss is always finite.
+One quiet gift of the architecture: Chapter 2 needed **smoothing** to dodge $-\ln(0) = \infty$. This table cannot produce that disaster at all, because softmax never outputs an exact zero: the same fact you saw in Chapter 3, where a visible slip that scored 0 still got a weight of 0.0091. The loss is always finite.
 
 **Worksheet:** to see if you understand the loss, do [questions 4.9 to 4.14](WORKSHEET.md).
 

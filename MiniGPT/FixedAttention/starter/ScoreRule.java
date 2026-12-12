@@ -1,10 +1,7 @@
-// PROVIDED — the contract every hand-written relevance rule follows.
-//
-// A "card" here is one stat card from the lesson: a feature vector holding
-// one double per slot. queryCard belongs to the current (asking) position;
-// keyCard to a permitted earlier position being scored. The positions are
-// supplied as well so a rule can also use order and distance. A score may
-// be any real number — softmax handles the rest.
+// A rule gives one score to a source that the reader is allowed to see.
+// The reader supplies the query card. The source supplies the key card.
+// Both positions start at zero. A reader can be its own source.
+@FunctionalInterface
 public interface ScoreRule {
     double score(double[] queryCard, double[] keyCard,
                  int queryPosition, int keyPosition);
