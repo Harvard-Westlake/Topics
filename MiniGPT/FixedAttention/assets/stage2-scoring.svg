@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 380" width="840" height="380" role="img">
+  <title>Stage 2: the asking card scores the cards already on the table</title>
+  <rect width="840" height="380" fill="#0d1117" rx="8"/>
+  <text x="135.0" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 0</text>
+  <rect x="60" y="150" width="150" height="92" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="135.0" y="187.12" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
+  <line x1="70" y1="200.6" x2="200" y2="200.6" stroke="#30363d" stroke-width="1"/>
+  <text x="135.0" y="225.60000000000002" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#3fb950" text-anchor="middle" font-weight="bold">carries SWEET</text>
+  <text x="315.0" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 1</text>
+  <rect x="240" y="150" width="150" height="92" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="315.0" y="187.12" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">PEPPERONI</text>
+  <line x1="250" y1="200.6" x2="380" y2="200.6" stroke="#30363d" stroke-width="1"/>
+  <text x="315.0" y="225.60000000000002" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#3fb950" text-anchor="middle" font-weight="bold">carries SAVORY</text>
+  <text x="495.0" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 2</text>
+  <rect x="420" y="150" width="150" height="92" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="2.5"/>
+  <text x="495.0" y="187.12" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
+  <line x1="430" y1="200.6" x2="560" y2="200.6" stroke="#30363d" stroke-width="1"/>
+  <text x="495.0" y="225.60000000000002" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#3fb950" text-anchor="middle" font-weight="bold">carries SWEET</text>
+  <text x="315" y="34" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a371f7" text-anchor="middle" font-weight="bold">The asking card looks BACK and scores the cards already on the table</text>
+  <path d="M 460 120 Q 300 40 135.0 120" fill="none" stroke="#a371f7" stroke-width="2"/>
+  <polygon points="135.0,120.0 140.5,112.9 143.9,120.1" fill="#a371f7"/>
+  <path d="M 482 120 Q 400 88 315.0 120" fill="none" stroke="#a371f7" stroke-width="2"/>
+  <polygon points="315.0,120.0 321.1,113.4 323.9,120.9" fill="#a371f7"/>
+  <path d="M 512 120 C 516 76, 562 76, 548 116" fill="none" stroke="#a371f7" stroke-width="2"/>
+  <polygon points="547.0,120.0 545.5,111.2 553.1,113.5" fill="#a371f7"/>
+  <text x="495.0" y="264" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#a371f7" text-anchor="middle" font-weight="bold">the asking card</text>
+  <rect x="97.78999999999999" y="282" width="74.42" height="24" rx="12" fill="#0d1117" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="135.0" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#f0883e" text-anchor="middle" font-weight="bold">score 4</text>
+  <text x="135.0" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">an earlier card</text>
+  <text x="135.0" y="339" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">with the same face</text>
+  <rect x="277.79" y="282" width="74.42" height="24" rx="12" fill="#0d1117" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="315.0" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#f0883e" text-anchor="middle" font-weight="bold">score 0</text>
+  <text x="315.0" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">an earlier card</text>
+  <text x="315.0" y="339" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">with a different face</text>
+  <rect x="457.79" y="282" width="74.42" height="24" rx="12" fill="#0d1117" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="495.0" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#f0883e" text-anchor="middle" font-weight="bold">score 0</text>
+  <text x="495.0" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">the asking card itself:</text>
+  <text x="495.0" y="339" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">not an earlier card</text>
+  <text x="715" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6e7681" text-anchor="middle" font-weight="normal">position 3</text>
+  <rect x="650" y="150" width="130" height="92" rx="6" fill="#0d1117" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="715" y="190" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6e7681" text-anchor="middle" font-weight="bold">the next card</text>
+  <text x="715" y="212" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#6e7681" text-anchor="middle" font-weight="bold">?</text>
+  <text x="715" y="298" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="bold">not on the table</text>
+  <text x="715" y="316" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="bold">never scored</text>
+  <text x="715" y="339" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#6e7681" text-anchor="middle" font-weight="normal">nothing here predicts it</text>
+</svg>

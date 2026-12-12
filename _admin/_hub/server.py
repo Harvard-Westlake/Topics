@@ -2976,9 +2976,11 @@ def _activity_header(file):
     m = re.match(r"(\d+)-", file)
     num = f" {int(m.group(1))}" if m else ""
     return f'### <font color="#79c0ff">Activity{num}</font>'
-# an embed's opening, old format ("👉 <details>") or current (header line + "<details>")
+# an embed's opening, old format ("👉 <details>") or current (header line + "<details>").
+# A blank line between the header and <details> is tolerated: editors that format
+# Markdown on save insert one, and the next sync writes the header back without it.
 _ACTIVITY_OPEN_RE = re.compile(
-    r'(?:^### <font color="#79c0ff">Activity(?: \d+)?</font>\n|👉 )?<details>', re.MULTILINE)
+    r'(?:^### <font color="#79c0ff">Activity(?: \d+)?</font>\n+|👉 )?<details>', re.MULTILINE)
 
 def _activity_toggle(file, title, body):
     # "Activity" is its own large header; the dropdown right under it is named
@@ -3002,11 +3004,25 @@ def _find_activity_toggle(text, file):
             return m.start(), end
     return None
 
+def _activity_embed_page(topic, path, file):
+    """The lesson page that holds an activity's embedded toggle. Usually the
+    README; a lesson split into day pages (Day1.md, Day2.md, ...) keeps each
+    toggle on the page that teaches its concept, so every .md in the lesson
+    folder is searched. Falls back to the README, where a new toggle goes."""
+    lesson_dir = TOPICS / topic / path
+    readme = lesson_dir / "README.md"
+    pages = [readme] + sorted(f for f in lesson_dir.glob("*.md")
+                              if f.name not in ("README.md", "ASSIGNMENT.md", "WORKSHEET.md"))
+    for page in pages:
+        if page.exists() and _find_activity_toggle(page.read_text(), file):
+            return page
+    return readme
+
 def _sync_activity_toggle(topic, path, file, title, body):
-    """Regenerate (or insert) the README's embedded toggle for one activity.
+    """Regenerate (or insert) the lesson's embedded toggle for one activity.
     The standalone file and the embed are duplicates by convention — this keeps
-    them from drifting. Returns True if the README changed."""
-    rf = TOPICS / topic / path / "README.md"
+    them from drifting. Returns True if a lesson page changed."""
+    rf = _activity_embed_page(topic, path, file)
     if not rf.exists():
         return False
     # the one permitted divergence between the two copies: the activity file
@@ -3037,7 +3053,7 @@ def _sync_activity_toggle(topic, path, file, title, body):
     return False
 
 def _remove_activity_toggle(topic, path, file):
-    rf = TOPICS / topic / path / "README.md"
+    rf = _activity_embed_page(topic, path, file)
     if not rf.exists():
         return False
     text = rf.read_text()
@@ -3068,6 +3084,10 @@ def api_editor_bundle():
             parts.append(f"===== {label} =====\n{p.read_text().strip()}")
 
     add("LESSON README", lesson_dir / "README.md")
+    # sibling pages: day pages (Day1.md ...), variants (Mac.md / PC.md), the worksheet
+    for f in sorted(lesson_dir.glob("*.md")):
+        if f.name not in ("README.md", "ASSIGNMENT.md"):
+            add(f"LESSON PAGE: {f.name}", f)
     add("ASSIGNMENT", lesson_dir / "ASSIGNMENT.md")
     for f in _sub_md_files(topic, path, "docs"):
         add(f"DOC: {f}", lesson_dir / "docs" / f)

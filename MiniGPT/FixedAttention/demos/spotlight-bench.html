@@ -266,7 +266,7 @@
   </section>
 
   <section class="step">
-    <h2><span class="step-no">Step 3</span>The attention row — one volume dial per card</h2>
+    <h2><span class="step-no">Step 3</span>The attention row: one share of the mix per card</h2>
     <p class="explain" id="weightExplain"></p>
     <div id="weightBars"></div>
   </section>
@@ -317,11 +317,11 @@
     },
   };
   const STAGES = [
-    { id: "uniform", label: "Stage 1 — Equal mixing",
+    { id: "uniform", label: "Stage 1: Equal scores",
       note: "Every permitted card gets the same score, so softmax hands out equal weights. Information flows, but everything blurs together." },
-    { id: "rule", label: "Stage 2 — Hand rule",
+    { id: "rule", label: "Stage 2: Manual scores",
       note: "A programmer-written rule: an earlier card whose face matches the asker's face earns +4 points; everything else earns 0. The 4 is arbitrary — the ranking is the point." },
-    { id: "dot", label: "Stage 3 — Dot product",
+    { id: "dot", label: "Stage 3: Dot-product scores",
       note: "No rule about words anywhere. Each score is the query's stat card against a key's stat card: multiply matching slots, add up, divide by √d. The ranking emerges from the numbers." },
   ];
 
@@ -465,7 +465,7 @@
 
     // Step 3 — weight bars
     document.getElementById("weightExplain").textContent =
-      "Softmax never hands a permitted card exactly zero — it can turn a volume far down, never fully off. " +
+      "Softmax never hands a permitted card exactly zero: it can shrink a share to almost nothing, never to nothing. " +
       "Only the mask produces an exact 0.000.";
     document.getElementById("weightBars").innerHTML = state.cards.map((name, j) => {
       const masked = j > state.current;

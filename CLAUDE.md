@@ -70,6 +70,7 @@ Whenever a lesson README, ASSIGNMENT.md, doc, milestone, activity, or review fil
 12. **Links are the standard blue everywhere** (the viewer styles every link the same: lesson, milestone, page-to-page, and nav). Never color a link with `<font>` or inline styles.
 13. **Commits are purple in diagrams** (`#a371f7` outline): a commit and the parent it points to use the same color. Trees are orange, blobs green; in branch diagrams a commit circle may take its branch's color.
 14. **Callouts are one short sentence.** A `> **Warning:**`, `> **Note:**`, or `> **Tip:**` is a single sentence of about 20 words at most, so it reads as one line on the page. It keeps only the headline: reasons, lists of cases, and what to do next go in the body text or a list beside it. At most one callout per section.
+15. **No term before its frame of reference.** A word the lesson has not yet motivated (softmax, mask, blend, gradient, embedding, any role or stage name) never appears in an earlier overview, summary sentence, table, roadmap, or parenthetical list. Show the thing first (a picture or a tiny worked example with labelled values), say it in plain words, then attach the name. A grid or matrix is never described by its indices alone ("row $i$ holds…"): draw it with labelled rows, columns, and values, and point at one row. If an overview has to mention something taught later, describe what it does in plain words and leave the name for the section that teaches it. Sweep for this in every lesson you write or touch, especially in MiniGPT (teacher note, 2026-12-11).
 
 ## Check for Understanding and Stretch Goals
 
@@ -123,7 +124,7 @@ Folders whose names begin with `_` (e.g. `_admin/`, `_modules/`) are **ignored b
 - **Points: base per row, multiplier at sync, graded assignments held.** Canvas points = base × `scale_factor`^unit, where unit is the block's unit number in the schedule being synced. The base is a row's own `base_points` (the Module Planner's **Points** column), else the module's `points_per_assignment`: always 10 for a new module and no longer editable in the Planner, but an existing module keeps the value it already saved, and that value is what each row's box shows in grey. A quiz row defaults to the quiz's own points, unscaled. Points are shown as `raw (after bonus)`, e.g. `120 (160)`: under each Planner box (using the module's `unit_number`) and on each day in the Sync dialog (using the schedule's unit). Sync never changes `points_possible` on an assignment Canvas reports as `graded_submissions_exist` (raw scores stay, so every percentage would shift): the change shows as *held* in the preview, and only applies when the Sync dialog's **Also change points on assignments that already have grades** box is ticked (`repoint_graded`; `_points_allowed` in `server.py`). The standalone `_coursePlannerUI` planner does not know `base_points` and drops it on save, like `duration_override`.
 - **Half days:** the Planner's day-count dropdown includes **½ Day** — two consecutive ½-day assignments pair onto one class day, numbered with sub-indices `unit.day.0` (first) and `unit.day.1` on the board, in Canvas names, and in generated lesson plans. On disk they carry `"duration": 0.5` and `"sub": 0|1` (see module.schema.json); the Year Schedule gives both the same class date (the second rides as `co_day`), and an unpaired ½ day still consumes its whole slot. Sub-indices are recomputed by the planner's renumbering, never hand-maintained.
 - **Planner lesson rows are drag-reorderable and may interleave topics.** Each row has a `⋮⋮` drag handle; the table order IS the module order, so lessons from different selected topics can be intermixed day by day (with placeholders anywhere). The saved `assignments` array order is authoritative: loading a module rebuilds rows in saved order, appends repo lessons missing from the save unchecked, and reports saved-but-deleted lessons as stale. Adding/removing a topic chip preserves the existing row order and only appends/removes that topic's lessons. Tabs also refresh their repo-derived lists every time they're re-shown (`onShow` in `shell.js`), so topics/lessons created in the Module Editor appear in the Planner and Year Schedule palettes without a page reload.
-- **The Module Editor tab** edits the topic folders themselves — the content layer upstream of the Planner. Strict one-way flow: content → curated modules (references) → schedules (references); no tab writes upstream. Clicking a lesson opens everything in it (README, ASSIGNMENT, milestones, activities, reviews, demos, `assets/` uploads) in one workspace, with an impact banner showing which curated modules and schedules reference the lesson (`_scan_usage` in `server.py`). Structural ops (create/rename/delete/reorder lessons, new topics) regenerate every index file server-side (LESSONS.md, topic README table, root README bullets, the CLAUDE.md "Current topics" line, prev/next navs) and rewrite `_modules/*.json` references on rename; deleting a lesson or review file that a curated module still references is refused — detach it in the Planner first. Saving an activity file auto-regenerates its embedded `<details>` toggle in the README (matched by the standalone-file link), so the two intentional duplicates can't drift; creating one inserts the toggle above Check for Understanding, deleting one removes it. The workspace's file tabs are grouped into labeled rows (Lesson / Milestones / Activities / Reviews / Demos / Materials), and the new-review / new-activity dialogs include a one-click "Copy for AI" prompt: the lesson's full text (README + assignment + reviews + activities, from `/api/editor/bundle`) with an intention prompt appended, ready to paste into a chat. Uploads land in the lesson's `assets/` (filenames kebab-cased, extension whitelist) and return a ready-to-paste link snippet; asset deletion is refused while any markdown in the topic still links to the file.
+- **The Module Editor tab** edits the topic folders themselves — the content layer upstream of the Planner. Strict one-way flow: content → curated modules (references) → schedules (references); no tab writes upstream. Clicking a lesson opens everything in it (README, ASSIGNMENT, milestones, activities, reviews, demos, `assets/` uploads) in one workspace, with an impact banner showing which curated modules and schedules reference the lesson (`_scan_usage` in `server.py`). Structural ops (create/rename/delete/reorder lessons, new topics) regenerate every index file server-side (LESSONS.md, topic README table, root README bullets, the CLAUDE.md "Current topics" line, prev/next navs) and rewrite `_modules/*.json` references on rename; deleting a lesson or review file that a curated module still references is refused — detach it in the Planner first. Saving an activity file auto-regenerates its embedded `<details>` toggle in the README, or on whichever day page holds it (matched by the standalone-file link), so the two intentional duplicates can't drift; creating one inserts the toggle above Check for Understanding, deleting one removes it. The workspace's file tabs are grouped into labeled rows (Lesson / Milestones / Activities / Reviews / Demos / Materials), and the new-review / new-activity dialogs include a one-click "Copy for AI" prompt: the lesson's full text (README, day pages and other sibling pages, worksheet, assignment, reviews, activities, from `/api/editor/bundle`) with an intention prompt appended, ready to paste into a chat. Uploads land in the lesson's `assets/` (filenames kebab-cased, extension whitelist) and return a ready-to-paste link snippet; asset deletion is refused while any markdown in the topic still links to the file.
 - Saving a module also regenerates `_admin/_lessonplans/<slug>.md`.
 - The standalone planner (`python3 _admin/_coursePlannerUI/server.py` → <http://127.0.0.1:8901>) still works as a stdlib-only, credential-free fallback; its `mdrender.py` must stay in lockstep with the hub's `md_to_html`.
 - Year schedules store module **references** (a `_modules` slug or topic folder name) — day counts and lessons re-resolve from the repo on every request, so content edits automatically re-date every teacher's schedule. A lesson that exists in a topic folder but is not a row in any curated module is on **no** calendar — see "Re-dating" below.
@@ -432,6 +433,110 @@ A unit can carry one product that students keep building across several days (in
 - The callout sits directly above the `---` before `## Success Criteria`, and the item is the last criterion. It follows rule 14 (one short sentence) and does not count toward that rule's one callout per section.
 - The success item is the same sentence on every day. Only the callout changes.
 
+## WORKSHEET.md files (printable practice)
+
+A lesson folder may hold a `WORKSHEET.md`: a printable sheet that asks every concept of the lesson twice, once while the student reads and once afterwards. Every MiniGPT chapter has one (since 2026-12-11); `MiniGPT/FixedAttention/WORKSHEET.md` is the reference.
+
+**Design standard, worksheets only (teacher decision, 2026-12-12): a worksheet always matches the formatting of the ACSCurriculum worksheets.** The markup, the look on screen, and the printed page all come from the sibling repo, and nothing else in this repo does: lesson pages, assignments, activities, and reviews keep the conventions in the rest of this file (title blocks, `<font>` colors, blue links). Read these before writing or changing a worksheet, and follow them when they change:
+
+- `../ACSCurriculum/context/about-curriculum/About-Worksheets.md`: what a worksheet is and its clarity rules.
+- `../ACSCurriculum/context/skills/Write-Worksheet-And-Solutions/SKILL.md`: the components, the card for each kind of task, and the Markdown rules.
+- `../ACSCurriculum/styles/markdown.css`: the worksheet stylesheet. `view.html` carries a port of its worksheet rules (see "How it is drawn" below).
+
+**Skeleton.** A worksheet is HTML components with Markdown between them:
+
+```markdown
+<div class="worksheet-runheader">
+  <span>Harvard-Westlake | Honors Topics</span>
+  <span>MiniGPT - Chapter 3</span>
+</div>
+
+<div class="worksheet-pathbar">
+  <span class="worksheet-pathbar__crumbs">
+    topics<span class="worksheet-pathbar__sep">/</span>minigpt<span class="worksheet-pathbar__sep">/</span><span class="worksheet-pathbar__leaf">3-fixed-attention</span>
+  </span>
+  <span>WORKSHEET.md</span>
+</div>
+
+# 3 - The Hand-Built Spotlight
+
+<header class="worksheet-header">
+  <div class="worksheet-header__field"><span class="worksheet-header__label">Name</span><span class="worksheet-header__line"></span></div>
+  <div class="worksheet-header__field"><span class="worksheet-header__label">Date</span><span class="worksheet-header__line"></span></div>
+  <div class="worksheet-header__field"><span class="worksheet-header__label">Block</span><span class="worksheet-header__line"></span></div>
+</header>
+
+## Part 1: As You Read
+
+<div class="callout">
+  <span class="callout__label">Task</span>
+  <p class="callout__text">Part 1 follows the lesson. Stop at each <strong>Worksheet</strong> line in the <a href="README.md">lesson</a> and answer those questions with the page open.</p>
+</div>
+
+<div class="exercise-starter-code">
+<div class="exercise-starter-code__head"><span>Reference (3.1 to 3.35)</span></div>
+
+<div class="exercise-body-text">
+
+The lesson's table of cards, and any constant a student needs by hand.
+
+</div>
+
+</div>
+
+### Stage 1: every card counts the same (Day 1)
+
+<div class="worksheet-grid">
+
+<section class="exercise exercise--response">
+<div class="exercise__head"><span class="exercise__id">3.5</span><span class="exercise__hint">ground rule</span></div>
+
+<div class="exercise-body-text">
+
+In Stage 1, does anything about a card change the share it gets?
+
+</div>
+
+<div class="response-box"></div>
+</section>
+
+</div>
+
+## Part 2: On Your Own
+
+(the Name / Date / Block strip again, a Task callout, a Reference panel, then one grid of cards)
+
+<footer class="worksheet-footer">
+  3 Worksheet - The Hand-Built Spotlight
+</footer>
+```
+
+**What comes from ACSCurriculum (do not invent alternatives):**
+
+- **The components:** run header, path bar, `# N - Lesson Title`, the Name / Date / Block strip, `##` sections, the `Task` callout, `worksheet-grid` holding `exercise` cards, the card head (`exercise__id` and a lowercase action-word `exercise__hint`), `exercise-body-text` and `exercise-body-code`, the answer areas below, the `exercise-starter-code` panel for material several questions share, and the footer.
+- **The answer area fits the task.** A blank inside a sentence is a run of underscores. A worked calculation is a fill-in table: a Markdown table with empty cells inside `exercise-body-text`. A one-line answer is a one-row scaffold (`<div class="response-box response-box--scaffold"><span>answer:</span></div>`). A sentence or more ends the card in `<div class="response-box"></div>` (ACS's four ruled lines, never a custom height). When a question has parts a student could name, prefer one labelled scaffold row per part over one ruled box. What code prints goes in `<pre class="output-box"><code></code></pre>`. Multiple choice is `exercise exercise--choice` with `<ol class="choices">`.
+- **Card width.** `exercise--response` and `exercise--wide` cards span the sheet. A plain `exercise` is half width and must sit beside another half-width card (ACS: "pair half-width cards"), so use it only for two short neighbours: no code, no table wider than three columns, and at most one answer area of a sentence or two. A half-width card may end in a `response-box`; an explanation of three lines or more gets the full-width `exercise--response`.
+- **Markdown inside the components.** A blank line follows every opening `<div class="exercise-body-…">` and precedes its `</div>`, or the Markdown inside is not rendered. Backticks do not work inside a one-line HTML element (`<span>`, `<p class="callout__text">`): write `<code>`, `<strong>`, and `<a href>` there. A code line holds at most 78 characters in a full-width card and 36 in a half-width one. A card never splits across pages, so one over-tall card costs most of a page.
+- **No page-specific styling.** A worksheet never carries `<style>`, inline styles, `<font>`, or a class the stylesheet does not define.
+
+**What a Topics worksheet adds (content, not formatting):**
+
+- **Two parts, every concept in both.** `## Part 1: As You Read` is formative: it follows the lesson section by section (one `###` group per section, each followed by its own grid), is answered with the page open, and uses the lesson's own running example. `## Part 2: On Your Own` is summative: the same concepts once more, on a fresh example with different numbers, answered with the lesson closed, with no hints and no `###` groups. Part 2 is handed in on its own, so it repeats the Name / Date / Block strip and prints starting on a new page.
+- **The card id is the question number, `chapter.question`**, counted straight through both parts (`3.1` … `3.48`). The chapter number is the lesson's place in its topic's `LESSONS.md` (FixedAttention is the third MiniGPT lesson, so `3.N`). It replaces ACS's `EX 01`, because lesson pages point at questions by number.
+- **Ground-rule questions.** Each Part 1 group opens with a card whose hint is `ground rule`: a question about a scope or setup decision made before that point (what is given and what is computed, what is fixed and what changes, whether any logic is being applied yet). Part 2 opens with a `ground rule` card holding a short true/false table on the same decisions.
+- **The lesson points at the worksheet.** Right after the section that teaches a concept, the lesson has one line: `**Worksheet:** to see if you understand this, do [questions 3.5 to 3.10](WORKSHEET.md).` Write ranges with "to", not a dash. This line replaces in-lesson "Check yourself" question sets: the questions live in Part 1 and the lesson keeps only the pointer.
+- **Answers.** Part 1 answers stay public for self-checking, in a `## Worksheet Answers - Part 1` section at the end of the lesson page (or of each day page), grouped under the same group names, one numbered line per question (`1. **3.5:** …`). Part 2 answers never enter this repo: it is the part a teacher collects. (ACS keeps a `worksheet-solutions.md` beside each sheet; a public repo cannot.)
+- **Every number is machine-checked** before it ships, like the lesson's own numbers, and any constant a student needs by hand (values of $e^x$, a square root) is printed in the part's Reference panel so no calculator is required.
+- **Length follows the chapter.** ACS holds a class day's sheet to four pages; a MiniGPT chapter runs about a week, so its sheet is longer. ACS's item mix for the AP exam (multiple-choice and free-response quotas, Practice and Review sections) belongs to that course and is not copied.
+
+**How it is drawn.**
+
+- **The live view** recognizes a worksheet by its markup (`.worksheet-header` or `.worksheet-grid`) and draws it with the ACS design: `renderMarkdown` in `view.html` adds the class `ws`, and every rule lives in the `.md.ws` block of its stylesheet, a port of the worksheet rules in `../ACSCurriculum/styles/markdown.css`. Keep the two in step: change a value there only when it changes in ACSCurriculum, and mark anything Topics adds with a "Topics addition" comment (today: ruled lines drawn as solid layers so every line prints, tall empty table cells, Part 2 on a new page, a hairline between the parts of one card, a half-width card's answer area growing to its row's height). The sheet is white paper in both themes, links are the ACS red, and Geist and JetBrains Mono load from Google Fonts only when a worksheet is shown.
+- **Printing.** Open the worksheet in the live view and use the **Print** button in its top bar: letter paper, ACS margins, "Page N of M" at the foot, cards kept whole, Part 2 on a new sheet.
+- **On github.com** the classes are stripped, so a worksheet reads as plain headings, prompts, and tables with no boxes. That is the fallback, never the way to print one. The hub's Canvas Preview shows the same unstyled fallback: use its **Student View** button, which opens the live view.
+
+**Not added to `LESSONS.md`, the root `README.md`, or module JSONs.** A worksheet is lesson support material. No Check for Understanding, no bottom nav. A topic README may list its worksheets in a table (see `MiniGPT/README.md`).
+
 ## Content conventions
 
 - All lessons are GitHub-rendered Markdown — write for GitHub's renderer, not a local previewer.
@@ -474,6 +579,16 @@ In `LESSONS.md`, show the day range in the Day column using an en dash:
 ```
 
 Single-day lessons omit the `**Duration:**` field entirely and use a single number in the Day column.
+
+### Day pages (a long multi-day lesson split by class period)
+
+When a multi-day lesson's README is too long to read in one sitting, split the teaching by class period into sibling files `Day1.md`, `Day2.md`, … beside the README (the same sibling-file pattern as `Mac.md` / `PC.md`). `MiniGPT/FixedAttention` is the reference.
+
+- **The README stays the lesson's front page.** It keeps the title block, the one running example and any picture every day depends on, a `**Jump to:** [Day 1](Day1.md) | [Day 2](Day2.md)` line near the top, a table with one row per day (page link, what happens, homework), the chapter-level sections (starter code, misconceptions, extensions), Check for Understanding, the Stretch Goal, the assignment link, and the lesson nav. Every index (`LESSONS.md`, module JSONs, the root README) still points at the folder, so nothing else changes.
+- **Each day page teaches one class period.** Title `# [Lesson Name] - Day N of M` in the standard centered block with a one-sentence italic line, then that day's vocabulary, teaching sections, activity toggles, and homework line. It has no Check for Understanding and no assignment link.
+- **Day page nav** is the last line: `← Back to [chapter overview](README.md) | Next: [Day 2](Day2.md)` on the first day, `← [Day 1](Day1.md) | Back to [chapter overview](README.md)` on the last.
+- **Activity toggles live on the day page that teaches the concept.** The hub's toggle sync (`_sync_activity_toggle`) looks for an activity's embed in every `.md` file in the lesson folder, and only inserts a new one into the README when no page has it.
+- Day pages are not added to `LESSONS.md`, the root `README.md`, or module JSONs.
 
 ---
 

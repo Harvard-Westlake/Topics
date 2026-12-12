@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 360" width="840" height="360" role="img">
+  <title>The three roles: one query compared against every key, and the value each card carries</title>
+  <rect width="840" height="360" fill="#0d1117" rx="8"/>
+  <text x="135.0" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 0</text>
+  <rect x="60" y="150" width="150" height="92" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <rect x="68" y="158" width="134" height="34" rx="4" fill="#0d1117" stroke="#79c0ff" stroke-width="1.5"/>
+  <text x="135.0" y="180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
+  <rect x="68" y="200" width="134" height="34" rx="4" fill="#0d1117" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="135.0" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#3fb950" text-anchor="middle" font-weight="bold">SWEET</text>
+  <text x="315.0" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 1</text>
+  <rect x="240" y="150" width="150" height="92" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <rect x="248" y="158" width="134" height="34" rx="4" fill="#0d1117" stroke="#79c0ff" stroke-width="1.5"/>
+  <text x="315.0" y="180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">PEPPERONI</text>
+  <rect x="248" y="200" width="134" height="34" rx="4" fill="#0d1117" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="315.0" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#3fb950" text-anchor="middle" font-weight="bold">SAVORY</text>
+  <text x="495.0" y="262" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 2</text>
+  <rect x="420" y="150" width="150" height="92" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="2.5"/>
+  <rect x="428" y="158" width="134" height="34" rx="4" fill="#0d1117" stroke="#79c0ff" stroke-width="1.5"/>
+  <text x="495.0" y="180" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
+  <rect x="428" y="200" width="134" height="34" rx="4" fill="#0d1117" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="495.0" y="222" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#3fb950" text-anchor="middle" font-weight="bold">SWEET</text>
+  <rect x="628" y="34" width="180" height="86" rx="4" fill="#161b22" stroke="#a371f7" stroke-width="2"/>
+  <text x="718" y="58" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a371f7" text-anchor="middle" font-weight="bold">QUERY</text>
+  <text x="718" y="80" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">the request slip</text>
+  <text x="718" y="102" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="bold">looking for: PINEAPPLE</text>
+  <text x="718" y="140" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#a371f7" text-anchor="middle" font-weight="normal">written by the asking card alone</text>
+  <line x1="718" y1="146" x2="572" y2="170" stroke="#a371f7" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <line x1="626" y1="64" x2="170.9" y2="152.9" stroke="#a371f7" stroke-width="1.6"/>
+  <polygon points="165.0,154.0 172.1,148.5 173.6,156.4" fill="#a371f7"/>
+  <line x1="626" y1="74" x2="350.8" y2="152.4" stroke="#a371f7" stroke-width="1.6"/>
+  <polygon points="345.0,154.0 351.6,148.0 353.8,155.7" fill="#a371f7"/>
+  <line x1="626" y1="84" x2="529.9" y2="150.6" stroke="#a371f7" stroke-width="1.6"/>
+  <polygon points="525.0,154.0 529.3,146.2 533.9,152.7" fill="#a371f7"/>
+  <text x="300" y="60" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#a371f7" text-anchor="middle" font-weight="bold">one query is compared against every key</text>
+  <rect x="60" y="282" width="20" height="18" rx="3" fill="#0d1117" stroke="#79c0ff" stroke-width="1.5"/>
+  <text x="90" y="296" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#79c0ff" text-anchor="start" font-weight="bold">KEY: the face. How a card announces itself so it can be matched.</text>
+  <rect x="60" y="310" width="20" height="18" rx="3" fill="#0d1117" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="90" y="324" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3fb950" text-anchor="start" font-weight="bold">VALUE: what the card carries. This is what goes into the mix.</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" role="img">
+  <title>Three cards on the table, each with a face and something it carries</title>
+  <rect width="760" height="300" fill="#0d1117" rx="8"/>
+  <text x="295.0" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 0</text>
+  <rect x="220" y="78" width="150" height="118" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="295.0" y="124.47999999999999" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
+  <line x1="230" y1="142.9" x2="360" y2="142.9" stroke="#30363d" stroke-width="1"/>
+  <text x="295.0" y="174.4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#3fb950" text-anchor="middle" font-weight="bold">carries SWEET</text>
+  <text x="465.0" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 1</text>
+  <rect x="390" y="78" width="150" height="118" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="465.0" y="124.47999999999999" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">PEPPERONI</text>
+  <line x1="400" y1="142.9" x2="530" y2="142.9" stroke="#30363d" stroke-width="1"/>
+  <text x="465.0" y="174.4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#3fb950" text-anchor="middle" font-weight="bold">carries SAVORY</text>
+  <text x="635.0" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 2</text>
+  <rect x="560" y="78" width="150" height="118" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="2.5"/>
+  <text x="635.0" y="124.47999999999999" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
+  <line x1="570" y1="142.9" x2="700" y2="142.9" stroke="#30363d" stroke-width="1"/>
+  <text x="635.0" y="174.4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#3fb950" text-anchor="middle" font-weight="bold">carries SWEET</text>
+  <text x="196" y="116.47999999999999" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#79c0ff" text-anchor="end" font-weight="bold">the face: the token</text>
+  <text x="196" y="132.48" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal">how a card gets FOUND</text>
+  <line x1="200" y1="120.47999999999999" x2="218" y2="120.47999999999999" stroke="#79c0ff" stroke-width="1.5"/>
+  <text x="196" y="168.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#3fb950" text-anchor="end" font-weight="bold">what it carries</text>
+  <text x="196" y="184.4" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="end" font-weight="normal">what gets USED in a mix</text>
+  <line x1="200" y1="172.4" x2="218" y2="172.4" stroke="#3fb950" stroke-width="1.5"/>
+  <line x1="220" y1="222" x2="704.0" y2="222.0" stroke="#8b949e" stroke-width="1.5"/>
+  <polygon points="710.0,222.0 702.0,226.0 702.0,218.0" fill="#8b949e"/>
+  <text x="465.0" y="242" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">order on the table: first, second, third</text>
+  <text x="635.0" y="268" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#a371f7" text-anchor="middle" font-weight="bold">the current position</text>
+  <text x="380" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">The table of cards: given, not generated</text>
+</svg>

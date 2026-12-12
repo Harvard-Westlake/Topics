@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img">
+  <title>The causal mask at position 1: the card to the right is covered, so softmax never sees it</title>
+  <rect width="800" height="400" fill="#0d1117" rx="8"/>
+  <text x="400" y="30" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">Standing at position 1: the card to the right is covered, so softmax never sees it</text>
+  <text x="225.0" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 0</text>
+  <rect x="150" y="76" width="150" height="70" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <text x="225.0" y="116.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
+  <text x="405.0" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 1</text>
+  <rect x="330" y="76" width="150" height="70" rx="6" fill="#161b22" stroke="#a371f7" stroke-width="2.5"/>
+  <text x="405.0" y="116.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3" text-anchor="middle" font-weight="bold">PEPPERONI</text>
+  <text x="585.0" y="64" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">position 2</text>
+  <rect x="510" y="76" width="150" height="70" rx="6" fill="#21262d" stroke="#6e7681" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="585.0" y="106" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#8b949e" text-anchor="middle" font-weight="bold">covered</text>
+  <text x="585.0" y="126" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11" fill="#8b949e" text-anchor="middle" font-weight="normal">the causal mask</text>
+  <text x="132" y="195" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#f0883e" text-anchor="end" font-weight="bold">1. score</text>
+  <rect x="175" y="173" width="100" height="34" rx="4" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="225.0" y="195" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">0.5</text>
+  <line x1="225.0" y1="210" x2="225.0" y2="226.0" stroke="#8b949e" stroke-width="1.5"/>
+  <polygon points="225.0,232.0 221.0,224.0 229.0,224.0" fill="#8b949e"/>
+  <rect x="355" y="173" width="100" height="34" rx="4" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
+  <text x="405.0" y="195" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">1.0</text>
+  <line x1="405.0" y1="210" x2="405.0" y2="226.0" stroke="#8b949e" stroke-width="1.5"/>
+  <polygon points="405.0,232.0 401.0,224.0 409.0,224.0" fill="#8b949e"/>
+  <rect x="535" y="173" width="100" height="34" rx="4" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+  <text x="585.0" y="195" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6e7681" text-anchor="middle" font-weight="bold">no score</text>
+  <line x1="585.0" y1="210" x2="585.0" y2="226.0" stroke="#6e7681" stroke-width="1.5"/>
+  <polygon points="585.0,232.0 581.0,224.0 589.0,224.0" fill="#6e7681"/>
+  <text x="132" y="257" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#8b949e" text-anchor="end" font-weight="bold">2. mask</text>
+  <rect x="175" y="235" width="100" height="34" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+  <text x="225.0" y="257" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">kept</text>
+  <line x1="225.0" y1="272" x2="225.0" y2="288.0" stroke="#8b949e" stroke-width="1.5"/>
+  <polygon points="225.0,294.0 221.0,286.0 229.0,286.0" fill="#8b949e"/>
+  <rect x="355" y="235" width="100" height="34" rx="4" fill="#161b22" stroke="#8b949e" stroke-width="1.5"/>
+  <text x="405.0" y="257" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">kept</text>
+  <line x1="405.0" y1="272" x2="405.0" y2="288.0" stroke="#8b949e" stroke-width="1.5"/>
+  <polygon points="405.0,294.0 401.0,286.0 409.0,286.0" fill="#8b949e"/>
+  <rect x="535" y="235" width="100" height="34" rx="4" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+  <text x="585.0" y="257" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#6e7681" text-anchor="middle" font-weight="bold">removed</text>
+  <line x1="585.0" y1="272" x2="585.0" y2="288.0" stroke="#6e7681" stroke-width="1.5"/>
+  <polygon points="585.0,294.0 581.0,286.0 589.0,286.0" fill="#6e7681"/>
+  <text x="132" y="319" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3fb950" text-anchor="end" font-weight="bold">3. softmax</text>
+  <rect x="175" y="297" width="100" height="34" rx="4" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="225.0" y="319" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">0.378</text>
+  <rect x="355" y="297" width="100" height="34" rx="4" fill="#161b22" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="405.0" y="319" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#e6edf3" text-anchor="middle" font-weight="bold">0.622</text>
+  <rect x="535" y="297" width="100" height="34" rx="4" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+  <text x="585.0" y="319" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6e7681" text-anchor="middle" font-weight="bold">0.000</text>
+  <text x="680" y="319" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="start" font-weight="bold">exactly 0</text>
+  <text x="400" y="388" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#8b949e" text-anchor="middle" font-weight="normal">softmax runs on the two kept scores only, so the two weights add up to 1</text>
+</svg>

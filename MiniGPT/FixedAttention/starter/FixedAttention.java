@@ -1,17 +1,19 @@
-// Every method here builds or serves ONE object: the attention matrix —
-// (positions x positions), where row `queryPosition` holds the mixing
-// weights that position uses. You will fill that same matrix THREE ways:
+// Every method here builds or serves ONE object: the attention matrix.
+// It is a grid with one row for each card doing the mixing and one column
+// for each card being mixed in. Row `queryPosition` holds the share of
+// every card in that position's mix, so each row adds up to 1. The lesson
+// overview draws it with its labels. You will fill that same grid THREE ways:
 //
-//   Filling 1 (TODO 1) — equal scores:       nobody chooses; every
-//                                            permitted card speaks equally.
-//   Filling 2 (TODO 5) — hand-rule scores:   you choose, via a ScoreRule.
-//   Filling 3 (TODO 6) — dot-product scores: the numbers choose.
+//   Filling 1 (TODO 1), equal scores:       nobody writes the scores, so every
+//                                           permitted card gets the same share.
+//   Filling 2 (TODO 5), manual scores:      you write the scores, with a ScoreRule.
+//   Filling 3 (TODO 6), dot-product scores: arithmetic on the cards writes them.
 //
-// The fillings REPLACE each other's scorers — they never stack. The rest of
-// the pipeline (mask, softmax, blend) is shared machinery that never changes.
+// The fillings REPLACE each other's scores. They never stack. The other
+// three steps (mask, softmax, blend) are shared machinery that never changes.
 public class FixedAttention {
 
-    // TODO 1: FILLING 1 of 3 — equal scores (Stage 1: uniform causal weights).
+    // TODO 1: FILLING 1 of 3, equal scores (Stage 1: uniform causal weights).
     //
     // The question: before a spotlight can choose what matters, information
     // has to travel forward at all. What is the fairest, simplest way to
@@ -23,7 +25,7 @@ public class FixedAttention {
     // because a reader moving left to right has not seen those cards yet.
     //
     // Builds the "remember everything equally" matrix: each position mixes
-    // itself and every earlier position at equal volume.
+    // itself and every earlier position in equal shares.
     //
     // Dimensions:
     // - positions: an int, the number of cards on the table.
@@ -79,11 +81,11 @@ public class FixedAttention {
     // SHARED MACHINERY: works identically on a matrix from ANY filling —
     // it neither knows nor cares where the weights came from.
     //
-    // The question: you have decided how loudly each card gets to speak.
-    // What does the final mix sound like when every card contributes
+    // The question: you have decided how big a share each card gets.
+    // What does the final mix look like when every card contributes
     // exactly its share?
     // The answer: a weighted average, slot by slot. Each output slot is
-    // every card's value in that slot, scaled by that card's volume, added
+    // every card's value in that slot, multiplied by that card's weight, added
     // up. Cards with weight 0.0 — the future — are multiplied away to
     // nothing, so the mix can only contain the past.
     //
@@ -151,7 +153,7 @@ public class FixedAttention {
         throw new UnsupportedOperationException("TODO 4: dot product");
     }
 
-    // TODO 5: FILLING 2 of 3 — hand-rule scores (Stage 2: rule-based causal
+    // TODO 5: FILLING 2 of 3, manual scores (Stage 2: rule-based causal
     // attention). Same matrix as Filling 1; the equal scores are replaced
     // by scores from a rule a person wrote.
     //
@@ -189,7 +191,7 @@ public class FixedAttention {
         throw new UnsupportedOperationException("TODO 5: rule-based causal weights");
     }
 
-    // TODO 6: FILLING 3 of 3 — dot-product scores (Stage 3: fixed scaled
+    // TODO 6: FILLING 3 of 3, dot-product scores (Stage 3: fixed scaled
     // dot-product causal self-attention).
     //
     // This is TODO 5's skeleton with ONE line changed: the scorer. The
@@ -202,8 +204,8 @@ public class FixedAttention {
     // right card?
     // The answer: yes. Score each permitted pair with TODO 4's dot product
     // and "what matters" emerges from the numbers alone. Divide every score
-    // by the square root of the card length so longer cards do not shout
-    // louder just by having more slots. Then the same mask-and-softmax as
+    // by the square root of the card length so longer cards do not score
+    // higher just by having more slots. Then the same mask-and-softmax as
     // TODO 5. No line of it mentions a word — which is exactly what makes
     // it learnable later.
     //

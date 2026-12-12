@@ -39,7 +39,7 @@ Do not modify the provided files, the provided constructors, or the helpers. `Ch
 
 ## Part 1 - After Day 1 of 2
 
-**On paper:** finish Check Yourself sets A and B from the lesson page and bring them to class. Set B's diamond audit (including what a second `backward` does) is the raw material for the second day's opening discussion.
+**On paper:** finish [worksheet](WORKSHEET.md) questions 6.1 to 6.22 and bring them to class. The diamond audit in questions 6.20 and 6.21 (including what a second `backward` does) is the raw material for the second day's opening discussion.
 
 **In code:** implement the engine, in order, rerunning `Ch6_ScalarAutograd_Tester` after each TODO:
 
@@ -116,7 +116,7 @@ Answer in your own words in the Canvas text box, below the stencil. Write two to
 | Concept questions | 20% |
 | Required tests all passing | 15% |
 | Evidence: the three experiment blocks with their explanations | 15% |
-| Paper problem sets A and B, including the diamond audit | 10% |
+| Worksheet questions 6.1 to 6.22 on paper, including the diamond audit | 10% |
 | One-audit-per-graph and Reset discipline, and code clarity | 10% |
 
 ---
@@ -134,7 +134,7 @@ Confirm each of the following before submitting:
 - [ ] **The gap closes:** the 120-step trace ends at $0.3181 / 0.3222$, past the table on both histories.
 - [ ] **The oracle is reproduced:** ten steps from the fresh start, largest gap below $0.005$.
 - [ ] **The drumbeat runs:** learned below $0.005$, pizzeria forgotten past $2$, forecast above 99%.
-- [ ] **Paper problem sets A and B completed:** brought to the second day of this lesson, finished before submission.
+- [ ] **Worksheet questions 6.1 to 6.22 completed:** worked on paper, brought to the second day of this lesson, and finished before submission.
 - [ ] **All eight concept questions answered:** in your own words, with the specific numbers where asked.
 - [ ] **Provided code unmodified:** the fixtures, `Ch6_ScalarAutograd_Tester`, both constructors, the validators, the accessors, `add`, the softmax, and the bench are untouched.
 

@@ -90,12 +90,13 @@ Every chapter uses the same recognizable structure:
 | --- | --- |
 | **Opening scene** | A short narrative shows the existing model failing. You see the failure before receiving the solution. |
 | **Question to carry** | One persistent question you should be able to repeat while programming. |
-| **Vocabulary before notation** | Every new term is defined before it appears in an equation, diagram, method name, or assignment specification. Acronyms are written in full before abbreviated forms appear. |
+| **Vocabulary before notation** | Every new term is defined before it appears in an equation, diagram, method name, or assignment specification. No term appears in an overview, a roadmap, or a list before the section that shows it, and a grid is drawn with labelled values before it is given a name. Acronyms are written in full before abbreviated forms appear. |
 | **Worked trace** | A tiny complete example with numbers small enough to calculate by hand. Early chapters provide complete traces; middle chapters leave selected cells blank; later chapters require you to generate and interpret your own. |
 | **Reference implementation** | The concept in its most inspectable form, even when that form is slow: an object-per-connection network, a scalar computation graph, a triple-loop attention implementation, an ASCII attention table. |
 | **Efficient implementation** | Only after the concept is stable do you build the denser version used by the final model. |
 | **Evidence checkpoint** | Observable proof: a test passes, a distribution sums to one, a model overfits a tiny dataset, a gradient matches a numerical approximation, a loss falls, a saved model reproduces its output exactly. |
 | **Misconception checkpoint** | Each chapter explicitly confronts one misleading interpretation. |
+| **Worksheet** | A printable sheet asks every idea of the chapter twice: Part 1 while you read, at each **Worksheet** line in the lesson, and Part 2 afterwards, on an example you have not seen. |
 | **Animation and activity** | One interactive page that shows the chapter's idea happening, with a short activity that asks you to predict before you press. |
 | **Optional extensions and one stretch goal** | Work past the core, never required. The core is always implementable with the Java Development Kit (JDK) alone, and access to stronger hardware never affects the required grade. |
 
@@ -187,6 +188,24 @@ Learned attention comes before the fast engine on purpose. Chapter 6's scalar en
 
 This is a spiral curriculum. Attention appears first in a simple, non-learning form, then returns as learned single-head attention, multi-head attention, and finally stacked transformer computation. The [original transformer paper](https://arxiv.org/abs/1706.03762) introduced a network architecture based primarily on attention mechanisms; this course exposes that mechanism progressively instead of presenting the entire architecture at once. The [companion repository](https://github.com/andrewtheiss/llm-from-scratch) covers the same architectural destination (tokenization, transformer architecture, training, and generation) in a framework-backed, workshop-sized sequence.
 
+### <font color="#79c0ff">Worksheets</font>
+
+Every chapter has a printable worksheet. Part 1 is answered while you read, at each **Worksheet** line in the lesson, and its answers are at the end of the lesson page. Part 2 asks the same ideas again on an example you have not seen, with the lesson closed, and is handed in. To print one, open it and use the **Print** button at the top of the page.
+
+| Chapter | Worksheet | Part 1: as you read | Part 2: on your own |
+|---|---|---|---|
+| 1 | [Patterns Become Tokens](Tokenizer/WORKSHEET.md) | 1.1 to 1.23 | 1.24 to 1.35 |
+| 2 | [The Reader with One-Step Memory](MarkovBaseline/WORKSHEET.md) | 2.1 to 2.27 | 2.28 to 2.42 |
+| 3 | [The Hand-Built Spotlight](FixedAttention/WORKSHEET.md) | 3.1 to 3.35 | 3.36 to 3.48 |
+| 4 | [A Table That Learns](TrainableBigram/WORKSHEET.md) | 4.1 to 4.57 | 4.58 to 4.78 |
+| 5 | [From Exact Symbols to Features](ObjectNetwork/WORKSHEET.md) | 5.1 to 5.54 | 5.55 to 5.78 |
+| 6 | [Following the Error Backward](ScalarAutograd/WORKSHEET.md) | 6.1 to 6.49 | 6.50 to 6.72 |
+| 7 | [Learning What to Look For](SingleHeadAttention/WORKSHEET.md) | 7.1 to 7.20 | 7.21 to 7.32 |
+| 8 | [From Glass Box to Engine](DenseEngine/WORKSHEET.md) | 8.1 to 8.20 | 8.21 to 8.32 |
+| 9 | [A Team of Readers](TransformerBlock/WORKSHEET.md) | 9.1 to 9.20 | 9.21 to 9.32 |
+| 10 | [The Machine Writes](TrainingAndGeneration/WORKSHEET.md) | 10.1 to 10.26 | 10.27 to 10.42 |
+| 11 | [The Trial of the Archive](Capstone/WORKSHEET.md) | 11.1 to 11.26 | 11.27 to 11.45 |
+
 ---
 
 ## <font color="#388bfd">Reference Documentation</font>
@@ -244,5 +263,3 @@ Most importantly, the story remains focused from the first page to the last:
 ## <font color="#388bfd">🚀 Stretch Goals</font>
 
 - [ ] Estimate the parameter count of the standard configuration from its settings table.
-
-** OK, along with the lessons in each folder i actually need a worksheet which is printable which walks through and asks each concept in a formative way and then once more in a summative way.  there need to be reinforcement materials of the base concepts.  also when asking questions for the worksheet it may be good to also even ask prerequisite questions for the scope and environment decissions which were made to get to that point.  for example: when we are looking at based fixed attention with dumb equal weights, one questions may be whether or not there is any logic applied to weights of items chosen in that way.  please go through and make worksheets for each lesson.  for the questions, you can now refer to the worksheet like :  To see if you understand this, now do worksheet questions 2.3 and 2.4.  or something to that effect.

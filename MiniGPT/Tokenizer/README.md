@@ -13,6 +13,8 @@
 
 > **What should count as one reusable unit of text?**
 
+**Worksheet:** this chapter has a printable [worksheet](WORKSHEET.md). Stop at each Worksheet line below and do the questions it names.
+
 ## <font color="#388bfd">Vocabulary</font>
 
 | Term | Definition |
@@ -72,6 +74,8 @@ Beyond loading, the starter provides three more pieces of scaffolding:
 - **The `MergeRule` record and `getMergeRules()`:** the ordered list of what training learned. Part 2 fills it in; the section below explains why it is the tokenizer's most important product.
 - **`encode` and `decode` stubs:** empty for now, waiting on the list of merge rules. Filling them in is this week's stretch goal, and `encode` becomes necessary the moment experiments must tokenize text the trainer never saw.
 
+**Worksheet:** to see if you understand how files become tokens, do [questions 1.1 to 1.3](WORKSHEET.md).
+
 ## <font color="#388bfd">Your Task: Two Parts</font>
 
 The entire assignment is two methods. Everything else (loading, the training loop, access to the documents) is already written.
@@ -116,6 +120,8 @@ the correct counts are:
 
 The `Pair` record in the starter code already works as a `HashMap` key: records get `equals` and `hashCode` for free.
 
+**Worksheet:** to see if you understand counting adjacent pairs, do [questions 1.4 and 1.5](WORKSHEET.md).
+
 ### <font color="#79c0ff">Part 2 - merge the most frequent pair</font>
 
 One call performs one merge, following these rules:
@@ -144,11 +150,15 @@ is `(97, 98)`, the merge assigns `256 = (97, 98)` and produces:
 
 > **Warning:** The lists hold `Integer` objects. Comparing a list element to an `int` such as `best.left()` works, because Java unboxes the `Integer`. Comparing two list elements to each other with `==` does **not** work reliably: it compares object references, and it happens to succeed for values under 128 and fail above. Use `int` values or `.equals` in comparisons.
 
+**Worksheet:** to see if you understand one merge, do [questions 1.6 to 1.9](WORKSHEET.md).
+
 ### <font color="#79c0ff">Why ties must break deterministically</font>
 
 Suppose `(97, 98)` and `(32, 101)` both occur five times, and nothing occurs six. Which merges first? If your answer is "whichever the loop happens to see first," your tokenizer is built on sand: the counts live in a `HashMap`, and `HashMap` iteration order is **unspecified**. It can differ between two correct programs, and even between runs. Two students could train on the identical file, both implement everything "correctly," and produce different vocabularies. A saved experiment could stop being reproducible.
 
 The tie rule removes the coin flip: larger count first; then smaller left identifier; then smaller right identifier. With it, the same input produces the same merges, every time, on every machine. Determinism is what makes tokenizers comparable, gradable, and (later in the course) reloadable.
+
+**Worksheet:** to see if you understand the tie rule, do [questions 1.10 and 1.11](WORKSHEET.md).
 
 ### <font color="#79c0ff">The rules are the tokenizer</font>
 
@@ -158,6 +168,8 @@ Training mutates `documents`, but the transformed documents are not the durable 
 - `decode` can reverse the process, expanding each learned token back through its rule until only bytes remain, reconstructing the original text exactly.
 
 That is why Part 2 appends a `MergeRule` on every merge. The `encode` and `decode` stubs in the starter stay unimplemented this week (they are the stretch goal), but the list they depend on must be built now: retrofitting it later means retraining every tokenizer you ever saved.
+
+**Worksheet:** to see if you understand why the list of rules is kept in order, do [questions 1.12 and 1.13](WORKSHEET.md).
 
 ## <font color="#388bfd">Worked Trace</font>
 
@@ -183,6 +195,8 @@ A file containing the seven characters `abab ab` loads as (`a` = 97, `b` = 98, s
 ```
 
 **Merge 2.** The new counts are `(256, 256) -> 1`, `(256, 32) -> 1`, and `(32, 256) -> 1`. No pair occurs at least twice, so `mergeMostFrequentPair` returns `false` and training stops, even if more merges were requested.
+
+**Worksheet:** to see if you understand the worked trace, do [questions 1.14 to 1.16](WORKSHEET.md).
 
 ## <font color="#388bfd">What a Token Buys</font>
 
@@ -237,6 +251,8 @@ The tokenizer makes two promises to every later chapter:
 
 </details>
 
+**Worksheet:** to see if you understand what a token buys, do [questions 1.17 to 1.21](WORKSHEET.md).
+
 ## <font color="#388bfd">One Pass or Many?</font>
 
 There are two honest ways to write the replacement in Part 2, and the [assignment](ASSIGNMENT.md) grades them differently:
@@ -245,6 +261,8 @@ There are two honest ways to write the replacement in Part 2, and the [assignmen
 - **Single pass (A level).** Walk each document exactly once, left to right, building a new list: when the tokens at positions `i` and `i + 1` match the pair, append the new token and jump ahead two positions; otherwise append the current token and move ahead one. One merge then costs time proportional to *n*: the best possible, since every token must at least be looked at.
 
 Carry this question into later chapters: even the single-pass version recounts *every* pair from scratch after *every* merge, though one merge only changes counts near the positions it touched. Could the counts be updated instead of recomputed? That is the first of the optional extensions.
+
+**Worksheet:** to see if you understand the two ways to replace a pair, do [questions 1.22 and 1.23](WORKSHEET.md).
 
 ## <font color="#388bfd">Evidence Checkpoint</font>
 
@@ -257,6 +275,57 @@ Train on a real archive file and watch the numbers. Add a `main` method (or a se
 5. Prints `vocabularySize()` and `getMergeRules().size()`, and confirms that vocabulary size equals 256 plus the merges *performed*, which may be fewer than the 128 requested.
 
 On ordinary English text the token count should fall substantially, and the earliest merges should be recognizable: spaces attached to common letters, then fragments like `th` and `in`. On the tiny `abab ab` trace above, your program must reproduce the numbers by hand exactly.
+
+## <font color="#388bfd">Worksheet Answers - Part 1</font>
+
+Check your work after you have tried each question. Part 2 of the worksheet has no answers here: it is collected.
+
+**From files to tokens**
+
+1. **1.1:** already written in the starter code; learned nothing yet, so every token is one byte.
+2. **1.2:** `[98, 97, 32, 98]`. The smallest value is 0 and the largest is 255. Every merge invents a new token, and the first is numbered 256, which does not fit in a byte.
+3. **1.3:** 256, then 259, then 496.
+
+**Your task, Part 1**
+
+1. **1.4:** no. Each file is its own document, and the documents are never joined. Those two bytes were never next to each other.
+2. **1.5:** `(97, 98)`, `(98, 97)`, `(97, 98)`, so `(97, 98)` is found 2 times and `(98, 97)` 1 time. With the second document: 3 and 1, because the 98 that ends one document and the 97 that starts the next are not a pair.
+
+**Your task, Part 2**
+
+1. **1.6:** no. It looks only at the counts: the pair found most often wins, and a fixed rule settles ties.
+2. **1.7:** 256; `[256, 256, 99]`; 257.
+3. **1.8:** 2 times, at positions 0 and 1 and at positions 1 and 2. The merge produces `[256, 97]`. Replacement goes left to right without overlap: once the first two tokens are used up, the middle 97 is gone.
+4. **1.9:** no. An identifier is a label, a name for one token. A bigger number does not mean a more important token.
+
+**Why ties must break deterministically**
+
+1. **1.10:** no, the order is unspecified. No: a tie needs a rule that gives the same answer every time.
+2. **1.11:** `(32, 101)`, by left identifier, since 32 is smaller than 97. `(97, 32)`, by right identifier, since the left identifiers are equal and 32 is smaller than 98. `(97, 98)`, by count, since 3 is larger than 2.
+
+**The rules are the tokenizer**
+
+1. **1.12:** the ordered list of merge rules. It can cut new text into tokens and turn tokens back into text. The changed documents only cover the text that was trained on.
+2. **1.13:** after rule 1: `[256, 32, 256]`. After rule 2: `[257, 256]`. In the wrong order, rule 2 finds nothing, because token 256 does not exist yet. Rule 1 then gives `[256, 32, 256]`: 3 tokens where the right order gives 2.
+
+**Worked trace**
+
+1. **1.14:** no. `train(5)` performs at most 5 merges. It stops as soon as no pair occurs at least twice.
+2. **1.15:** counts 3, 1, 1, 1. `(97, 98)` wins and becomes token 256. The document becomes `[256, 256, 32, 256]`.
+3. **1.16:** counts 1, 1, 1. It returns `false`, because no pair occurs at least twice. 1 merge in all, `vocabularySize()` returns 257, and the list holds 1 rule.
+
+**What a token buys**
+
+1. **1.17:** no, the rules are frozen. They were learned from the training text only.
+2. **1.18:** 279, then 142, then 30. With no merges, every token is one byte.
+3. **1.19:** too few: the view is only a few letters wide, so the machine cannot see the order label and the topping at once. Too many: whole phrases become single tokens that appear once or twice, which leaves nothing to learn from.
+4. **1.20:** the first text looks like the training tickets, so the pairs the rules were learned from are in it. The second holds almost none of them. The rules were learned from one particular archive.
+5. **1.21:** nothing is lost, and the rules are frozen. Bytes `[97, 98, 97, 98, 32, 97, 98]`, characters `abab ab`.
+
+**One pass or many?**
+
+1. **1.22:** no. The final documents are identical, and only the amount of work differs. About 2 times for the single pass, and about 4 times for multiple passes at their worst.
+2. **1.23:** position 0: a match, append 256, move ahead 2. Position 2: tokens 97, 98, a match, append 256, move ahead 2. Position 4: no match, append 99, move ahead 1. New document `[256, 256, 99]`.
 
 ## <font color="#388bfd">Misconception Checkpoint</font>
 
