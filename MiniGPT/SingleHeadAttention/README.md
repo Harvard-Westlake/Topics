@@ -17,7 +17,7 @@
 
 ## <font color="#388bfd">Nobody Labels Where to Look</font>
 
-Start with the smallest spotlight there is: **one dial**. It reads Chapter 3's Order A sentence cut down to six tokens. This chapter calls a line like that a **ticket**:
+Start with the smallest spotlight there is: **one dial**. It reads the six-token line from the end of Chapter 3: the three order slips, written one token at a time. This chapter calls a line like that a **ticket**:
 
 | Position | 0 | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Position 5 is the asking position. The token that should come next is `pineapple
 - Two earlier positions each hold a topping: position 1 holds `pineapple`, position 3 holds `pepperoni`.
 - The dial is how much more the asking position scores position 1 than position 3.
 - Softmax turns the two scores into a **look**: the share of the spotlight that lands on each position. These shares are Chapter 3's attention weights.
-- The blend of what it hears becomes its forecast for the next token (Chapter 3's blend, then Chapter 4's softmax).
+- The mix of what it hears becomes its forecast for the next token (Chapter 3's mix, then a second softmax, as on the order desk).
 
 Here is the whole calculation with the dial at 0:
 
@@ -37,8 +37,8 @@ Here is the whole calculation with the dial at 0:
 | --- | ---: | ---: |
 | Score: the two differ by the dial | 0 | 0 |
 | Look: softmax of the scores | 50% | 50% |
-| Blend: each position hands over one slot for its topping, weighted by the look | 0.5 | 0.5 |
-| Forecast: softmax of the blend | 50% | 50% |
+| Mix: each position hands over one slot for its topping, weighted by the look | 0.5 | 0.5 |
+| Forecast: softmax of the mix | 50% | 50% |
 
 The dial starts at 0, so the look is 50 / 50 and the forecast is a coin flip. Then the next token turns out to be `pineapple`. Nobody says "you should have looked at position 1". The only message is "the next token was pineapple", and the only grade is Chapter 4's loss.
 
@@ -47,7 +47,7 @@ Follow the blame backward one link at a time, exactly as Chapter 6's audit does:
 | Link in the chain | Its local sensitivity | At dial = 0 |
 |---|---|---:|
 | loss, back to the forecast | forecast minus answer sheet (Chapter 4's shortcut) | $0.5 - 1 = -0.5$ |
-| forecast, back to the look | the blend holds one slot per topping, so a look that leaves one topping arrives at the other and counts twice | $2$ |
+| forecast, back to the look | the mix holds one slot per topping, so a look that leaves one topping arrives at the other and counts twice | $2$ |
 | look, back to the dial | softmax's slope: look × (1 − look) | $0.5 \times 0.5 = 0.25$ |
 
 The formula in the third link is new. Check it the Chapter 4 way, with a wiggle: with the dial at +0.01 the look at position 1 is 0.5025, and with the dial at −0.01 it is 0.4975, so the slope is $(0.5025 - 0.4975) \div 0.02 = 0.25$.
@@ -93,7 +93,7 @@ The demo below runs this one dial first. Then it trains a whole spotlight, which
 
 ## <font color="#388bfd">Three Learned Roles, One Old Pipeline</font>
 
-In Chapter 3 one stat card played every role: it was the request, the face the request was matched against, and the thing carried into the blend. A learned spotlight gives each role its own set of dials. One such spotlight is called an **attention head**, or a head for short. Each set of dials is Chapter 5's weigh-and-add layer with no gate.
+In Chapter 3 a person handed each position its three roles: the tag was both its query and its key, and the topping message was its value. A learned spotlight makes all three from the one card at a position, and gives each role its own set of dials. One such spotlight is called an **attention head**, or a head for short. Each set of dials is Chapter 5's weigh-and-add layer with no gate.
 
 | Role | Plain meaning | In `HashMap` terms | Made by |
 |---|---|---|---|
@@ -112,7 +112,7 @@ score = query · key ÷ √(head width)   Chapter 3's dot product, on learned ve
         ↓
 causal mask, then softmax             Chapter 3, unchanged
         ↓
-blend of the values                   Chapter 3, unchanged
+mix of the values                     Chapter 3, unchanged
         ↓
 output dials, added back to the card  the position keeps what it knew and adds what it heard
         ↓
@@ -123,8 +123,8 @@ Two phrases in that pipeline are new. Everything else comes from Chapters 3 to 5
 
 | In the pipeline | Read it as | In the head measured in the next section |
 | --- | --- | --- |
-| head width | how many numbers a query, a key, or a value holds: Chapter 3's dimension $d$ | 8, so every dot product is divided by $\sqrt{8} \approx 2.83$ |
-| output dials | one more weigh-and-add layer with no gate, which turns the blend back into a list as long as the card | 8 numbers in, 8 numbers out |
+| head width | how many numbers a query, a key, or a value holds: Chapter 3's number of matching slots | 8, so every dot product is divided by $\sqrt{8} \approx 2.83$ |
+| output dials | one more weigh-and-add layer with no gate, which turns the mix back into a list as long as the card | 8 numbers in, 8 numbers out |
 
 Two facts about this pipeline carry the rest of the course:
 
@@ -195,10 +195,10 @@ Check your work after you have tried each question. Part 2 of the worksheet has 
 **Nobody labels where to look**
 
 1. **7.1:** only which token came next; 0, so neither topping is favored.
-2. **7.2:** the look is `0.5, 0.5`, the blend is `0.5, 0.5`, and the forecast is `0.5, 0.5`. Loss $= -\ln(0.5) = 0.693$.
+2. **7.2:** the look is `0.5, 0.5`, the mix is `0.5, 0.5`, and the forecast is `0.5, 0.5`. Loss $= -\ln(0.5) = 0.693$.
 3. **7.3:** $0.5 - 1 = -0.5$, then 2, then $0.5 \times 0.5 = 0.25$. Blame $= -0.5 \times 2 \times 0.25 = -0.25$. The chain rule: along a path, sensitivities multiply. The wiggle gives $(0.5025 - 0.4975) \div 0.02 = 0.25$, the same as the third link.
 4. **7.4:** new dial $= 0 - 1 \times (-0.25) = 0.25$. Scores `0.25, 0`; subtract 0.25 to get `0, −0.25`; raise $e$ to each to get `1.0000, 0.7788`; divide by 1.7788 to get `0.5622, 0.4378`. That is the lesson's 56.2% look at position 1.
-5. **7.5:** blend `0.5622, 0.4378`; subtract 0.5622 to get `0, −0.1244`; raise $e$ to each to get `1.0000, 0.8830`; divide by 1.8830 to get `0.531, 0.469`. New loss $= -\ln(0.531) = 0.633$, smaller than 0.693. The lesson prints the same loss to four places: 0.6329.
+5. **7.5:** mix `0.5622, 0.4378`; subtract 0.5622 to get `0, −0.1244`; raise $e$ to each to get `1.0000, 0.8830`; divide by 1.8830 to get `0.531, 0.469`. New loss $= -\ln(0.531) = 0.633$, smaller than 0.693. The lesson prints the same loss to four places: 0.6329.
 6. **7.6:** blame $= +0.5 \times 2 \times 0.25 = +0.25$, so the new dial is $0 - 1 \times 0.25 = -0.25$. The look moves toward position 3. Positive blame tells a dial to turn down.
 7. **7.7:** nobody. The only message was "the next token was pineapple". The look moved because looking at position 1 made the forecast better.
 8. **7.8:** `get` is all or nothing. There is no "a little more toward this entry", so a small nudge changes nothing and blame has nothing to turn. Chapter 3's softmax made the lookup soft.
@@ -210,7 +210,7 @@ Check your work after you have tried each question. Part 2 of the worksheet has 
 3. **7.11:** position 0: `[1, 1, 2, 0]`. Position 5: `[3, 0, 1, 1]`. No, the two cards differ. With no position cards both would be the token card `[1, 0, 2, 0]`, so yes.
 4. **7.12:** position 1: dot product 8, score 4. Position 3: dot product 4, score 2. Position 5: dot product 0, score 0. Every dot product was divided by $\sqrt{4} = 2$. The lesson's head divides by $\sqrt{8} \approx 2.83$.
 5. **7.13:** scores `0, 4, 0, 2, 0, 0`; subtract 4 to get `−4, 0, −4, −2, −4, −4`; raise $e$ to each to get `0.0183, 1.0000, 0.0183, 0.1353, 0.0183, 0.0183`; divide by 1.2085 to get `0.015, 0.827, 0.015, 0.112, 0.015, 0.015`. The correct topping, at position 1, gets 0.827 of the look, about 83%. At position 3 the mask removes positions 4 and 5, so no: a change at position 5 cannot change position 3's row.
-6. **7.14:** the blend is 0.827 × `[1, 0, 1, 0]` plus 0.112 × `[0, 1, 1, 0]`, which is `[0.827, 0.112, 0.939, 0]`. Position 5 now holds `[3, 0, 1, 1]` plus `[1, −1, 0, 2]`, which is `[4, −1, 1, 3]`. A replaced card would have lost what the position already knew: its own token, `A`, and where it sits.
+6. **7.14:** the mix is 0.827 × `[1, 0, 1, 0]` plus 0.112 × `[0, 1, 1, 0]`, which is `[0.827, 0.112, 0.939, 0]`. Position 5 now holds `[3, 0, 1, 1]` plus `[1, −1, 0, 2]`, which is `[4, −1, 1, 3]`. A replaced card would have lost what the position already knew: its own token, `A`, and where it sits.
 7. **7.15:** with no position cards a token's card is the same wherever it sits, so the two tickets are the same six cards and get the same forecast. Their answers differ, so the head can be right on only one of them. The training tickets come in such pairs, and one right out of each pair is 50%.
 
 **A rule or a list?**

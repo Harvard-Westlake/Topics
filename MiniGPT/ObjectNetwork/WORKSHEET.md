@@ -422,7 +422,7 @@ Collapse `outputSecond` of the gateless practice network into a single weighted 
 
 <div class="exercise-body-text">
 
-Chapter 3's stat cards had slots a person named and numbers a person typed in. Who filled in the numbers on these cards? ________________________ Does slot 0 have a name? ________
+Chapter 3's four-feature cards had slots a person named and numbers a person typed in. Who filled in the numbers on these cards? ________________________ Does slot 0 have a name? ________
 
 </div>
 </section>

@@ -9,7 +9,7 @@
 
 A second engine that trains the models you already have, using plain `double` arrays and loops in place of receipts.
 
-- **The parts.** Card lookup, a weigh-and-add layer, the gate, softmax with the loss, and the three attention steps (match scores, causal softmax, blend). Each part runs forward and backward, and each keeps a blame array beside its values.
+- **The parts.** Card lookup, a weigh-and-add layer, the gate, softmax with the loss, and the three attention steps (match scores, causal softmax, mix). Each part runs forward and backward, and each keeps a blame array beside its values.
 - **The scope.** Only what Chapters 5 through 7 need. This is not a general numerical library: no extra dimensions, no views, no broadcasting.
 - **The referee.** Your Chapter 6 engine, unchanged. Every backward loop is accepted only when it matches the scalar engine on the same tiny model.
 - **The payoff.** Chapter 7's attention head, trained again on the dense engine from the same starting dials, with both runs timed.

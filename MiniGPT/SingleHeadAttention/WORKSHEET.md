@@ -88,8 +88,8 @@ The one-dial spotlight scores only the two positions that hold a topping. Run it
 | --- | ---: | ---: |
 | The scores: they differ by the dial | 0 | 0 |
 | The look: softmax of the scores | | |
-| The blend: one slot per topping | | |
-| The forecast: softmax of the blend | | |
+| The mix: one slot per topping | | |
+| The forecast: softmax of the mix | | |
 
 The next token turns out to be `pineapple`. The loss is $-\ln$ of the chance the forecast gave it: $-\ln($ ________ $)$ = ________
 
@@ -144,11 +144,11 @@ The two scores now differ by the new dial. Run softmax to get the new look.
 
 <div class="exercise-body-text">
 
-The new look is the new blend. Run softmax on the blend to get the new forecast, then grade it.
+The new look is the new mix. Run softmax on the mix to get the new forecast, then grade it.
 
 | Step | `pineapple` | `pepperoni` |
 | --- | ---: | ---: |
-| The blend | | |
+| The mix | | |
 | Subtract the largest | | |
 | Raise $e$ to each | | |
 | Divide by the total, which is ________ | | |
@@ -216,10 +216,10 @@ For each part of the spotlight, write what this chapter does with it: **learned*
 | Part of the spotlight | In Chapter 3 | In this chapter |
 | --- | --- | --- |
 | The numbers on each card | typed in by a person | |
-| The query and the key behind each score | the same stat card, used twice | |
-| The causal mask | removes the cards to the right | |
+| The query and the key behind each score | the same tag, used twice | |
+| The causal mask | covers every later position | |
 | Softmax | turns the scores into weights | |
-| The blend | mixes the values by the weights | |
+| The mix | adds the values, each times its weight | |
 
 How many backward formulas do you write by hand in this chapter? ________ Which Chapter 6 method delivers blame to every dial? ________________
 
@@ -342,11 +342,11 @@ value at every other position:     [0, 0, 0, 0]
 
 <div class="exercise-body-text">
 
-Blend the values, using your weights from 7.13.
+Mix the values, using your weights from 7.13.
 
-Blend = [ ________ , ________ , ________ , ________ ]
+Mix = [ ________ , ________ , ________ , ________ ]
 
-The output dials turn that blend into `[1, −1, 0, 2]`, and the head adds it to the card at position 5, which is your second answer to 7.11. What does position 5 hold now?
+The output dials turn that mix into `[1, −1, 0, 2]`, and the head adds it to the card at position 5, which is your second answer to 7.11. What does position 5 hold now?
 
 [ ________ , ________ , ________ , ________ ]
 
@@ -524,7 +524,7 @@ Write **T** or **F** beside each statement.
 | Statement | T or F |
 | --- | --- |
 | During training the machine is told which position holds the answer. |   |
-| The causal mask, softmax, and the blend are the same calculations as in Chapter 3. |   |
+| The causal mask, softmax, and the mix are the same calculations as in Chapter 3. |   |
 | At one position, the query, the key, and the value are made from three different cards. |   |
 | Every blame in this chapter comes from `backward`, with no backward formula written by hand. |   |
 | The never-seen pairings are used to nudge the dials. |   |
@@ -564,7 +564,7 @@ Run the spotlight forward with the nudged dial, then grade it.
 | Subtract the largest score | | |
 | Raise $e$ to each | | |
 | The look: divide by the total, which is ________ | | |
-| The blend | | |
+| The mix | | |
 | Subtract the largest | | |
 | Raise $e$ to each | | |
 | The forecast: divide by the total, which is ________ | | |
@@ -709,11 +709,11 @@ value at every other position:     [0, 0, 0, 0]
 
 <div class="exercise-body-text">
 
-Blend the values, using your weights from 7.28.
+Mix the values, using your weights from 7.28.
 
-Blend = [ ________ , ________ , ________ , ________ ]
+Mix = [ ________ , ________ , ________ , ________ ]
 
-The output dials turn that blend into `[0.5, −1, 2, 0]`. Use your card for `B` at position 5 from 7.26. What does position 5 hold after the head?
+The output dials turn that mix into `[0.5, −1, 2, 0]`. Use your card for `B` at position 5 from 7.26. What does position 5 hold after the head?
 
 [ ________ , ________ , ________ , ________ ]
 

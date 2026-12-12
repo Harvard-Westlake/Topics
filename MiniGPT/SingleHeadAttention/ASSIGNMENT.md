@@ -10,7 +10,7 @@
 One trainable attention head, built on your Chapter 6 engine and trained on order tickets.
 
 - **The tickets.** Six tokens each: `A topping B topping ? label`. There are six toppings, and the correct next token is the asked label's topping. Three pairings (pineapple with olive, pepperoni with basil, mushroom with onion) are kept out of training in both orders, which leaves 48 training tickets and 12 never-seen tickets.
-- **The model.** Learned token cards and position cards, a query, a key, and a value for every position, Chapter 3's causal mask, softmax, and blend, output dials whose result is added back to the card, and unrestricted scores over the nine-token vocabulary.
+- **The model.** Learned token cards and position cards, a query, a key, and a value for every position, Chapter 3's causal mask, softmax, and mix, output dials whose result is added back to the card, and unrestricted scores over the nine-token vocabulary.
 - **The training.** Chapter 6's lifecycle (Reset, Grade, Measure, Nudge) on all 48 training tickets at once, graded only on the token after the question. Every blame comes from `backward`: this assignment contains no hand-written backward code.
 - **The probes.** With the dials frozen, measure the never-seen pairings, a ticket with its two toppings swapped, and all 60 tickets rewritten with Order B first.
 
