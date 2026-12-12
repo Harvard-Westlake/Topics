@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 318" width="720" height="318" role="img">
-  <title>A hash map lookup returns one entry; the spotlight returns a share of every card</title>
+  <title>The best earlier match selects one source. The spotlight gives a share to every visible card.</title>
   <rect width="720" height="318" fill="#0d1117" rx="8"/>
   <rect x="24" y="16" width="324" height="286" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
-  <text x="186" y="42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#79c0ff" text-anchor="middle" font-weight="bold">HashMap.get</text>
+  <text x="186" y="42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#79c0ff" text-anchor="middle" font-weight="bold">Best earlier match</text>
   <rect x="38" y="62" width="92" height="44" rx="6" fill="#161b22" stroke="#f0883e" stroke-width="1.5"/>
   <text x="84.0" y="82.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#e6edf3" text-anchor="middle" font-weight="bold">PINEAPPLE</text>
   <text x="84.0" y="98.0" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="10" fill="#8b949e" text-anchor="middle" font-weight="normal">position 0</text>

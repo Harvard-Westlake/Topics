@@ -70,7 +70,7 @@ Each chapter has one interactive page that shows its idea happening, and a short
 | 2 | [The Context Ladder](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/context-ladder.html) ([source](MarkovBaseline/demos/context-ladder.html)) | A longer memory sees more and runs out of examples faster. |
 | 2 | [Count, Forecast, Grade, Speak](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/count-forecast-grade-speak.html) ([source](MarkovBaseline/demos/count-forecast-grade-speak.html)) | Counting writes the tables, and forecasting, grading, and speaking only read them. |
 | 2 | [Split First, Then Merge](https://harvard-westlake.github.io/Topics/MiniGPT/MarkovBaseline/demos/split-first-then-merge.html) ([source](MarkovBaseline/demos/split-first-then-merge.html)) | A tokenizer that has read the test text makes the score better than the model deserves. |
-| 3 | [The Soft Lookup](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/soft-lookup.html) ([source](FixedAttention/demos/soft-lookup.html)) | Attention is `HashMap.get` turned from a switch into a dial. |
+| 3 | [The Order Desk](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/order-desk.html) ([source](FixedAttention/demos/order-desk.html)) | Swap the toppings or change the question. Which experiment changes the attention weights? |
 | 4 | [The Downhill Table](https://harvard-westlake.github.io/Topics/MiniGPT/TrainableBigram/demos/downhill-table.html) ([source](TrainableBigram/demos/downhill-table.html)) | A loss smooth enough to follow downhill rebuilds the counted table. |
 | 5 | [Shared Cards](https://harvard-westlake.github.io/Topics/MiniGPT/ObjectNetwork/demos/shared-cards.html) ([source](ObjectNetwork/demos/shared-cards.html)) | One flashcard moves one row of a table and nearly every dial of a network. |
 | 6 | [Three Starts](https://harvard-westlake.github.io/Topics/MiniGPT/ScalarAutograd/demos/three-starts.html) ([source](ScalarAutograd/demos/three-starts.html)) | Blame is exact, so dials that start identical stay identical. |
@@ -120,7 +120,7 @@ Everything else is taught in the chapter that first needs it:
 | --- | --- |
 | A probability as a share of a count, and a forecast for every possible next token | Chapter 2 (after a four-row reminder of the Markov chain) |
 | The natural logarithm, written $\ln$ and computed with `Math.log` | Chapter 2 |
-| A list of numbers as a card, and the dot product of two cards | Chapter 3 |
+| A list of numbers as a vector, and the dot product of two vectors | Chapter 3 |
 | A slope, and stepping downhill along it | Chapter 4 |
 | Walking a chain of calculations in order, forward and then backward | Chapter 6 |
 
@@ -190,13 +190,13 @@ This is a spiral curriculum. Attention appears first in a simple, non-learning f
 
 ### <font color="#79c0ff">Worksheets</font>
 
-Every chapter has a printable worksheet. Part 1 is answered while you read, at each **Worksheet** line in the lesson, and its answers are at the end of the lesson page. Part 2 asks the same ideas again on an example you have not seen, with the lesson closed, and is handed in. To print one, open it and use the **Print** button at the top of the page.
+Every chapter has a printable worksheet. Part 1 is answered while you read, at each **Worksheet** line in the lesson, and its answers are at the end of the lesson page. Part 2 asks the same ideas again on an example you have not seen, with the lesson closed, and is handed in. To print one, open it and use the **Print** button at the top of the page. Chapter 3's worksheet is a PDF: open it and print it from there.
 
 | Chapter | Worksheet | Part 1: as you read | Part 2: on your own |
 |---|---|---|---|
 | 1 | [Patterns Become Tokens](Tokenizer/WORKSHEET.md) | 1.1 to 1.23 | 1.24 to 1.35 |
 | 2 | [The Reader with One-Step Memory](MarkovBaseline/WORKSHEET.md) | 2.1 to 2.27 | 2.28 to 2.42 |
-| 3 | [The Hand-Built Spotlight](FixedAttention/WORKSHEET.md) | 3.1 to 3.39 | 3.40 to 3.54 |
+| 3 | [The Hand-Built Spotlight](FixedAttention/assets/chapter-3-worksheet.pdf) | 3.1 to 3.16 | 3.17 to 3.24 |
 | 4 | [A Table That Learns](TrainableBigram/WORKSHEET.md) | 4.1 to 4.57 | 4.58 to 4.78 |
 | 5 | [From Exact Symbols to Features](ObjectNetwork/WORKSHEET.md) | 5.1 to 5.54 | 5.55 to 5.78 |
 | 6 | [Following the Error Backward](ScalarAutograd/WORKSHEET.md) | 6.1 to 6.49 | 6.50 to 6.72 |

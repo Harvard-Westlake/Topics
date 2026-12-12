@@ -2,268 +2,202 @@
 
 # The Hand-Built Spotlight - Day 1 of 2
 
-*<font color="#8b949e">Day 1 mixes the cards by hand: first in equal shares, then in shares set by scores you write yourself.</font>*
+*<font color="#8b949e">A position can choose how much to read from each slip and collect the information those slips carry.</font>*
 
 </div>
 
 ---
 
-Read the [chapter overview](README.md) first. It sets up the table of three cards and the grid this page fills in.
+Open the [three slips](README.md) again. Cover the order labels but leave the toppings visible. You see pineapple and pepperoni. Can you fill Order A?
 
-## <font color="#388bfd">Vocabulary</font>
+Now uncover the labels and cover the toppings. You can find A immediately. Can you tell the cook what goes on it?
 
-Every term below is used on this page, in the order it appears. Each one is explained again where it first comes up.
+You just separated **how we find information** from **what we find**. We need both. Today we will stop the program right after it has collected the information.
 
-| Term | Definition | Picture to hold |
+## <font color="#388bfd">1. What can one slip give another?</font>
+
+Imagine taking an open-notes quiz. You can read the question on your paper. You can also consult a page of notes. The question tells you which page to look for. The notes supply something you could not get from the question alone.
+
+For a computer, we need a way to combine pieces of information. What would half of the word `pineapple` mean? Instead, give each slip two boxes. Put a 1 in the box for the topping it mentions and a 0 in the other. A slip with no topping written on it gets two zeros.
+
+| Position | Slip | Pineapple | Pepperoni | Message |
+| ---: | --- | ---: | ---: | --- |
+| 0 | A gets pineapple | 1 | 0 | `[1, 0]` |
+| 1 | B gets pepperoni | 0 | 1 | `[0, 1]` |
+| 2 | Ask A | 0 | 0 | `[0, 0]` |
+
+A short ordered list of numbers is a **vector**. Java can store one in a `double[]`. The vector a position offers to send is its **value**. Here the value is a two-number topping message. A real model can use many more numbers, often with no simple names.
+
+Notice what we just gave position 2. It has an order label, A, and a blank topping message. It can ask a precise question without already knowing the answer.
+
+### <font color="#79c0ff">What can position 0 see?</font>
+
+Suppose the cook wrote all three slips yesterday. You have the whole stack. We want the calculation at each position to work exactly as it would have when the cook had written only that far.
+
+- At position 0, uncover slip 0 alone.
+- At position 1, uncover slips 0 and 1.
+- At position 2, uncover all three.
+
+Keeping later positions covered is the **causal mask**. It prevents information from the future from traveling into an earlier result. The newest visible slip stays in view. It has already been read.
+
+### <font color="#79c0ff">Stage 1. Give every visible slip an equal share</font>
+
+A share of **what**? Give the reader one unit of attention to divide among visible positions. The fraction assigned to each source is its **attention weight**. Multiply that source's entire message by its weight. Then add the contributions, one box at a time.
+
+| Reader | From slip 0 | From slip 1 | From slip 2 | Collected message |
+| --- | ---: | ---: | ---: | --- |
+| Position 0 | 1 | Covered | Covered | `[1, 0]` |
+| Position 1 | 1/2 | 1/2 | Covered | `[1/2, 1/2]` |
+| Position 2 | 1/3 | 1/3 | 1/3 | `[1/3, 1/3]` |
+
+The middle three columns form the **attention matrix**. It is a `double[][]`. Each row belongs to a reader. Each column belongs to a source. The program stores exactly `0.0` in every covered cell. In Java, `weights[1][0]` means “how much reader 1 takes from source 0.”
+
+At position 0, the slip carrying pineapple gets 100% of the attention because it is the only visible source. Look at what the cook actually wrote next. **Pepperoni.** Can you see why 100% attention to pineapple tells us so little about the next topping?
+
+At position 2, the first third brings pineapple information, the second third brings pepperoni information, and the final third brings two zeros. The three weights add to 1. The two collected numbers add to 2/3. This is fine. They measure different things.
+
+**Try changing the question to B.** Equal shares produce the same message. We have built a way for information to travel. Now we need a way to select what matters.
+
+**Worksheet:** Trace the three readers in [questions 3.3 to 3.5](assets/chapter-3-worksheet.pdf).
+
+## <font color="#388bfd">2. Which of you is useful to me?</font>
+
+Stand at position 2. Look back over every visible slip, including the one in your hand. You want information about A. You can compare the letter A with every order label without knowing anything about the toppings.
+
+Three jobs now have names.
+
+| Job | On our desk | Technical name |
 | --- | --- | --- |
-| Attention weight | The share one card gets in another card's mix. The weights in a row add up to 1. | One slice of a pie chart |
-| Attention matrix | The grid of attention weights: one row for each card doing the mixing. | One pie chart per row |
-| Context window | The tokens a model can look at while it works on one position. | The cards on the table |
-| Causal | Allowed to use only itself and earlier positions. | Reading left to right, with no peeking ahead |
-| Attention score | A number saying how much one card should count for another. Any number at all. | Points written on a scratchpad |
-| Query | What the current position is looking for. | The request slip the asking card fills out |
-| Key | How a card announces itself so it can be matched. | The face of the card |
-| Value | The information a card adds to a mix. | What the card carries |
-| Softmax | The calculation that turns a row of scores into weights that add up to 1. | The machine that turns points into pie slices |
-| Attention | Scoring the available cards, turning the scores into weights, and mixing by those weights. | A pie chart, then a mix |
-| Self-attention | Attention in which the cards being scored come from the same sequence as the asking card. | The cards on one table reading each other |
+| What am I looking for? | The reader at position 2 requests A. | **Query** |
+| How can you find me? | Each source shows its order label, A, B or A. | **Key** |
+| What can I send if you read me? | Each source offers its two topping numbers. | **Value** |
 
-## <font color="#388bfd">Stage 1: Every Card Counts the Same</font>
+The query means “find information associated with A.” It says nothing about whether the next topping should be pineapple or pepperoni. The program has to consult the messages to get that information.
 
-*<font color="#8b949e">Filling 1 of 3: equal scores. Nobody decides anything, so every allowed card gets the same share.</font>*
+### <font color="#79c0ff">Stage 2. Compare one query with every visible key</font>
 
-Before one card can count for *more* than another, information has to be able to travel from earlier cards to later ones at all. Stage 1 builds that with the simplest rule there is:
+Write one rule. Give a matching order label 4 points. Give any other visible label 0 points. We chose 4 to make the effect easy to see. This raw number is a **score** for a pair of positions.
 
-> At each position, mix that card with **every card to its left**, all in equal shares.
+| Reader at 2 | Source | Comparison | Score | Source's value |
+| --- | --- | --- | ---: | --- |
+| A | 0 | A matches A | 4 | `[1, 0]` |
+| A | 1 | A differs from B | 0 | `[0, 1]` |
+| A | 2 | A matches A | 4 | `[0, 0]` |
 
-The table of cards does not change while this happens. All three cards stay where they are. Those cards, the ones a position can look across, are its **context window**. The only thing that changes from one row to the next is **where you are standing**, and where you stand decides which cards you may mix.
+**Why does the question get a score?** Follow the first column down. The query stays the same. Follow the second column down. Each visible source gets a turn, including position 2. In the last comparison we use position 2's query to check position 2's own key. Both say A. The same rule gives them 4.
 
-![The same three cards, PINEAPPLE, PEPPERONI and PINEAPPLE, drawn three times, once for each place to stand. Standing at position 0, only card 0 is lit, with share 1, and the two cards to its right are greyed out and marked not allowed. Standing at position 1, cards 0 and 1 are lit with share one half each and card 2 is greyed out. Standing at position 2, all three cards are lit with share one third each. A note reads the table never changes, only where you stand.](assets/stage1-equal-shares.svg)
+If you were looking through your notes, you could also reread the question. Sometimes it contains a useful clue. This particular question has the right label and supplies no topping. The label determines its match. The message determines its contribution.
 
-| Standing at | Share of card 0 `PINEAPPLE` | Share of card 1 `PEPPERONI` | Share of card 2 `PINEAPPLE` |
+```java
+// Read one row of the comparison table.
+String sought = orderLabels[readerPosition];
+for (int sourcePosition = 0; sourcePosition <= readerPosition; sourcePosition++) {
+    String offered = orderLabels[sourcePosition];
+    scores[sourcePosition] = sought.equals(offered) ? 4.0 : 0.0;
+}
+```
+
+Every position can take a turn as reader. Every visible position can serve as a source. We call this **self-attention** because the questions and sources come from the same sequence.
+
+**Worksheet:** Explain the last comparison in [questions 3.6 to 3.7](assets/chapter-3-worksheet.pdf).
+
+## <font color="#388bfd">3. How much does each source actually contribute?</font>
+
+Scores of `[4, 0, 4]` cannot be the fractions we use. They add to 8. What if the scores were all zero? Dividing by their sum would fail. We need a rule that works for ties, negative scores and large numbers.
+
+**Softmax** turns a list of scores into nonnegative weights that add to 1. Higher scores get larger weights. Equal scores get equal weights.
+
+| Work on the visible scores only | Slip 0 | Slip 1 | Slip 2 |
 | --- | ---: | ---: | ---: |
-| position 0 | $1$ | not allowed: 0 | not allowed: 0 |
-| position 1 | $\frac{1}{2}$ | $\frac{1}{2}$ | not allowed: 0 |
-| position 2 | $\frac{1}{3}$ | $\frac{1}{3}$ | $\frac{1}{3}$ |
+| Scores | 4 | 0 | 4 |
+| Subtract the largest | 0 | -4 | 0 |
+| Apply `Math.exp` | 1 | 0.0183 | 1 |
+| Divide by the total, about 2.0183 | 0.4955 | 0.0091 | 0.4955 |
 
-That table is the grid from the overview: Filling 1 of the attention matrix. The columns are the cards on the table, and they never move. Each row is one place to stand. No column stands for a card that might come next: every number in the grid is about cards already read.
+Subtracting the same number from every score preserves their relative weights. It keeps the largest exponential at 1, which avoids overflow. Use full precision in Java and round only for display.
 
-### <font color="#79c0ff">Can position 0 mix all three cards?</font>
+<details>
+<summary><strong>See how the scores change at each step</strong></summary>
 
-No. The cards at positions 1 and 2 are on the table the whole time, but position 0 is not allowed to read them. A card may use itself and the cards to its left, and nothing to its right. Mixing that obeys this one-way rule is called **causal**.
+![The two matching scores of 4 become zeros after shifting. Their exponentials equal 1, and they end with equal shares of approximately 0.4955.](assets/softmax-three-steps.svg)
 
-The rule exists because of what the mix is for:
+</details>
 
-- The mix built at each position is what the machine uses to forecast the token that comes right after that position. [Day 2](Day2.md) ends by doing that once by hand.
-- For position 0, the token that comes right after it is the card at position 1.
-- If position 0's mix already contained card 1, the machine would read the answer before guessing it. That is the data leakage Chapter 2 warned about, happening inside one sequence.
+**Why does a score of zero receive anything?** Before shifting, `Math.exp(0)` is 1. After shifting this row, the middle entry becomes `Math.exp(-4)`, still positive. Try three scores of zero. Each exponential is 1, so each position receives a third. That's Stage 1.
 
-So the position you stand at decides the cards you mix, and you never get to choose them separately.
+**Why does a covered position get exactly zero?** Leave it out of the list passed to softmax. In row 1, pass just `[0, 4]`. Write the two resulting weights into columns 0 and 1. Column 2 stays zero. Passing `[0, 4, 0]` would quietly give the future some attention.
 
-### <font color="#79c0ff">The same rule in notation</font>
+### <font color="#79c0ff">The calculation that matters</font>
 
-Only after the numbers make sense, here is Stage 1 as a formula:
+Multiply each message by its own attention weight. Add down the last two columns.
 
-$$y_i = \frac{1}{i+1} \sum_{j=0}^{i} x_j$$
+| Source | Weight | Value | Pineapple contribution | Pepperoni contribution |
+| --- | ---: | --- | ---: | ---: |
+| 0 | 0.4955 | `[1, 0]` | 0.4955 | 0 |
+| 1 | 0.0091 | `[0, 1]` | 0 | 0.0091 |
+| 2 | 0.4955 | `[0, 0]` | 0 | 0 |
+| **Collected at position 2** | | | **0.4955** | **0.0091** |
 
-| Symbol | Read it as | At position 2 of the table | In the starter code |
-| --- | --- | --- | --- |
-| $i$ | the position you are standing at | 2 | `queryPosition` |
-| $j$ | one position being mixed in, from 0 up to $i$ | 0, then 1, then 2 | `keyPosition` |
-| $x_j$ | what the card at position $j$ carries | `SWEET`, `SAVORY`, `SWEET` | one row of `values` |
-| $i + 1$ | how many cards are allowed | 3 | the count of permitted positions |
-| $y_i$ | the finished mix at position $i$ | one third of each card | one row of the output |
+![One query A matches the keys at positions 0 and 2. Both receive 0.4955 attention. Only position 0 contributes pineapple. Position 1 contributes 0.0091 pepperoni.](assets/one-query.svg)
 
-### <font color="#79c0ff">What Stage 1 gets right, and where it fails</font>
+The question received almost half the attention and sent **zero topping information**. Its weight still matters. It takes part of the total, leaving less for the other two sources.
 
-Stage 1 proves information can flow forward, and it fails on purpose. Treating every earlier card as equally important **blurs** useful and useless information together. At position 2 the mix is two thirds `SWEET` and one third `SAVORY`, only because two of the three cards happen to be pineapples. Nothing looked at what any card was. The repair is not more mixing. It is *unequal* mixing.
+The position started with an empty topping message. The attention calculation returned `[0.4955, 0.0091]`. This weighted sum is the **attention output**, also called the **mix**. We keep the input slips unchanged and write the result into a new array.
 
-**Worksheet:** to see if you understand Stage 1, do [questions 3.5 to 3.10](WORKSHEET.md).
+That is what the spotlight does. **The order label helped us find a topping that the question itself never contained.**
 
-## <font color="#388bfd">Stage 2: Scores Written by Hand</font>
+[The Order Desk](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/order-desk.html) ([source](demos/order-desk.html))
 
-*<font color="#8b949e">Filling 2 of 3: manual scores. Same grid, but now a person decides which cards matter more.</font>*
+**Worksheet:** Predict the swap first in [questions 3.8 to 3.9](assets/chapter-3-worksheet.pdf).
 
-Stage 2 has three parts, and each one is finished before the next begins:
+### <font color="#79c0ff">Activity 1</font>
+<details>
+<summary><strong>Swap the Toppings</strong></summary>
 
-| Part | What it does | Result at position 2 |
-| --- | --- | --- |
-| A | Give every allowed card a score, using a rule we make up. | `4, 0, 0` |
-| B | Turn the scores into weights that add up to 1. | `0.965, 0.018, 0.018` |
-| C | Mix what the cards carry, using those weights. | 98% `SWEET`, 2% `SAVORY` |
+*Concept: Exchange the information on two slips while keeping the attention paid to each slip fixed.*
 
-Stage 3, on Day 2, replaces Part A only. Parts B and C are built once, here, and reused unchanged.
+![The original desk holds pineapple under A, pepperoni under B and a question about A with no topping message. The separate answer is covered.](assets/order-slips.svg)
 
-### <font color="#79c0ff">Part A: Score the cards already on the table</font>
+## Task
 
-**What is being scored.** A score is not a guess about the next card. The three cards are already on the table. We stand at one position and give one score to every card that position is allowed to use. A score answers a single question: *how useful is that card to the card I am standing at?* The guess about the next card comes afterwards, from the finished mix.
+1. Open [The Order Desk](https://harvard-westlake.github.io/Topics/MiniGPT/FixedAttention/demos/order-desk.html). Press **Reset**. Work on **Row 2** with **Matching tags (+4)**. Keep the forecast closed.
+2. Copy the three weights and the two numbers in the collected message. Before pressing **Swap toppings**, predict which of those five numbers will change.
+3. Swap the toppings. Explain the result using the order labels and the topping messages. Now press **Ask B**. What changed this time?
+4. Select **Row 1**. Switch between **Ask A** and **Ask B**. Explain why this row stays exactly the same.
 
-**Where we stand.** Every position gets a turn, and each turn fills one row of the grid. This page works the turn of position 2, because it has the most cards to choose from. The card standing there is called the **asking card**.
+*(Standalone file: [activities/01-swap-the-toppings.md](activities/01-swap-the-toppings.md))*
 
-![The three cards on the table, with the asking card at position 2 outlined in purple. Three arrows leave the asking card and point backward at the cards already on the table: one to card 0 PINEAPPLE labeled score 4, same face on an earlier card; one to card 1 PEPPERONI labeled score 0, different face; and one looping to the asking card itself labeled score 0, not an earlier card. To the right of the table an empty dashed outline is labeled the next card: not on the table, never scored.](assets/stage2-scoring.svg)
+</details>
 
-**What the asking card wants.** The asking card is a `PINEAPPLE`, and a `PINEAPPLE` has been on this table before, at position 0, carrying `SWEET`. The most useful thing position 2 can do is find its own earlier appearance and collect what that card carries. Real text works the same way. Read this out loud:
+**Day 1 homework** · Finish the first nine questions and the first three Java tasks. Bring one sentence explaining why 0 points, 0 attention and a value of `[0, 0]` mean different things.
 
-```text
-Order A was topped with pineapple. Order B was topped with pepperoni. The topping on Order A was ____
-```
+## <font color="#388bfd">Worksheet Answers - Part 1, Questions 3.1 to 3.9</font>
 
-The second `Order A` has to find the first `Order A`, because the answer is written right beside it. So we *want* an earlier card with the same face to count for the most, and we write a rule that says so.
+<details>
+<summary><strong>Check after you have made your predictions</strong></summary>
 
-**The rule.** We make it up ourselves, right now, and it is short enough to fit on an index card:
+**The three slips**
 
-- An earlier card whose face matches the asking card's face: **4 points**.
-- An earlier card whose face does not match: **0 points**.
-- The asking card itself: **0 points**.
-- A card to the right: no score at all. It is not allowed.
+1. **3.1** All three slips and the scoring rule are given. The next topping is withheld from the calculation. Nothing is trained or generated here.
+2. **3.2** Slip 2 is unchanged when the orders exchange toppings. A reader of slip 2 alone must give the same forecast, even though A's correct topping changes.
 
-Applying the rule while standing at position 2:
+**Who can read what?**
 
-| Card being scored | Is it an earlier card with the face `PINEAPPLE`? | Score |
-| --- | --- | ---: |
-| position 0: `PINEAPPLE`, carrying `SWEET` | Yes | 4 |
-| position 1: `PEPPERONI`, carrying `SAVORY` | No, different face | 0 |
-| position 2: `PINEAPPLE`, the asking card itself | No, it is not an earlier card | 0 |
+1. **3.3** At position 1, slips 0 and 1 are visible. Position 2 is hidden by the causal mask even when the computer already holds it.
+2. **3.4** Rows 0, 1 and 2 are `[1, 0, 0]`, `[1/2, 1/2, 0]` and `[1/3, 1/3, 1/3]`. The first row has just one eligible source. The next order has pepperoni.
+3. **3.5** The output is `[1/3, 1/3]`. Slip 2 receives a third of the attention but contributes zeros in both slots.
 
-Three questions students ask about those numbers:
+**One query, three keys**
 
-- **Why does the asking card get a score at all?** Because it is one of the cards position 2 is allowed to mix: itself and everything to its left. It is also the newest card read, the only card Chapter 2's reader ever used, so a mix that left it out would throw away the most recent evidence. Every allowed card needs a score before Part B can run.
-- **It is a `PINEAPPLE`. Why is its score not 4?** Because this rule has one job, finding an *earlier* card with the same face, and the asking card is not an earlier card. A score of 0 does not take it out of the mix: Part B still leaves it a small share. A rule that gave it 4 as well would be just as legal: the mix would then split almost evenly between the two pineapples.
-- **Why 4?** No reason. It could have been 100, or 4 for a match and −50 for a mismatch. In Stage 2 a person picks the points. What matters is the order they put the cards in: which card counts most, which counts least.
+1. **3.6** The query is A. The keys are A, B, A. The offered values are `[1, 0]`, `[0, 1]` and `[0, 0]`.
+2. **3.7** The score is 4. Both labels say A. The weight is about 0.4955 and the contribution is `[0, 0]` because the question carries no topping.
 
-A hand-written rule should make sense for the job, and this one does: it says *find my earlier appearance*. The assignment gives you a second rule, for the Order A sentence above, and asks you to write a third.
+**Follow the message**
 
-### <font color="#79c0ff">Naming the three roles</font>
+1. **3.8** With three equal visible scores, each receives one third. With the last source masked, the first two receive one half each and the last receives zero.
+2. **3.9** Swapping only the toppings leaves `[4, 0, 4]` and the three weights unchanged. The collected message changes from `[0.4955, 0.0091]` to `[0.0091, 0.4955]`. Changing the question to B instead changes which earlier label matches.
 
-You have been using three ideas without names. Attach the names now, while the example is small.
-
-![The three cards with three labels. A request slip beside the asking card at position 2 reads QUERY: looking for PINEAPPLE. The face of every card is labeled KEY: how the card announces itself. The tag under every card is labeled VALUE: what gets mixed in. An arrow shows the one query being compared against each of the three keys.](assets/query-key-value.svg)
-
-- When position 2 asks *"which card back there has the face PINEAPPLE?"*, that request is the **query**. It is written by the **current position alone**: one card asks.
-- Each card's face (`PINEAPPLE`, `PEPPERONI`) is how the card announces itself for matching. That is its **key**. One query is compared against many keys.
-- What each card carries (`SWEET`, `SAVORY`) is what goes into the mix. That is its **value**.
-
-So Part A, restated: *compare the query against every allowed key, and give matching keys high scores.* The scores then decide how much of each value goes into the mix.
-
-Diagrams sometimes label the current card "QUERY PINEAPPLE". The word QUERY names the job the card is doing at that moment, the way "(goalie)" beside a player's name does. The token on the card is still just `PINEAPPLE`.
-
-**Worksheet:** to see if you understand scoring and the three roles, do [questions 3.11 to 3.15](WORKSHEET.md).
-
-### <font color="#79c0ff">Part B: Softmax turns the scores into weights</font>
-
-The scores at position 2 are `4, 0, 0`. They cannot go into the grid yet, for two reasons:
-
-- **A weight is a share, so the weights in a row must add up to 1.** These scores add up to 4.
-- **A share cannot be negative.** A score can be any number: 4, 0, −2.7.
-
-Compare Stage 1, where the shares $\frac{1}{3}, \frac{1}{3}, \frac{1}{3}$ were never negative and added up to exactly 1. **Softmax** is the calculation that turns any row of scores into numbers like that. It takes three steps, always in this order:
-
-1. **Subtract the largest score from every score.** The final answer does not change, and it keeps `Math.exp` from overflowing on large scores.
-2. **Raise $e$ to each result.** Every entry becomes positive, and the gaps stretch: a higher score ends up with far more than its neighbor.
-3. **Divide each entry by the total.** Now the row adds up to 1.
-
-Here $e$ is the constant 2.718…, and raising $e$ to a number is `Math.exp` in Java.
-
-![Four panels from left to right, each holding one number for each of the three cards. Panel 1, the scores: 4, 0, 0, drawn as one tall bar and two flat ones, with the note any numbers, these add up to 4. Panel 2, subtract the largest: 0, minus 4, minus 4. Panel 3, raise e to each: 1.0000, 0.0183, 0.0183, with the total 1.0366. Panel 4, divide by the total: 0.9647, 0.0177, 0.0177, drawn as one tall bar and two slivers, with the note the weights, these add up to 1. Underneath, three equal bars labeled one third each show Stage 1 for comparison.](assets/softmax-three-steps.svg)
-
-Run it on the scores from Part A:
-
-```text
-scores:                [ 4.0,     0.0,     0.0  ]
-subtract the max 4.0:  [ 0.0,    -4.0,    -4.0  ]
-raise e to each:       [ 1.0000,  0.0183,  0.0183]
-divide by 1.0366:      [ 0.9647,  0.0177,  0.0177]
-```
-
-Those three numbers are the bottom row of Filling 2. A second row to practice on, with three different scores, `2, 1, 0`:
-
-```text
-scores:                [ 2.0,     1.0,     0.0  ]
-subtract the max 2.0:  [ 0.0,    -1.0,    -2.0  ]
-raise e to each:       [ 1.0000,  0.3679,  0.1353]
-divide by 1.5032:      [ 0.6652,  0.2447,  0.0900]
-```
-
-Two facts about softmax matter for the rest of the chapter.
-
-**Equal scores give equal shares.** Run softmax on three equal scores, `0, 0, 0`:
-
-```text
-subtract the max:  [0, 0, 0]    raise e to each:  [1, 1, 1]    divide by 3:  [1/3, 1/3, 1/3]
-```
-
-That is Stage 1's row. **Stage 1 was never a different mechanism: it is Stage 2 with every score equal.** That is why Filling 1 is named *equal scores*.
-
-**An allowed card never gets exactly zero.** `PEPPERONI` scored 0 and still kept a weight of 0.0177. Softmax can shrink a share to almost nothing, never to nothing. The only exact zeros in the grid belong to the cards to the right, which never receive a score in the first place.
-
-### <font color="#79c0ff">Part C: Mix what the cards carry</font>
-
-The weights say how much of each card goes into the mix at position 2:
-
-| Card | Carries | Weight |
-| --- | --- | ---: |
-| position 0: `PINEAPPLE` | `SWEET` | 0.9647 |
-| position 1: `PEPPERONI` | `SAVORY` | 0.0177 |
-| position 2: `PINEAPPLE` | `SWEET` | 0.0177 |
-
-Add up the weights by what is carried: `SWEET` gets 0.9647 + 0.0177 = 0.982, and `SAVORY` gets 0.018. The mix at position 2 is 98% sweet and 2% savory. Under Stage 1 it was 67% sweet and 33% savory. The earlier pineapple was found, and the mix shows it. That is the spotlight.
-
-Read the 98% carefully. It describes the mix at position 2: almost all of it came from cards carrying `SWEET`. It is not a 98% chance that the next card is a pineapple. No guess about the next card has been made yet.
-
-The whole thing (score the cards, turn the scores into weights, mix by the weights) is called **attention**. Because the cards being scored sit in the same sequence as the asking card, it is **self-attention**.
-
-**Worksheet:** to see if you understand softmax and the mix, do [questions 3.16 to 3.21](WORKSHEET.md).
-
-## <font color="#388bfd">Where Stage 3 Is</font>
-
-Stages 1 and 2 each produced a finished grid. Stage 3 is the whole of [Day 2](Day2.md), and it changes exactly one part:
-
-| | Part A: who writes the scores | Part B: scores become weights | Part C: mix |
-| --- | --- | --- | --- |
-| Stage 1 | Nobody: all equal | softmax | same |
-| Stage 2 | You, with a points rule | softmax | same |
-| Stage 3 | Arithmetic on numbers written on the cards | softmax | same |
-
-Stage 2's rule was *"does this face read PINEAPPLE?"*, which a person answers at a glance and a machine cannot adjust. Day 2 replaces the words on the cards with numbers, so the score can come out of arithmetic.
-
-**Day 1 homework:** finish [worksheet](WORKSHEET.md) questions 3.5 to 3.21 on paper, then do [Assignment](ASSIGNMENT.md) Part 1: equal shares, softmax, and the mix (TODOs 1 to 3).
-
-## <font color="#388bfd">Worksheet Answers - Part 1, Questions 3.1 to 3.21</font>
-
-Check your work after you have tried each question. Part 2 of the worksheet has no answers here: it is collected.
-
-**The setup**
-
-1. **3.1:** already on the table; written by a person.
-2. **3.2:** face `PEPPERONI`, carries `SAVORY`; the face finds a card; what it carries goes into the mix.
-3. **3.3:** a name cannot be combined, so half of one name plus half of another describes nothing. A description such as `SWEET` can be mixed.
-4. **3.4:** the missing row is $\frac{1}{2}, \frac{1}{2}, 0$. It belongs to the card at position 1, it adds up to 1, and its last cell (card 2, to the right) must be exactly 0.
-
-**Stage 1**
-
-1. **3.5:** no. Only the position you stand at decides the shares: every allowed card gets one share out of the number of allowed cards.
-2. **3.6:** positions 0, 1, 2, and 3, each with share $\frac{1}{4}$.
-3. **3.7:** the card's own information, with share 1.
-4. **3.8:** each of the three cards gets $\frac{1}{3}$, and two of them read `OLIVE`, so $\frac{2}{3}$.
-5. **3.9:** no. Position 3 is to the right of position 1, so it was never part of position 1's mix.
-6. **3.10:** no. The causal rule allows itself and the cards to its left. It keeps a position from reading the token it will later be asked to forecast.
-
-**Stage 2, Part A and the three roles**
-
-1. **3.11:** (b), cards already on the table: card 0, card 1, and the asking card itself.
-2. **3.12:** 4, 0, 0.
-3. **3.13:** it is one of the allowed cards, and every allowed card needs a score. The rule rewards only an earlier card with the same face, and the asking card is not an earlier card.
-4. **3.14:** query is the request slip, key is the face, value is what the card carries. The current position alone writes the query.
-5. **3.15:** `4, 0, 4, 0`. Positions 0 and 2 are earlier cards with the same face, position 1 is a different face, and the asking card scores 0.
-
-**Stage 2, Parts B and C**
-
-1. **3.16:** they add up to 4 instead of 1, and scores in general can be negative. A share must be zero or more, and a row of shares must add up to 1.
-2. **3.17:** subtract 4 to get `0, −4, −4`; raise $e$ to each to get `1.0000, 0.0183, 0.0183`; divide by 1.0366 to get `0.9647, 0.0177, 0.0177`.
-3. **3.18:** subtract 4 to get `0, −4, 0, −4`; raise $e$ to each to get `1, 0.0183, 1, 0.0183`; divide by 2.0366 to get `0.491, 0.009, 0.491, 0.009`.
-4. **3.19:** $\frac{1}{4}$ four times, which is Filling 1.
-5. **3.20:** the same. The second list is the first with 4 added to every score, and step 1 of softmax subtracts that away.
-6. **3.21:** a score can be −2.7, because a score is any number. A weight cannot, because a weight is a share.
+</details>
 
 ---
 

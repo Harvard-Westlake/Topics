@@ -239,8 +239,8 @@
     <h1>The Spotlight Bench</h1>
     <button type="button" class="theme-btn" id="themeBtn"></button>
   </div>
-  <p class="subtitle">One position asks; every permitted card answers. Pick a stage, click a card to
-  stand at it, swap the tokens — and watch scores become weights become a blend.</p>
+  <p class="subtitle">Extra example with four features. Here each card uses the same four numbers for its query, key and value.
+  Pick a stage and click the card that should read. Change a later card and check what stays the same.</p>
 
   <div class="stage-row" id="stageRow" role="group" aria-label="Attention stage"></div>
   <p class="stage-note" id="stageNote"></p>
@@ -261,37 +261,34 @@
   <section class="step">
     <h2><span class="step-no">Step 2</span>Softmax turns scores into weights</h2>
     <p class="explain">Subtract the maximum, exponentiate, divide by the sum. Scores can be any real
-    number; weights are positive and sum to exactly 1.</p>
+    number. The visible cards get positive weights that add to 1 before rounding.</p>
     <div class="softmax-wrap" id="softmaxWrap"></div>
   </section>
 
   <section class="step">
-    <h2><span class="step-no">Step 3</span>The attention row: one share of the mix per card</h2>
+    <h2><span class="step-no">Step 3</span>One share of the mix per card</h2>
     <p class="explain" id="weightExplain"></p>
     <div id="weightBars"></div>
   </section>
 
   <section class="step">
     <h2><span class="step-no">Step 4</span>Blend the values</h2>
-    <p class="explain">Each card's stat card is multiplied by its weight and added up, slot by slot.
-    The grey bar is Stage 1's equal mixing at this same position — the blur the spotlight must beat.</p>
+    <p class="explain">Multiply each card’s numbers by its weight and add them slot by slot.
+    The grey bars show the equal mix for comparison when you select Stage 2 or 3.</p>
     <div class="legend" id="blendLegend"></div>
     <div id="blendBars"></div>
   </section>
 
-  <p class="footnote">Cards after the current position are <em>masked</em>: they are never scored, and
-  their weight is recorded as exactly <code>0.000</code> — the only exact zero on this page. Swap a
-  masked card for the odd one out (GYM SOCK, LEAF BLOWER) and confirm that nothing above changes.</p>
+  <p class="footnote">Cards after the current position are <em>masked</em>. They skip scoring and get exactly zero weight.
+  Swap a masked card for GYM SOCK or LEAF BLOWER. Do the visible scores, weights or blend change?</p>
 </main>
 
 <script>
-  // Two card sets. Pizza is the lesson's worked example (clean 0 / 0.5 / 1
-  // values). Pop vs Rap is the second-pass set: blended feature values, so
-  // scores stop being tidy round numbers.
+  // Two alternate examples with shared query, key and value vectors.
   const THEMES = {
     pizza: {
       next: "music",
-      buttonLabel: "Extra demo: Pop vs Rap",
+      buttonLabel: "Try Pop vs Rap",
       features: ["topping", "sweet", "savory", "laundry"],
       tokens: {
         "PINEAPPLE":   [1.0, 1.0, 0.0, 0.0],
@@ -304,7 +301,7 @@
     },
     music: {
       next: "pizza",
-      buttonLabel: "Back to: Pizza Wars",
+      buttonLabel: "Back to Pizza Wars",
       features: ["artist", "pop", "rap", "yardwork"],
       tokens: {
         "TAYLOR SWIFT": [1.0, 0.9, 0.1, 0.0],
@@ -317,12 +314,12 @@
     },
   };
   const STAGES = [
-    { id: "uniform", label: "Stage 1: Equal scores",
+    { id: "uniform", label: "Stage 1 | Equal scores",
       note: "Every permitted card gets the same score, so softmax hands out equal weights. Information flows, but everything blurs together." },
-    { id: "rule", label: "Stage 2: Manual scores",
-      note: "A programmer-written rule: an earlier card whose face matches the asker's face earns +4 points; everything else earns 0. The 4 is arbitrary — the ranking is the point." },
-    { id: "dot", label: "Stage 3: Dot-product scores",
-      note: "No rule about words anywhere. Each score is the query's stat card against a key's stat card: multiply matching slots, add up, divide by √d. The ranking emerges from the numbers." },
+    { id: "rule", label: "Stage 2 | Manual scores",
+      note: "Give every visible card with the same four numbers as the selected card +4, including the selected card itself. Other visible cards score 0." },
+    { id: "dot", label: "Stage 3 | Dot-product scores",
+      note: "Multiply the corresponding slots on the two cards. Add the products and divide by the square root of the number of slots." },
   ];
 
   const START = "pizza";
@@ -345,7 +342,7 @@
     for (let j = 0; j <= state.current; j++) {
       const k = TOKENS[state.cards[j]];
       if (state.stage === "uniform") out.push(0);
-      else if (state.stage === "rule") out.push(j !== state.current && vecEq(q, k) ? 4 : 0);
+      else if (state.stage === "rule") out.push(vecEq(q, k) ? 4 : 0);
       else out.push(dot(q, k) / Math.sqrt(FEATURES.length));
     }
     return out;
@@ -384,7 +381,7 @@
       const tag = isCur
         ? '<span class="role-tag">&larr; current position (the query)</span>'
         : isMasked
-          ? '<span class="role-tag masked-tag">masked — the future</span>'
+          ? '<span class="role-tag masked-tag">masked (future)</span>'
           : '<span class="role-tag masked-tag" style="visibility:hidden">.</span>';
       const slots = FEATURES.map((f, k) => `${f}&nbsp;<b>${v[k].toFixed(1)}</b>`).join("&ensp;");
       const options = Object.keys(TOKENS).map((t) =>
@@ -401,34 +398,32 @@
       </div>`;
     }).join("");
 
-    // Step 1 — scores
+    // Step 1 - scores
     const s = scores();
     const q = TOKENS[state.cards[state.current]];
     const d = FEATURES.length;
     const explain = {
-      uniform: "Stage 1 has no scoring rule at all — every permitted card is handed the same score, 0.",
-      rule: `The asker's face reads ${state.cards[state.current]}. Earlier matching faces: +4. Everything else, including the asker itself: 0.`,
+      uniform: "Every visible card scores 0.",
+      rule: `Look for cards matching ${state.cards[state.current]}. The current card also matches itself, so it earns +4.`,
       dot: `The query is position ${state.current}'s own stat card, [${q.map((x) => x.toFixed(1)).join(", ")}]. A slot contributes only when BOTH cards have something in it.`,
     };
     document.getElementById("scoreExplain").textContent = explain[state.stage];
 
     const cells = state.cards.map((name, j) => {
       if (j > state.current) {
-        return `<div class="score-card masked-card"><h3>position ${j} — ${name}</h3>
-          <div class="rule-verdict">masked. Never scored — removed before softmax runs.</div></div>`;
+        return `<div class="score-card masked-card"><h3>position ${j} | ${name}</h3>
+          <div class="rule-verdict">Masked. This position is excluded before softmax.</div></div>`;
       }
       const k = TOKENS[name];
       if (state.stage === "uniform") {
-        return `<div class="score-card"><h3>position ${j} — ${name}</h3>
+        return `<div class="score-card"><h3>position ${j} | ${name}</h3>
           <div class="rule-verdict">score <b>0.0</b> (everyone equal)</div></div>`;
       }
       if (state.stage === "rule") {
-        const verdict = j === state.current
-          ? "the asker itself &rarr; <b>0</b>"
-          : vecEq(q, k)
+        const verdict = vecEq(q, k)
             ? `face ${state.cards[state.current]} = face ${name} &rarr; <b>+4</b>`
             : `face ${state.cards[state.current]} &ne; face ${name} &rarr; <b>0</b>`;
-        return `<div class="score-card"><h3>position ${j} — ${name}</h3>
+        return `<div class="score-card"><h3>position ${j} | ${name}</h3>
           <div class="rule-verdict">${verdict}</div></div>`;
       }
       const rows = FEATURES.map((f, i) => {
@@ -437,7 +432,7 @@
         return `<tr class="${cls}"><td>${f}</td><td>${q[i].toFixed(1)}</td><td>${k[i].toFixed(1)}</td><td>${p.toFixed(2)}</td></tr>`;
       }).join("");
       const raw = dot(q, k);
-      return `<div class="score-card"><h3>position ${j} — ${name}${j === state.current ? " (itself)" : ""}</h3>
+      return `<div class="score-card"><h3>position ${j} | ${name}${j === state.current ? " (itself)" : ""}</h3>
         <table class="dot">
           <tr><th>slot</th><th>query</th><th>key</th><th>&times;</th></tr>
           ${rows}
@@ -448,7 +443,7 @@
     }).join("");
     document.getElementById("scoreGrid").innerHTML = cells;
 
-    // Step 2 — softmax table
+    // Step 2 - softmax table
     const sm = softmax(s);
     const heads = s.map((_, j) => `<th>pos ${j}</th>`).join("");
     const row = (label, vals, cls = "") =>
@@ -458,14 +453,14 @@
       <tbody>
         ${row("score", s)}
         ${row(`&minus; max (${fmt(sm.max)})`, s.map((x) => x - sm.max))}
-        ${row("e&#739;", sm.exp)}
+        ${row("exp(shifted score)", sm.exp)}
         ${row(`/ sum (${fmt(sm.sum)})`, sm.weights, "weights")}
       </tbody>
     </table>`;
 
-    // Step 3 — weight bars
+    // Step 3 - weight bars
     document.getElementById("weightExplain").textContent =
-      "Softmax never hands a permitted card exactly zero: it can shrink a share to almost nothing, never to nothing. " +
+      "Each visible card here gets a positive share. " +
       "Only the mask produces an exact 0.000.";
     document.getElementById("weightBars").innerHTML = state.cards.map((name, j) => {
       const masked = j > state.current;
@@ -481,13 +476,13 @@
       </div>`;
     }).join("");
 
-    // Step 4 — blend vs uniform baseline
+    // Step 4 - blend vs uniform baseline
     const w = sm.weights;
     const mixed = blend(w);
     const uni = blend(s.map(() => 1 / s.length));
     const showBaseline = state.stage !== "uniform";
     document.getElementById("blendLegend").innerHTML = showBaseline
-      ? `<span><span class="chip" style="background:var(--accent)"></span>${STAGES.find((x) => x.id === state.stage).label.replace(/Stage \d — /, "")} blend</span>
+      ? `<span><span class="chip" style="background:var(--accent)"></span>${STAGES.find((x) => x.id === state.stage).label.split(" | ")[1]} blend</span>
          <span><span class="chip" style="background:var(--muted)"></span>Stage 1 equal-mix baseline</span>`
       : `<span><span class="chip" style="background:var(--accent)"></span>Equal-mix blend at position ${state.current}</span>`;
     document.getElementById("blendBars").innerHTML = FEATURES.map((f, i) => {

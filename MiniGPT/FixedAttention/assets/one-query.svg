@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="468" viewBox="0 0 720 468" role="img" aria-labelledby="title desc">
+  <title id="title">One query compares with three keys</title>
+  <desc id="desc">Position 2 asks about A. An exact match earns 4 points. Compare A with A, B and A to get 4, 0 and 4. Softmax gives attention weights 0.4955, 0.0091 and 0.4955, rounded. Multiply each by its topping value and add. Position 2 matches A and contributes zero. The output is [0.4955, 0.0091] in pineapple, pepperoni order.</desc>
+  <rect x="0" y="0" width="720" height="468" rx="10" fill="#0d1117"/>
+  <text x="24" y="33" font-size="21" fill="#e6edf3" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">Which records match order A?</text>
+  <text x="24" y="59" font-size="15" fill="#b1bdc9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Each matching order label earns 4 points. Every other label gets 0.</text>
+  <rect x="225" y="78" width="400" height="41" rx="7" fill="#241b36" stroke="#d2a8ff" stroke-width="1.4"/>
+  <text x="425" y="104" font-size="16" fill="#d2a8ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">Query from position 2  ·  A [1, 0]</text>
+  <path d="M425 119V132M247 150V132H603V150" stroke="#d2a8ff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M247 132V151m-4 -4l4 4 4 -4" stroke="#d2a8ff" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="163" y="158" width="168" height="200" rx="7" fill="#161b22" stroke="#384454" stroke-width="1"/>
+  <path d="M425 132V151m-4 -4l4 4 4 -4" stroke="#d2a8ff" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="341" y="158" width="168" height="200" rx="7" fill="#161b22" stroke="#384454" stroke-width="1"/>
+  <path d="M603 132V151m-4 -4l4 4 4 -4" stroke="#d2a8ff" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="519" y="158" width="168" height="200" rx="7" fill="#161b22" stroke="#384454" stroke-width="1"/>
+  <text x="24" y="182" font-size="15" fill="#b1bdc9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">Position</text>
+  <text x="24" y="214" font-size="15" fill="#79c0ff" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">Key</text>
+  <text x="24" y="244" font-size="15" fill="#e6edf3" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">Score</text>
+  <text x="24" y="280" font-size="15" fill="#d2a8ff" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">Weight</text>
+  <text x="24" y="310" font-size="15" fill="#7ee2ad" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">× Value</text>
+  <text x="24" y="345" font-size="15" fill="#e6edf3" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">Contribution</text>
+  <text x="247" y="182" font-size="15" fill="#b1bdc9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">0</text>
+  <text x="247" y="214" font-size="16" fill="#79c0ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">A  [1, 0]</text>
+  <text x="247" y="244" font-size="17" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">4</text>
+  <line x1="178" y1="255" x2="316" y2="255" stroke="#384454" stroke-width="1"/>
+  <text x="247" y="280" font-size="17" fill="#d2a8ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">0.4955</text>
+  <text x="247" y="310" font-size="16" fill="#7ee2ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">[1, 0]</text>
+  <line x1="178" y1="322" x2="316" y2="322" stroke="#384454" stroke-width="1"/>
+  <text x="247" y="345" font-size="16" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">[0.4955, 0]</text>
+  <text x="425" y="182" font-size="15" fill="#b1bdc9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">1</text>
+  <text x="425" y="214" font-size="16" fill="#79c0ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">B  [0, 1]</text>
+  <text x="425" y="244" font-size="17" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">0</text>
+  <line x1="356" y1="255" x2="494" y2="255" stroke="#384454" stroke-width="1"/>
+  <text x="425" y="280" font-size="17" fill="#d2a8ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">0.0091</text>
+  <text x="425" y="310" font-size="16" fill="#7ee2ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">[0, 1]</text>
+  <line x1="356" y1="322" x2="494" y2="322" stroke="#384454" stroke-width="1"/>
+  <text x="425" y="345" font-size="16" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">[0, 0.0091]</text>
+  <text x="603" y="182" font-size="15" fill="#b1bdc9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="middle">2  (itself)</text>
+  <text x="603" y="214" font-size="16" fill="#79c0ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">A  [1, 0]</text>
+  <text x="603" y="244" font-size="17" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">4</text>
+  <line x1="534" y1="255" x2="672" y2="255" stroke="#384454" stroke-width="1"/>
+  <text x="603" y="280" font-size="17" fill="#d2a8ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">0.4955</text>
+  <text x="603" y="310" font-size="16" fill="#7ee2ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">[0, 0]</text>
+  <line x1="534" y1="322" x2="672" y2="322" stroke="#384454" stroke-width="1"/>
+  <text x="603" y="345" font-size="16" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="middle">[0, 0]</text>
+  <text x="24" y="261" font-size="13" fill="#b1bdc9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">↓ softmax</text>
+  <path d="M247 359V375m-4 -4l4 4 4 -4" stroke="#b1bdc9" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M425 359V375m-4 -4l4 4 4 -4" stroke="#b1bdc9" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <path d="M603 359V375m-4 -4l4 4 4 -4" stroke="#b1bdc9" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+  <rect x="24" y="381" width="672" height="44" rx="7" fill="#12271f" stroke="#347554" stroke-width="1"/>
+  <text x="40" y="409" font-size="16" fill="#7ee2ad" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-weight="bold" text-anchor="start">Add the contributions</text>
+  <text x="678" y="409" font-size="18" fill="#7ee2ad" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="bold" text-anchor="end">[0.4955, 0.0091]</text>
+  <text x="24" y="451" font-size="15" fill="#b1bdc9" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" text-anchor="start">Value slots are [pineapple, pepperoni]. Weights are rounded for display.</text>
+</svg>
