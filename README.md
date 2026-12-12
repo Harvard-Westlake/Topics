@@ -84,7 +84,7 @@ Project Strata: build a tiny decoder-only transformer language model in Java fro
 - [The Trial of the Archive](MiniGPT/Capstone/) — the capstone experiment, ablation, and responsible evaluation
 
 **[Web Programming](WebProgramming/)**  
-Build and ship a live, database-backed educational widget — hosted on Firebase, styled to a production spec, and hardened through peer review — while learning to direct AI as a manager rather than lean on it.
+Build a live, database-backed site hosted on Firebase, give it a service on a class server, and learn to direct AI as a manager rather than lean on it.
 
 - [Website Hosting](WebProgramming/WebsiteHosting/) — one HTML file as a tree, the three languages, and deploying a live site with Firebase
 - [DOM Events and Local Storage](WebProgramming/DOMEventsAndStorage/) — the page as a tree your code changes, events, serve vs deploy and the cache, and localStorage
@@ -93,12 +93,18 @@ Build and ship a live, database-backed educational widget — hosted on Firebase
 - [Intro to AI Coding](WebProgramming/InterfacingWithAI/) — Codex CLI setup and permissions, and teaching the AI your tastes before it builds anything
 - [Databases and Collections](WebProgramming/DatabasesAndCollections/) — JSON, Firestore collections and documents, reading and writing by name, and security rules
 - [User Flow and Logging](WebProgramming/UserFlowAndLogging/) — one specific user, the flow as a chart, and how sites log what visitors do
-- [The Learning Widget Project](WebProgramming/LearningWidget/) — plan and build an educational widget published via GitHub and Firebase
-- [UX and Behavior Tracking](WebProgramming/UXAndBehaviorTracking/) — engagement, navigation, user flow, and heatmaps
-- [Widget Iteration from Feedback](WebProgramming/WidgetIteration/) — a shrinking feedback.md and a zero-error console
-- [Collaborative Peer Review](WebProgramming/PeerReview/) — reviewing a partner's widget and preparing to present it
-- [Widget Presentations](WebProgramming/WidgetPresentations/) — in-class walkthroughs of the reviewed widgets and their findings
+- [SSH, Keys, and CORS](WebProgramming/SSHKeysAndCORS/) — a terminal on another computer, logging in with a key pair, and the browser's CORS check
+- [The Network Stack](WebProgramming/NetworkStack/) — the four layers, then one web page followed stage by stage over TCP and again over UDP
+- [Testing](WebProgramming/Playtesting/) — measuring what a classmate's app is worth to a stranger: whether it beat what they would use instead, scored with evidence
 - [Debugging JavaScript](WebProgramming/DebuggingJavaScript/) — DevTools, console methods, and reading stack traces (reference, not a scheduled day)
+
+**[The Learning Widget](LearningWidget/)**  
+Verify an idea, then plan, build, and ship a teaching widget or a useful tool, improve it from feedback, and review a partner's before a unit test.
+
+- [The Learning Widget Project](LearningWidget/LearningWidget/) — verify an idea, then plan and build a teaching widget or a useful tool published via GitHub and Firebase
+- [Widget Iteration from Feedback](LearningWidget/WidgetIteration/) — a shrinking feedback.md and a zero-error console
+- [Collaborative Peer Review](LearningWidget/PeerReview/) — reviewing a partner's widget and preparing to present it
+- [Widget Presentations](LearningWidget/WidgetPresentations/) — in-class walkthroughs of the reviewed widgets and their findings
 
 **[App Design and Planning](AppDesign/)**  
 Design a product for users before any implementation talk, converge as a class on one design, translate it into a technical specification, and plan the MVP — the exact path a real product team walks.

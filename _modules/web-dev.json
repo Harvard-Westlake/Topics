@@ -68,45 +68,29 @@
     },
     {
       "day": 7,
-      "duration": 2,
-      "title": "The Learning Widget Project",
-      "path": "LearningWidget",
+      "duration": 1,
+      "title": "SSH, Keys, and CORS",
+      "path": "SSHKeysAndCORS",
+      "_module": "WebProgramming",
+      "review": null
+    },
+    {
+      "day": 8,
+      "duration": 1,
+      "title": "The Network Stack",
+      "path": "NetworkStack",
       "_module": "WebProgramming",
       "review": null
     },
     {
       "day": 9,
       "duration": 1,
-      "title": "UX and Behavior Tracking",
-      "path": "UXAndBehaviorTracking",
-      "_module": "WebProgramming",
-      "review": null
-    },
-    {
-      "day": 10,
-      "duration": 1,
-      "title": "Widget Iteration from Feedback",
-      "path": "WidgetIteration",
-      "_module": "WebProgramming",
-      "review": null
-    },
-    {
-      "day": 11,
-      "duration": 1,
-      "title": "Collaborative Peer Review",
-      "path": "PeerReview",
-      "_module": "WebProgramming",
-      "review": null
-    },
-    {
-      "day": 12,
-      "duration": 1,
-      "title": "Widget Presentations",
-      "path": "WidgetPresentations",
+      "title": "Testing",
+      "path": "Playtesting",
       "_module": "WebProgramming",
       "review": null,
-      "no_assignment": true
+      "base_points": 50
     }
   ],
-  "updated": "2026-11-12"
+  "updated": "2026-11-21"
 }

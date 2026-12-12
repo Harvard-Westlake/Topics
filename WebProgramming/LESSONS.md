@@ -9,9 +9,7 @@
 | 5 | Intro to AI Coding | [InterfacingWithAI/](InterfacingWithAI/) |
 | 6 | Databases and Collections | [DatabasesAndCollections/](DatabasesAndCollections/) |
 | 7 | User Flow and Logging | [UserFlowAndLogging/](UserFlowAndLogging/) |
-| 8–9 | The Learning Widget Project | [LearningWidget/](LearningWidget/) |
-| 10 | UX and Behavior Tracking | [UXAndBehaviorTracking/](UXAndBehaviorTracking/) |
-| 11 | Widget Iteration from Feedback | [WidgetIteration/](WidgetIteration/) |
-| 12 | Collaborative Peer Review | [PeerReview/](PeerReview/) |
-| 13 | Widget Presentations | [WidgetPresentations/](WidgetPresentations/) |
+| 8 | SSH, Keys, and CORS | [SSHKeysAndCORS/](SSHKeysAndCORS/) |
+| 9 | The Network Stack | [NetworkStack/](NetworkStack/) |
+| 10 | Testing | [Playtesting/](Playtesting/) |
 | Extra | Debugging JavaScript | [DebuggingJavaScript/](DebuggingJavaScript/) |

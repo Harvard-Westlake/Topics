@@ -87,6 +87,7 @@
     --th-bg: rgb(191 194 153 / 20%); --tr-alt: #fcfcfc; --cell-border: #f1f3f5;
     --bar-bg: #ffffff; --bar-fg: #000000; --bar-link: #0969da; --bar-hover: rgb(191 194 153 / 20%);
     --badge-bg: rgb(83 154 220 / 20%); --badge-fg: #1d4f7c; --badge-alt-bg: rgb(237 163 0 / 25%); --badge-alt-fg: #6b4a00;
+    --mini: #7c3aed; --mini-bg: #f5f0ff;
     --review: #8957e5; --review-bg: #f6f3fc; --lesson-bg: #f8f7f4; --error: #DA0016;
     --activity-head-bg: rgb(237 163 0 / 22%); --activity-bg: #fffaee; --activity-edge: #EDA300;
     --radius: 6px; --font: "Source Sans 3", "Source Sans Pro", "Source Sans", Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", sans-serif;
@@ -103,6 +104,7 @@
     --th-bg: #161b22; --tr-alt: #10151c; --cell-border: #262c36;
     --bar-bg: #010409; --bar-fg: #e6edf3; --bar-link: #4493f8; --bar-hover: #161b22;
     --badge-bg: #122a3d; --badge-fg: #79b8ff; --badge-alt-bg: #3a2a08; --badge-alt-fg: #f0b323;
+    --mini: #b794f6; --mini-bg: #1a1430;
     --review: #ab7df8; --review-bg: #161226; --lesson-bg: #10151c;
     --activity-head-bg: #3a2a08; --activity-bg: #1f1a0e; --activity-edge: #EDA300;
     color-scheme: dark;
@@ -153,6 +155,48 @@
   .md blockquote { padding: .85em 1em; color: var(--quote-fg); background: var(--quote-bg);
                    border-left: 3px solid var(--quote-border); border-radius: var(--radius); }
   .md blockquote > :last-child { margin-bottom: 0; }
+  /* Picture pairs: name-eli5.svg is shown, and name-technical.svg fades in over it on hover, focus, or tap. */
+  .md .swap { position: relative; display: inline-block; max-width: 100%; vertical-align: top; cursor: help; border-radius: 10px; }
+  .md .swap:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+  .md .swap img { display: block; }
+  .md .swap .swap-tech { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .18s; }
+  .md .swap:hover .swap-tech, .md .swap:focus-visible .swap-tech, .md .swap.show-tech .swap-tech { opacity: 1; }
+  .md .swap::after { content: "Simple version. Hover for the technical one."; position: absolute; top: 10px; right: 12px; padding: 2px 10px;
+                     border-radius: 999px; font-size: 12px; line-height: 1.6; color: #fff; background: rgba(0, 0, 0, .62); pointer-events: none; }
+  .md .swap:hover::after, .md .swap:focus-visible::after, .md .swap.show-tech::after { content: "Technical version"; background: #7c3aed; }
+  @media (prefers-reduced-motion: reduce) { .md .swap .swap-tech { transition: none; } }
+  /* Steppers: a numbered list whose items each open with a picture named *-step-N.svg shows one item at a time. */
+  .md .draw { margin: 12px 0; }
+  .md .draw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .md .draw-bar label { font-weight: 600; }
+  .md .draw-bar input { font: inherit; width: 4.5em; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--fg); }
+  .md .draw-bar button { font: inherit; font-weight: 600; padding: 6px 14px; border-radius: 6px; cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--fg); }
+  .md .draw-bar button.go { color: #fff; background: var(--link); border-color: var(--link); }
+  .md .draw-bar button:disabled { opacity: .4; cursor: default; }
+  .md .draw-bar button:focus-visible, .md .draw-bar input:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .md .draw-bar span { color: var(--muted); }
+  .md .draw-scroll { overflow-x: auto; }
+  .md .draw table { width: auto; }
+  .md .draw th, .md .draw td { text-align: center; padding: 4px 14px; }
+  .md .draw td:first-child, .md .draw th:first-child { font-weight: 700; }
+  .md .draw td input { font: inherit; font-weight: 700; width: 4.5em; text-align: center; padding: 2px 4px; border-radius: 6px;
+    border: 1px dashed var(--border); background: transparent; color: var(--fg); }
+  .md .draw td input:focus { border-style: solid; border-color: var(--link); outline: none; }
+  .md .stepper { margin: 16px 0; border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .md .stepper > ol { list-style: none; margin: 0; padding: 0; }
+  .md .stepper > ol > li { margin: 0; }
+  .md .stepper > ol > li[hidden] { display: none; }
+  .md .stepper img { display: block; width: 100%; height: auto; }
+  .md .stepper-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .md .stepper-bar span { color: var(--muted); font-weight: 600; }
+  .md .stepper-bar button { font: inherit; font-weight: 600; padding: 6px 18px; border-radius: 6px; cursor: pointer;
+                            color: var(--fg); background: transparent; border: 1px solid var(--border); }
+  .md .stepper-bar button.go { color: #fff; background: var(--link); border-color: var(--link); }
+  .md .stepper-bar button:disabled { opacity: .4; cursor: default; }
+  .md .stepper-bar button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  /* The running Mini-Site Project thread: a purple callout and a purple success criterion. */
+  .md blockquote.mini-site { background: var(--mini-bg); border-left-color: var(--mini); }
+  .md .mini-site font { color: var(--mini); }
   .md ul, .md ol { padding-left: 2em; }
   .md li + li { margin-top: .25em; }
   .md li > p { margin-bottom: 8px; }
@@ -205,6 +249,239 @@
           border: 1px solid var(--activity-edge); border-top: 1px solid rgb(237 163 0 / 45%); border-bottom: 4px solid var(--activity-edge);
           border-radius: 0 0 var(--radius) var(--radius); }
   .md h3 + details > summary { font-size: 1.25em; }
+
+  #bar button.print { font: inherit; padding: 4px 10px; cursor: pointer; color: var(--bar-link); background: transparent;
+                      border: 1px solid var(--border); border-radius: var(--radius); }
+  #bar button.print:hover { background: var(--bar-hover); }
+  /* Paper: no bar, no panel, light colors (the script also switches a dark page to light while printing),
+     and a question stays on the same page as the table or box it is answered in */
+  @media print {
+    html, body, html.embedded, html.embedded body { background: #fff !important; }
+    #bar { display: none !important; }
+    main, main[class], html.embedded main { width: auto; max-width: none; margin: 0; padding: 0; box-shadow: none; }
+    body { font-size: 11.5pt; line-height: 1.45; }
+    .md a { color: inherit; text-decoration: none; }
+    .md h1, .md h2, .md h3, .md h4 { break-after: avoid; }
+    .md table, .md pre, .md blockquote, .md img, .md li { break-inside: avoid; }
+    .md p:has(+ table), .md p:has(+ blockquote), .md p:has(+ ul), .md p:has(+ pre) { break-after: avoid; }
+    .md table { display: table; width: auto; overflow: visible; }
+    .md pre { overflow: visible; white-space: pre-wrap; }
+    .md table { border: 0; border-radius: 0; }
+    .md th, .md td, .md tbody tr:last-child td { border: 1px solid #999; }
+  }
+
+  /* ── Worksheets ───────────────────────────────────────────────────────────────────────────────────
+     A WORKSHEET.md is written in the ACSCurriculum worksheet markup (run header, path bar, Name / Date /
+     Block strip, Task callout, a grid of exercise cards with an [id] and a hint, OUTPUT / response /
+     scaffold answer areas, footer) and is drawn in that repo's worksheet design. This block is a port of
+     the worksheet rules in ../ACSCurriculum/styles/markdown.css: keep the two in step, and change a value
+     here only when it changes there. Everything is scoped to .md.ws, which renderMarkdown adds when a page
+     holds a .worksheet-header or a .worksheet-grid, so no lesson page is touched. A worksheet is paper:
+     white and ink in both themes. Geist and JetBrains Mono load only when a worksheet is shown. */
+  .md.ws {
+    --acs-white: #ffffff; --acs-ink: #0f0f0f; --acs-red-186: #c8102e; --acs-gold-124: #a37e00; --acs-blue-output: #3a6b96;
+    --acs-muted: #6b6b6b; --acs-hairline: #e6e6e6; --acs-taupe-tint: #f3f1e8; --acs-code-bg: #f5f5f4;
+    --md-border: var(--acs-hairline); --md-callout-bg: #fafafa; --md-code-bg: var(--acs-code-bg); --md-output-bg: var(--acs-taupe-tint);
+    --worksheet-block-gap: 0.65rem; --worksheet-card-gap: 0.55rem; --exercise-body-x: 0.7rem; --exercise-body-y: 0.55rem;
+    --exercise-code-font-size: 14px; --exercise-code-min-height: 3.5rem; --exercise-output-height: 4.7rem;
+    --exercise-response-line-step: 3.2em;
+    --exercise-response-min-height: calc(var(--exercise-response-line-step) * 4);
+    --exercise-response-blank-height: calc(var(--exercise-response-line-step) * 6.5);
+    --exercise-response-blank-compact-height: calc(var(--exercise-response-blank-height) * 0.85);
+    --md-sans: "Geist", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    --md-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    background: var(--acs-white); color: var(--acs-ink); color-scheme: light;
+    font-family: var(--md-sans); font-size: 0.88rem; line-height: 1.45;
+    margin: 0 auto; max-width: 816px; padding: 2.25rem 2.5rem 1.6rem;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;   /* ruled answer lines and tinted boxes are backgrounds */
+  }
+  .md.ws ::selection { background: var(--acs-gold-124); color: var(--acs-white); }
+  /* headings */
+  .md.ws :is(h1, h2, h3, h4, h5, h6) { color: var(--acs-ink); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em;
+    margin: 1.5rem 0 0.6rem; padding: 0; border: 0; }
+  .md.ws h1 { font-size: 1.75rem; letter-spacing: -0.02em; margin-top: 0; margin-bottom: var(--worksheet-block-gap); }
+  .md.ws h2 { display: flex; align-items: center; gap: 0.75rem; font-size: 1rem; margin-top: var(--worksheet-block-gap);
+    margin-bottom: var(--worksheet-block-gap); white-space: nowrap; }
+  .md.ws h2::before { background: var(--acs-ink); color: var(--acs-white); content: ">_"; display: inline-block;
+    font-family: var(--md-mono); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.05em; padding: 3px 10px; }
+  .md.ws h3 { font-family: var(--md-mono); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; margin-top: 1.1rem; text-transform: uppercase; }
+  .md.ws h3::before { color: var(--acs-muted); content: "[ "; font-weight: 400; }
+  .md.ws h3::after { color: var(--acs-muted); content: " ]"; font-weight: 400; }
+  .md.ws :is(h4, h5, h6) { color: var(--acs-muted); font-size: 0.9rem; text-transform: none; }
+  /* running text */
+  .md.ws :is(p, ul, ol, blockquote, pre, table, details, figure) { margin: 0 0 0.75rem; }
+  .md.ws a { color: var(--acs-red-186); font-weight: 600; text-decoration: underline; text-decoration-color: var(--acs-red-186);
+    text-decoration-thickness: 0.08em; text-underline-offset: 0.18em; }
+  .md.ws a:hover, .md.ws a:focus { color: var(--acs-ink); text-decoration-color: var(--acs-gold-124); }
+  .md.ws strong { font-weight: 700; }
+  .md.ws em { color: var(--acs-muted); }
+  .md.ws :is(ul, ol) { padding-left: 1.4rem; }
+  .md.ws li + li { margin-top: 0.25rem; }
+  .md.ws hr { height: 0; background: none; border: 0; border-top: 1px solid var(--md-border); margin: 1.5rem 0; }
+  .md.ws blockquote { background: var(--md-callout-bg); border: 1px solid var(--md-border); border-radius: 0; color: var(--acs-ink);
+    font-weight: 600; margin: 0 0 var(--worksheet-block-gap); padding: 0.65rem 0.9rem; }
+  .md.ws img { height: auto; max-width: 100%; }
+  /* run header, path bar, Name / Date / Block strip */
+  .md.ws .worksheet-runheader { color: var(--acs-muted); display: flex; font-family: var(--md-mono); font-size: 0.55rem;
+    justify-content: space-between; letter-spacing: 0.04em; margin-bottom: var(--worksheet-block-gap); }
+  .md.ws .worksheet-pathbar { border-bottom: 1px solid var(--md-border); color: var(--acs-muted); display: flex; font-family: var(--md-mono);
+    font-size: 0.6rem; justify-content: space-between; letter-spacing: 0.02em; margin-bottom: var(--worksheet-block-gap); padding-bottom: 0.25rem; }
+  .md.ws .worksheet-pathbar__crumbs { display: inline-flex; align-items: center; }
+  .md.ws .worksheet-pathbar__sep { color: var(--md-border); padding: 0 0.25rem; }
+  .md.ws .worksheet-pathbar__leaf { color: var(--acs-red-186); font-weight: 600; }
+  .md.ws .worksheet-header { border: 1px solid var(--acs-ink); color: var(--acs-ink); display: grid; grid-template-columns: 2fr 1fr 0.8fr;
+    margin: 0 0 var(--worksheet-block-gap); }
+  .md.ws .worksheet-header__field { align-items: flex-end; border-right: 1px solid var(--md-border); display: flex; gap: 0.65rem;
+    min-height: 2.4rem; padding: 0.65rem 0.8rem; }
+  .md.ws .worksheet-header__field:last-child { border-right: 0; }
+  .md.ws .worksheet-header__label { color: var(--acs-muted); flex-shrink: 0; font-family: var(--md-mono); font-size: 0.55rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase; }
+  .md.ws .worksheet-header__line { border-bottom: 1px solid var(--acs-ink); flex: 1; height: 0.9rem; min-width: 1.5rem; }
+  /* task callout */
+  .md.ws .callout { background: var(--md-callout-bg); border: 1px solid var(--md-border); display: flex; align-items: center; font-size: 0.78rem;
+    gap: 0.75rem; line-height: 1.45; margin: 0 0 var(--worksheet-block-gap); padding: 0.65rem 0.9rem; }
+  .md.ws .callout__label { color: var(--acs-red-186); flex-shrink: 0; font-family: var(--md-mono); font-size: 0.65rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; }
+  .md.ws .callout__text, .md.ws .callout > p { color: var(--acs-ink); font-weight: 600; margin: 0; }
+  /* exercise grid and cards */
+  .md.ws .worksheet-grid { align-items: stretch; display: grid; gap: var(--worksheet-card-gap) 0.9rem; grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 0 var(--worksheet-block-gap); }
+  .md.ws .exercise { border: 1px solid var(--md-border); break-inside: avoid; display: flex; flex-direction: column; font-family: var(--md-sans);
+    font-size: 0.82rem; line-height: 1.42; margin: 0; padding: var(--exercise-body-y) var(--exercise-body-x) 0; }
+  .md.ws .worksheet-grid > :is(.exercise--response, .exercise--wide) { grid-column: 1 / -1; }
+  .md.ws .exercise.exercise--response { row-gap: 0; }
+  .md.ws .exercise--code, .md.ws .exercise--choice { padding: 0; row-gap: 0; }
+  .md.ws .exercise__head { align-items: center; background: #fafafa; border-bottom: 1px solid var(--md-border); display: flex; font-family: var(--md-mono);
+    font-size: 0.6rem; gap: 0.45rem; justify-content: flex-start; margin: calc(var(--exercise-body-y) * -1) calc(var(--exercise-body-x) * -1) 0;
+    min-height: 1.5rem; padding: 0.35rem 0.55rem; }
+  .md.ws .exercise__head::after { align-items: center; background: var(--acs-white); border: 1px solid var(--md-border); color: var(--acs-muted);
+    content: "\00d7"; display: inline-flex; flex: 0 0 0.9rem; font-size: 0.68rem; font-weight: 700; height: 0.9rem; justify-content: center; line-height: 1; }
+  .md.ws :is(.exercise--code, .exercise--choice) > .exercise__head { margin: 0; }
+  .md.ws .exercise__id { color: var(--acs-ink); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; line-height: 1; }
+  .md.ws .exercise__id::before { color: var(--acs-muted); content: "["; font-weight: 400; }
+  .md.ws .exercise__id::after { color: var(--acs-muted); content: "]"; font-weight: 400; }
+  .md.ws .exercise__hint { color: var(--acs-gold-124); font-size: 0.55rem; letter-spacing: 0.06em; margin-left: auto; text-transform: uppercase; }
+  .md.ws .exercise__id:last-child { margin-right: auto; }
+  /* card bodies */
+  .md.ws :is(.exercise-body-text, .exercise-body-code) { align-self: stretch; flex: 0 1 auto; margin-bottom: 0; margin-top: 0; min-width: 0; width: 100%; }
+  .md.ws .exercise-body-text { display: flex; flex-direction: column; min-height: 0; padding: 0.55rem 0.7rem; }
+  .md.ws .exercise > .exercise-body-text { margin-left: calc(var(--exercise-body-x) * -1); margin-right: calc(var(--exercise-body-x) * -1); width: auto; }
+  .md.ws :is(.exercise--code, .exercise--choice) > .exercise-body-text { margin-left: 0; margin-right: 0; width: 100%; }
+  .md.ws .exercise-body-text > :first-child { margin-top: 0; }
+  .md.ws .exercise-body-text > :last-child { margin-bottom: 0; }
+  .md.ws .exercise-body-text > hr { background: #fafafa; border: 0; border-bottom: 1px solid var(--md-border); border-top: 1px solid var(--md-border);
+    height: 0.45rem; margin: 0 calc(var(--exercise-body-x) * -1) 0.75rem; }
+  .md.ws .exercise-body-code { background: var(--md-code-bg); color: var(--acs-ink); display: flex; flex-direction: column; font-family: var(--md-mono);
+    font-size: var(--exercise-code-font-size); line-height: 1.4; min-height: var(--exercise-code-min-height); overflow: hidden; overflow-wrap: anywhere;
+    padding: 0.55rem 0.7rem; tab-size: 2; white-space: pre-wrap; }
+  .md.ws .exercise > .exercise-body-code { flex: 1 1 auto; margin-left: calc(var(--exercise-body-x) * -1); margin-right: calc(var(--exercise-body-x) * -1); width: auto; }
+  .md.ws .exercise--code > .exercise-body-code { margin-left: 0; margin-right: 0; width: 100%; }
+  .md.ws .exercise--choice > .exercise-body-code { flex: 0 0 auto; margin-left: 0; margin-right: 0; min-height: 0; width: 100%; }
+  /* A card that asks in parts: a second prompt under an answer area starts below a hairline (Topics addition). */
+  .md.ws .exercise > :is(.response-box--scaffold, .output-box, .exercise-body-code) + .exercise-body-text { border-top: 1px solid var(--md-border); }
+  .md.ws .exercise > .exercise-body-text + .exercise-body-code { flex: 0 0 auto; }
+  /* reference panel: shared material that several exercises use */
+  .md.ws .exercise-starter-code { border: 1px solid var(--md-border); break-inside: avoid; display: flex; flex-direction: column; font-size: 0.82rem;
+    line-height: 1.42; margin: 0 0 var(--worksheet-block-gap); }
+  .md.ws .exercise-starter-code__head { align-items: center; background: #fafafa; border-bottom: 1px solid var(--md-border); display: flex;
+    font-family: var(--md-mono); font-size: 14px; font-weight: 600; justify-content: space-between; min-height: 1.5rem; padding: 0.35rem 0.55rem; }
+  .md.ws .exercise-starter-code > .exercise-body-code { min-height: 0; }
+  /* code */
+  .md.ws :is(code, kbd, samp, pre) { font-family: var(--md-mono); font-feature-settings: "calt" 0, "liga" 0; font-variant-ligatures: none; }
+  .md.ws :is(code, kbd, samp) { background: var(--md-code-bg); border: 0; border-radius: 0; color: var(--acs-ink); font-size: 0.92em; padding: 0.06rem 0.2rem; }
+  .md.ws pre { background: var(--md-code-bg); border: 0; border-radius: 0; color: var(--acs-ink); font-size: 0.6rem; line-height: 1.4; margin: 0;
+    overflow: hidden; padding: 0.55rem 0.7rem; tab-size: 2; white-space: pre; }
+  .md.ws pre code { background: transparent; color: inherit; display: block; font-size: inherit; padding: 0; white-space: inherit; }
+  .md.ws pre span { background: transparent !important; color: var(--acs-ink) !important; }
+  .md.ws .exercise-body-code > pre:not(.output-box) { background: transparent; flex: 1 1 auto; font-size: inherit; margin: 0; min-height: 0;
+    overflow-wrap: anywhere; padding: 0; white-space: pre-wrap; }
+  /* output box */
+  .md.ws .output-box { align-items: stretch; background: var(--md-output-bg); border-top: 1px solid var(--md-border); display: grid; flex: 0 0 auto;
+    font-family: var(--md-mono); font-size: 14px; grid-template-columns: auto 1fr; height: auto; margin: 0; min-height: var(--exercise-output-height);
+    overflow: visible; padding: 0; tab-size: 8; white-space: pre-wrap; }
+  .md.ws .output-box::before { align-items: center; align-self: stretch; background: rgba(255, 255, 255, 0.55); border-right: 1px solid var(--md-border);
+    color: var(--acs-blue-output); content: "OUTPUT"; display: flex; font-family: var(--md-mono); font-size: 0.55rem; font-weight: 600;
+    letter-spacing: 0.08em; padding: 0.2rem 0.55rem; }
+  .md.ws .output-box code { align-items: flex-start; background: transparent; display: flex; line-height: 1.3; padding: 0.4rem 0.55rem; }
+  .md.ws .exercise > .output-box { margin: auto calc(var(--exercise-body-x) * -1) 0; }
+  .md.ws :is(.exercise--code, .exercise--choice) > .output-box { margin-left: 0; margin-right: 0; }
+  .md.ws .output-box--intended::before { content: "INTENDED"; }
+  .md.ws .exercise > .output-box--intended { margin-top: 0; }
+  /* response box: ruled lines to write on */
+  /* The rules are drawn one solid 1px layer per line, at ACS's line step. ACS draws them with one
+     repeating-linear-gradient, which Chrome's print output thins out (every other line goes missing in some
+     boxes, depending on where the box lands on the page). Same look, and every line prints. */
+  .md.ws .response-box { background-color: var(--acs-white);
+    --ws-rule: linear-gradient(var(--md-border), var(--md-border)); --ws-rule-top: 0.55rem;
+    background-image: var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule), var(--ws-rule);
+    background-repeat: no-repeat; background-size: 100% 1px;
+    background-position: 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 1 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 2 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 3 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 4 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 5 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 6 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 7 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 8 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 9 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 10 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 11 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 12 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 13 - 1px), 0 calc(var(--ws-rule-top) + var(--exercise-response-line-step) * 14 - 1px);
+    border-top: 1px solid var(--md-border); color: var(--acs-ink); flex: 0 0 auto; font-family: var(--md-sans);
+    font-size: 0.82rem; line-height: var(--exercise-response-line-step); margin: 0 calc(var(--exercise-body-x) * -1) 0;
+    min-height: var(--exercise-response-min-height); padding: 0.55rem var(--exercise-body-x); white-space: pre-wrap; }
+  .md.ws .exercise--response > .response-box { --ws-rule-top: 0px; flex: 1 0 auto; margin-top: 0; padding-bottom: 0; padding-top: 0; }
+  .md.ws .exercise:has(> .exercise-body-code) > .response-box { flex: 0 0 auto; }
+  /* Two half-width cards share a row: the shorter one's answer area grows to the row's height (Topics addition). */
+  .md.ws .worksheet-grid > .exercise:not(.exercise--wide, .exercise--response) > .response-box:last-child { flex: 1 0 auto; }
+  .md.ws :is(.exercise--code, .exercise--choice) > .response-box { margin-left: 0; margin-right: 0; }
+  .md.ws .response-box--filled { background-image: none; flex: 0 0 auto; min-height: auto; }
+  .md.ws .response-box.response-box--filled:has(> :is(p, ul, ol)) { line-height: 1.45; padding-bottom: 0.55rem; padding-top: 0.55rem; white-space: normal; }
+  .md.ws .response-box--filled > :is(p, ul, ol) { margin: 0 0 0.55rem; }
+  .md.ws .response-box--blank { background-image: none; min-height: var(--exercise-response-blank-height); }
+  .md.ws .response-box--blank-compact { min-height: var(--exercise-response-blank-compact-height); }
+  .md.ws .response-box--scaffold { background-image: none; display: flex; flex-direction: column; font-weight: 600; justify-content: space-between;
+    line-height: 1.25; padding: 0; }
+  .md.ws .response-box--scaffold > span { align-items: flex-start; border-bottom: 1px solid var(--md-border); display: flex; flex: 1 1 0;
+    min-height: var(--exercise-response-line-step); padding: 0.7rem var(--exercise-body-x) 0; }
+  .md.ws .response-box--scaffold:has(> span:only-child) { min-height: 0; }
+  .md.ws .response-box--scaffold > span:last-child { border-bottom: 0; }
+  .md.ws .response-box > :first-child { margin-top: 0; }
+  .md.ws .response-box > :last-child { margin-bottom: 0; }
+  /* multiple choice */
+  .md.ws .choices { border-top: 1px solid var(--md-border); counter-reset: choice; display: grid; font-family: var(--md-sans); font-size: 0.82rem;
+    gap: 0.2rem 0.9rem; grid-template-columns: minmax(0, 1fr); list-style: none; margin: auto 0 0; padding: 0.45rem 0.7rem 0.5rem; }
+  .md.ws .choices--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .md.ws .choices > li { counter-increment: choice; line-height: 1.3rem; margin: 0; min-height: 1.3rem; padding: 0 0 0 1.85rem; position: relative; }
+  .md.ws .choices > li::before { align-items: center; border: 1px solid var(--md-border); color: var(--acs-ink); content: counter(choice, upper-alpha);
+    display: flex; font-family: var(--md-mono); font-size: 0.62rem; font-weight: 600; height: 1.2rem; justify-content: center; left: 0; line-height: 1;
+    position: absolute; top: 0.05rem; width: 1.2rem; }
+  .md.ws .choices > li.choices__answer::before { background: var(--acs-ink); border-color: var(--acs-ink); color: var(--acs-white); }
+  .md.ws .choices code { white-space: pre-wrap; }
+  /* footer */
+  .md.ws .worksheet-footer { color: var(--acs-muted); font-family: var(--md-mono); font-size: 0.55rem; margin-top: 1rem; padding-top: 0.5rem; text-align: center; }
+  /* tables: a fill-in table is a plain Markdown table with empty cells */
+  .md.ws table { display: table; border: 0; border-collapse: collapse; border-radius: 0; font-size: 0.82rem; margin: 0 0 0.75rem; max-width: 100%;
+    overflow: visible; width: 100%; }
+  .md.ws :is(th, td) { border: 1px solid var(--md-border); padding: 0.45rem 0.55rem; vertical-align: top; }
+  .md.ws :is(th, td):not([align]) { text-align: left; }
+  .md.ws th { background: var(--acs-taupe-tint); font-weight: 700; }
+  .md.ws tbody tr:nth-child(2n) { background: transparent; }
+  .md.ws td:empty { height: 2.6em; }   /* a blank cell in a fill-in table is tall enough to write in (Topics addition) */
+  .md.ws tbody tr:last-child td { border-bottom: 1px solid var(--md-border); }
+  @media (max-width: 720px) {
+    .md.ws { font-size: 0.92rem; max-width: none; padding: 1.25rem 1rem 2rem; }
+    .md.ws h1 { font-size: 1.5rem; }
+    .md.ws .worksheet-grid { grid-template-columns: 1fr; }
+    .md.ws .worksheet-header { display: none; }
+  }
+  @page worksheet {
+    margin: 0.5in 0.5in 0.42in; size: letter;
+    @bottom-center { color: #6b6b6b; content: "Page " counter(page) " of " counter(pages); font-family: "JetBrains Mono", Menlo, monospace; font-size: 7.5pt; }
+  }
+  @media print {
+    .md.ws { page: worksheet; font-size: 9.5pt; line-height: 1.4; margin: 0; max-width: none; padding: 0; }
+    .md.ws :is(h1, h2, h3) { break-after: avoid; }
+    .md.ws h2 ~ h2 { break-before: page; }   /* Part 2 is handed in on its own: it starts a new sheet (Topics addition) */
+    .md.ws h1 { font-size: 18pt; padding-bottom: 0.05in; }
+    .md.ws h2 { font-size: 12pt; }
+    .md.ws h3 { font-size: 8pt; }
+    .md.ws :is(pre, table, blockquote, img, .worksheet-header, .worksheet-footer, .exercise, .exercise-starter-code, .callout) { break-inside: avoid; }
+    .md.ws pre { font-size: 7.8pt; overflow: visible; white-space: pre-wrap; }
+    .md.ws .exercise-body-code > pre:not(.output-box) { font-size: inherit; }
+    .md.ws a { color: var(--acs-red-186); text-decoration: underline; }
+    .md.ws table { width: 100%; }
+    .md.ws :is(th, td), .md.ws tbody tr:last-child td { border: 1px solid var(--md-border); }
+  }
 
   /* Composed class-day blocks */
   .review { background: var(--review-bg); border-left: 3px solid var(--review); padding: 12px 16px; margin-bottom: 24px; border-radius: var(--radius); }
@@ -449,9 +726,135 @@ if(__exports != exports)module.exports = exports;return module.exports}));
       if (/\.md$/i.test(resolved)) a.setAttribute('href', viewerUrl(resolved, hash));
       else { a.setAttribute('href', blobUrl(resolved) + hash); a.target = '_blank'; a.rel = 'noopener'; }
     });
+    root.querySelectorAll('blockquote, li').forEach(function (el) {
+      if (/^\s*Mini-Site Project:/.test(el.textContent)) el.classList.add('mini-site');
+    });
     root.querySelectorAll('img[src], video[src], audio[src], source[src]').forEach(function (el) {
       var s = el.getAttribute('src');
       if (s && !isAbsolute(s)) el.setAttribute('src', rawUrl(resolvePath(base, decodeURIComponent(s))));
+    });
+    // A picture named *-eli5.svg has a twin named *-technical.svg, the same size: stack the twin on top, hidden until hover.
+    root.querySelectorAll('img[src]').forEach(function (img) {
+      var src = img.getAttribute('src');
+      if (!/-eli5\.svg(\?|#|$)/.test(src)) return;
+      var wrap = document.createElement('span');
+      wrap.className = 'swap'; wrap.tabIndex = 0;
+      wrap.setAttribute('aria-label', 'Simple version shown. Hover, focus, or tap for the technical version.');
+      img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+      var tech = document.createElement('img');
+      tech.className = 'swap-tech'; tech.alt = ''; tech.setAttribute('aria-hidden', 'true');
+      tech.src = src.replace(/-eli5\.svg/, '-technical.svg');
+      wrap.appendChild(tech);
+      wrap.addEventListener('click', function () { wrap.classList.toggle('show-tech'); });
+    });
+    // A numbered list whose every item opens with a picture named *-step-N.svg becomes a stepper:
+    // one item on screen, Back and Continue under it, and the picture's animation restarted each time it is shown.
+    root.querySelectorAll('ol').forEach(function (ol) {
+      var items = Array.prototype.filter.call(ol.children, function (child) { return child.tagName === 'LI'; });
+      var pictures = items.map(function (item) { return item.querySelector('img'); });
+      var isStepper = items.length > 1 && pictures.every(function (img) {
+        return img && /-step-\d+\.svg(\?|#|$)/.test(img.getAttribute('src'));
+      });
+      if (!isStepper) return;
+      var wrap = document.createElement('div'); wrap.className = 'stepper';
+      ol.parentNode.insertBefore(wrap, ol); wrap.appendChild(ol);
+      var bar = document.createElement('div'); bar.className = 'stepper-bar';
+      var back = document.createElement('button'); back.type = 'button'; back.textContent = 'Back';
+      var count = document.createElement('span'); count.setAttribute('aria-live', 'polite');
+      var next = document.createElement('button'); next.type = 'button'; next.className = 'go';
+      bar.appendChild(back); bar.appendChild(count); bar.appendChild(next); wrap.appendChild(bar);
+      var current = 0, plays = 0;
+      function show(step) {
+        current = step;
+        items.forEach(function (item, index) { item.hidden = index !== step; });
+        var img = pictures[step];
+        var base = img.dataset.base || (img.dataset.base = img.getAttribute('src'));
+        if (plays++) img.src = base + (base.indexOf('?') < 0 ? '?' : '&') + 'play=' + plays;
+        back.disabled = step === 0;
+        next.textContent = step === items.length - 1 ? 'Start over' : 'Continue';
+        count.textContent = 'Step ' + (step + 1) + ' of ' + items.length;
+      }
+      back.addEventListener('click', function () { if (current > 0) show(current - 1); });
+      next.addEventListener('click', function () { show(current === items.length - 1 ? 0 : current + 1); });
+      show(0);
+    });
+    // A code block that starts "students: N" becomes the testing draw: students numbered 1 to N, and one
+    // column per round saying whose app each one tests. Nobody gets their own, and no round repeats a pairing.
+    // The table depends only on N and the draw number, so everyone who sets the same two sees the same table.
+    root.querySelectorAll('pre > code').forEach(function (code) {
+      var found = /^\s*students:\s*(\d+)/i.exec(code.textContent);
+      if (!found) return;
+      var storeKey = 'testingDraw:' + base, state = { students: Number(found[1]), rounds: 1, draw: 1 };
+      try { var kept = JSON.parse(localStorage.getItem(storeKey)); if (kept && kept.students) state = kept; } catch (storageError) {}
+      var wrap = document.createElement('div'); wrap.className = 'draw';
+      var bar = document.createElement('div'); bar.className = 'draw-bar';
+      var label = document.createElement('label'); label.textContent = 'Students ';
+      var input = document.createElement('input'); input.type = 'number'; input.min = 2; input.max = 99;
+      label.appendChild(input);
+      var another = document.createElement('button'); another.type = 'button'; another.className = 'go'; another.textContent = 'Test another';
+      var fewer = document.createElement('button'); fewer.type = 'button'; fewer.textContent = 'Remove last';
+      var shuffle = document.createElement('button'); shuffle.type = 'button'; shuffle.textContent = 'Shuffle';
+      var note = document.createElement('span'); note.setAttribute('aria-live', 'polite');
+      [label, another, fewer, shuffle, note].forEach(function (part) { bar.appendChild(part); });
+      var scroll = document.createElement('div'); scroll.className = 'draw-scroll';
+      wrap.appendChild(bar); wrap.appendChild(scroll);
+      code.parentNode.parentNode.replaceChild(wrap, code.parentNode);
+      function shuffled(list, seed) {
+        var value = seed >>> 0;
+        function random() { value = (Math.imul(value, 1664525) + 1013904223) >>> 0; return value / 4294967296; }
+        for (var warm = 0; warm < 8; warm++) random();
+        for (var last = list.length - 1; last > 0; last--) {
+          var pick = Math.floor(random() * (last + 1)), held = list[last]; list[last] = list[pick]; list[pick] = held;
+        }
+        return list;
+      }
+      function numbers(from, count) { var list = []; for (var at = 0; at < count; at++) list.push(from + at); return list; }
+      // A number can be replaced by a name. The name is kept in this browser only, and shown as its first three letters.
+      function shortName(student) {
+        var name = (state.names && state.names[student] || '').trim();
+        return name ? name.slice(0, 3) : String(student);
+      }
+      function nameBox(student) {
+        var box = document.createElement('input'); box.type = 'text'; box.value = shortName(student);
+        box.setAttribute('aria-label', 'Name for student ' + student); box.title = 'Type a name to replace number ' + student;
+        box.addEventListener('focus', function () { box.value = (state.names && state.names[student]) || ''; box.placeholder = student; });
+        box.addEventListener('keydown', function (event) { if (event.key === 'Enter') box.blur(); });
+        box.addEventListener('blur', function () {
+          state.names = state.names || {};
+          if (box.value.trim()) state.names[student] = box.value.trim(); else delete state.names[student];
+          draw();
+        });
+        return box;
+      }
+      function draw() {
+        var students = Math.max(2, Math.min(99, Math.floor(state.students) || 2));
+        state.students = students; state.rounds = Math.max(1, Math.min(students - 1, state.rounds));
+        try { localStorage.setItem(storeKey, JSON.stringify(state)); } catch (storageError) {}
+        input.value = students;
+        // Seats in a circle in a shuffled order; each round, everyone tests the person a different number of seats ahead.
+        var circle = shuffled(numbers(1, students), students * 7919 + state.draw);
+        var steps = shuffled(numbers(1, students - 1), students * 104729 + state.draw);
+        var seatOf = {}; circle.forEach(function (student, seat) { seatOf[student] = seat; });
+        var table = document.createElement('table'), head = table.createTHead().insertRow();
+        ['Student'].concat(numbers(1, state.rounds).map(function (round) { return 'Test ' + round; })).forEach(function (title) {
+          var cell = document.createElement('th'); cell.textContent = title; head.appendChild(cell);
+        });
+        var body = table.createTBody();
+        for (var student = 1; student <= students; student++) {
+          var row = body.insertRow(); row.insertCell().appendChild(nameBox(student));
+          for (var round = 0; round < state.rounds; round++) {
+            row.insertCell().textContent = shortName(circle[(seatOf[student] + steps[round]) % students]);
+          }
+        }
+        scroll.textContent = ''; scroll.appendChild(table);
+        another.disabled = state.rounds >= students - 1; fewer.disabled = state.rounds <= 1;
+        note.textContent = 'Draw ' + state.draw + (another.disabled ? ': everyone has now tested everyone else.' : '');
+      }
+      input.addEventListener('change', function () { state.students = Number(input.value); draw(); });
+      another.addEventListener('click', function () { state.rounds += 1; draw(); });
+      fewer.addEventListener('click', function () { state.rounds -= 1; draw(); });
+      shuffle.addEventListener('click', function () { state.draw += 1; draw(); });
+      draw();
     });
     root.querySelectorAll('source[srcset], img[srcset]').forEach(function (el) {
       var out = el.getAttribute('srcset').split(',').map(function (part) {
@@ -553,6 +956,17 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     };
   })();
 
+  // The worksheet design's two typefaces, fetched only when a worksheet is on the page.
+  var worksheetFonts = false;
+  function loadWorksheetFonts() {
+    if (worksheetFonts) return;
+    worksheetFonts = true;
+    var sheet = document.createElement('link');
+    sheet.rel = 'stylesheet';
+    sheet.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap';
+    document.head.appendChild(sheet);
+  }
+
   function renderMarkdown(text, base, seen) {
     var m = extractMath(text);
     if (m.math.length) mathSeen = true;
@@ -561,6 +975,8 @@ if(__exports != exports)module.exports = exports;return module.exports}));
     box.className = 'md';
     box.innerHTML = html;
     scrub(box);
+    // A worksheet (ACSCurriculum card markup) is drawn in the worksheet design, see ".md.ws" in the stylesheet.
+    if (box.querySelector('.worksheet-header, .worksheet-grid')) { box.classList.add('ws'); loadWorksheetFonts(); }
     rewriteLinks(box, base);
     addHeadingIds(box, seen);
     HL(box);
@@ -598,10 +1014,28 @@ if(__exports != exports)module.exports = exports;return module.exports}));
       '<span class="badge' + (ref === 'main' ? '' : ' alt') + '" title="Git branch this page is showing">branch: ' + escapeHtml(ref) + '</span>' +
       (srcBase ? '<span class="badge alt" title="Reading the local working tree, not GitHub">local</span>' : '') +
       '<span class="spacer"></span>' +
+      '<button type="button" class="print" title="Print this page (worksheets print with room to write)">Print</button>' +
       (embedded ? '<a href="' + escapeHtml(full) + '" target="_blank" rel="noopener">Open full page &#8599;</a>' : '') +
       '<a href="' + escapeHtml(blobUrl(mainPath)) + '" target="_blank" rel="noopener">View on GitHub &#8599;</a>';
+    bar.querySelector('button.print').addEventListener('click', function () { window.print(); });
     bar.hidden = false;
   }
+
+  // Paper is always light, and a closed dropdown would print as its title only: switch to the light
+  // theme and open every dropdown while printing, then put both back.
+  var beforePrint = null;
+  window.addEventListener('beforeprint', function () {
+    var root = document.documentElement, closed = [];
+    document.querySelectorAll('details:not([open])').forEach(function (d) { d.open = true; closed.push(d); });
+    beforePrint = { theme: root.getAttribute('data-theme'), closed: closed };
+    root.setAttribute('data-theme', 'light');
+  });
+  window.addEventListener('afterprint', function () {
+    if (!beforePrint) return;
+    document.documentElement.setAttribute('data-theme', beforePrint.theme);
+    beforePrint.closed.forEach(function (d) { d.open = false; });
+    beforePrint = null;
+  });
 
   // ── Modes ────────────────────────────────────────────────────────────────
   var doc = document.getElementById('doc');

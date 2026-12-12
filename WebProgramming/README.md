@@ -7,16 +7,17 @@
 
 ---
 
-This unit goes from "what is a web page, actually?" to shipping a real product: a live, database-backed learning widget that other people use, critique, and review.
+This unit goes from "what is a web page, actually?" to a live, database-backed site of your own that classmates test as strangers.
 
 1. **Put a real website on the internet:** HTML, CSS, and JavaScript, hosted live on Firebase.
 2. **Make it interactive:** JavaScript inside the page, packages other people wrote, events, and canvas animation.
 3. **Make it remember:** local storage, cookies, and a shared Firestore database.
 4. **Code with AI as the manager, not the passenger:** teach the AI your tastes before it builds anything, state the decisions you care about, build one piece at a time, and check everything it hands back.
-5. **Ship the Learning Widget:** an educational tool on a topic you can teach better than it was taught to you.
-6. **Improve it and present it:** gather feedback, iterate, review a partner's widget, and present what you found.
+5. **Put it on a server and test it:** a service on the class box, how a page travels the network, and testing classmates' apps.
 
-> **Note:** This unit uses the Git skills from earlier in the course: clone, commit, push, fork, branch, and pull request. If any of those feel rusty, revisit [Git Usage](../GitUsage/) before the Learning Widget begins.
+The next unit, [The Learning Widget](../LearningWidget/), turns these skills into one shipped and reviewed product.
+
+> **Note:** This unit uses the Git skills from earlier in the course: clone, commit, push, fork, branch, and pull request. If any of those feel rusty, revisit [Git Usage](../GitUsage/) before the next unit begins.
 
 ---
 
@@ -29,7 +30,7 @@ This unit goes from "what is a web page, actually?" to shipping a real product: 
 | [JavaScript](Docs/javascript.md) | Lesson 2 | Variables, functions, DOM access, packages, events, canvas and animation, classes |
 | [Firebase Hosting](Docs/firebase-hosting.md) | Lesson 1 | CLI commands, project structure, deploy workflow, troubleshooting |
 | [Codex Commands](InterfacingWithAI/docs/codex-commands.md) | Lesson 5 | Every Codex slash command in one plain sentence, with the real risk behind the dangerous ones |
-| [Website Inspiration](Docs/website-inspiration.md) | Lesson 10 | Examples of innovative UX and interactive design |
+| [Website Inspiration](Docs/website-inspiration.md) | Lesson 7 | Examples of innovative UX and interactive design |
 
 ---
 
@@ -44,11 +45,9 @@ This unit goes from "what is a web page, actually?" to shipping a real product: 
 | 5 | [Intro to AI Coding](InterfacingWithAI/) | Codex CLI in your terminal, what an AI agent may touch, and teaching the AI your tastes before it builds anything |
 | 6 | [Databases and Collections](DatabasesAndCollections/) | JSON, Firestore collections and documents, reading and writing a document by name, and security rules |
 | 7 | [User Flow and Logging](UserFlowAndLogging/) | One specific user, their first ten seconds, the flow as a chart, and how sites log what visitors do |
-| 8–9 | [The Learning Widget Project](LearningWidget/) | Plan and build an educational widget published via GitHub and Firebase |
-| 10 | [UX and Behavior Tracking](UXAndBehaviorTracking/) | Engagement, navigation, user flow, and heatmaps of real behavior |
-| 11 | [Widget Iteration from Feedback](WidgetIteration/) | Turning feedback into a shrinking `feedback.md` and an error-free widget |
-| 12 | [Collaborative Peer Review](PeerReview/) | Reviewing a partner's widget and preparing to present what you found |
-| 13 | [Widget Presentations](WidgetPresentations/) | In class: a one-minute walkthrough of the widget you reviewed, and your findings |
+| 8 | [SSH, Keys, and CORS](SSHKeysAndCORS/) | A terminal on another computer, logging in with a key pair, and the browser's CORS check |
+| 9 | [The Network Stack](NetworkStack/) | The four layers, then one web page followed stage by stage over TCP and again over UDP |
+| 10 | [Testing](Playtesting/) | Measuring what a classmate's app is worth to a stranger: whether it beat what they would use instead, scored with evidence |
 | Extra | [Debugging JavaScript](DebuggingJavaScript/) | DevTools, the console, and reading stack traces: open it whenever something breaks |
 
 ---

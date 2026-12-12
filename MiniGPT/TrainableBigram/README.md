@@ -13,6 +13,8 @@
 
 > **How can a collection of numerical scores improve itself from examples?**
 
+**Worksheet:** this chapter has a printable [worksheet](WORKSHEET.md). Stop at each Worksheet line below and do the questions it names.
+
 ## <font color="#388bfd">Why This Chapter Is the Hinge</font>
 
 Look at where the numbers inside your first two machines came from:
@@ -21,16 +23,18 @@ Look at where the numbers inside your first two machines came from:
 |---|---|---|
 | Chapter 2: the counter | Counting a training corpus | Improve beyond its counts |
 | Chapter 3: the spotlight | Rules you wrote by hand | Change a rule it was given |
-| Chapter 4: this table | A random start, then **its own gradient** | Nothing on this list: this is the new ability |
+| Chapter 4: this table | A random start, then **corrections it measures for itself** | Nothing on this list: this is the new ability |
 
-The loop you build this week (*forecast, grade, measure the slope, nudge*) is the loop that trains every model for the rest of the course, including the transformer in Chapter 10. Later chapters make the machine being trained more elaborate; **the loop itself never changes again.** This is the only week it arrives one piece at a time, on a model small enough that you can watch all nine of its numbers move.
+The loop you build this week makes a guess, scores how wrong the guess was, measures which way each number should move, and moves it a little. It is the loop that trains every model for the rest of the course, including the transformer in Chapter 10. Later chapters make the machine being trained more elaborate; **the loop itself never changes again.** This is the only week it arrives one piece at a time, on a model small enough that you can watch every one of its numbers move.
 
 The chapter is two class periods. Each day ends with homework:
 
 | Day | In class | Homework |
 |---|---|---|
-| 1 | The random table · one row as a forecast · grading one guess (loss and cross-entropy) · the wiggle experiment · the shortcut gradient · one step downhill | [Assignment](ASSIGNMENT.md) Part 1: TODOs 1–4 plus problem sets A and B on paper |
-| 2 | The order history as flashcards · the training loop: reset, accumulate, average, step · watching the loss fall · learning-rate experiments · the gradient check · reading the learned table | [Assignment](ASSIGNMENT.md) Part 2: TODOs 5–7, the experiments, and the concept questions |
+| 1 | One guess. Read one row of the table as a forecast, score how wrong the forecast was, measure which way each number should move, and move every number one small step. | [Worksheet](WORKSHEET.md) questions 4.1 to 4.27, then [Assignment](ASSIGNMENT.md) Part 1 (TODOs 1 to 4) |
+| 2 | Many guesses. Turn the whole order history into practice examples, repeat that one small step hundreds of times, watch the score for wrongness fall, see what the size of the step does, and read the table the machine ends up with. | [Worksheet](WORKSHEET.md) questions 4.28 to 4.57, then [Assignment](ASSIGNMENT.md) Part 2 (TODOs 5 to 9, the experiments, and the concept questions) |
+
+Part 2 of the [worksheet](WORKSHEET.md) (questions 4.58 to 4.78) asks every idea once more on an order history you have not seen. Do it with the lesson closed.
 
 ## <font color="#388bfd">The Order History - Read This First</font>
 
@@ -51,7 +55,11 @@ Three ground rules, mirroring Chapter 3's:
 
 Why a three-word toy? Because $3 \times 3 = 9$: the entire model is nine numbers, and every claim this page makes can be checked by eye. The archive corpus returns when the machinery is trusted.
 
+**Worksheet:** to see if you understand the setup, do [questions 4.1 to 4.3](WORKSHEET.md).
+
 ## <font color="#388bfd">Vocabulary - Day 1 of 2</font>
+
+Every term below is used on the first day. Each one is explained again where it first comes up.
 
 | Term | Definition | Picture to hold |
 |---|---|---|
@@ -69,6 +77,7 @@ Why a three-word toy? Because $3 \times 3 = 9$: the entire model is nine numbers
 | Partial derivative | A rate of change with respect to one input while the others are held fixed. | One knob turned, every other knob taped down |
 | Gradient | The collection of partial derivatives for all parameters. | The full list of slopes, one per knob |
 | Finite difference | Estimating a derivative by making a small change and measuring the result. | The wiggle experiment, performed literally |
+| Numerical stability | Avoiding invalid or inaccurate floating-point results. | No `Infinity`, no `NaN`, no overflow |
 
 ---
 
@@ -79,7 +88,7 @@ Why a three-word toy? Because $3 \times 3 = 9$: the entire model is nine numbers
 Run Chapter 2's counting over the training history and you get a familiar table, and this chapter's fixtures do exactly that, for comparison later:
 
 ```text
-Chapter 2's table (counts)              Chapter 4's table (logits, at birth)
+Chapter 2's table (counts)              Chapter 4's table (scores, at birth)
 
              pizza   pine   pepp                     pizza    pine     pepp
 pizza           0     40     20         pizza        0.017   -0.023    0.008
@@ -87,11 +96,15 @@ pineapple      41      0      0         pineapple   -0.011    0.031   -0.006
 pepperoni      20      0      0         pepperoni    0.004   -0.019    0.012
 ```
 
-Same shape: one row per current token, one column per possible next token. But the filling is different in two ways. First, the numbers at birth are **small random values** (the ones above are illustrative): the table knows nothing. Second, and more important: they are not counts and they are not probabilities. They are **logits**, and each of the nine is a **parameter**: a number the training loop is allowed to change. When a parameter's job is to scale or combine information, it is also called a **weight**; for this model the two words point at the same nine numbers.
+Same shape: one row per current token, one column per possible next token. But the filling is different in two ways. First, the numbers at birth are **small random values** (the ones above are illustrative): the table knows nothing. Second, and more important: they are not counts and they are not probabilities. They are scores that may be any number at all, positive or negative. Each of the nine is a **parameter**: a number the training loop is allowed to change. When a parameter's job is to scale or combine information, it is also called a **weight**; for this model the two words point at the same nine numbers.
 
-Why not just store probabilities and nudge those? Because a probability wears handcuffs: it must stay between 0 and 1, and its row must sum to exactly 1. Training is about to shove these numbers up and down hundreds of times, and re-fastening handcuffs after every shove is misery. So the table stores unrestricted scores, and converts a row to probabilities *on demand*:
+Why not just store probabilities and nudge those? Because a probability wears handcuffs: it must stay between 0 and 1, and its row must sum to exactly 1. Training is about to shove these numbers up and down hundreds of times, and re-fastening handcuffs after every shove is misery. So the table stores unrestricted scores, and converts a row to probabilities *on demand*.
 
-> **Note:** You have already met unrestricted scores whose destiny is to become well-behaved weights: Chapter 3's attention scores, and the softmax that converted them. **Logit** is the standard name for such a score. The softmax here is the exact same three-step machine you built last week: subtract the max, exponentiate, normalize. It is the single most reused tool in this course.
+You have already met unrestricted scores whose destiny is to become well-behaved weights: Chapter 3's attention scores, and the softmax that converted them. **Logit** is the standard name for such a score, and from here on the nine numbers in the table are called logits. The softmax here is the exact same three-step machine you built last week: subtract the largest score, raise $e$ to each result (to *exponentiate*), and divide by the total (to *normalize*). Subtracting the largest score first changes no share: it only keeps `Math.exp` from overflowing on large scores. Guarding arithmetic like that is called **numerical stability**, which is why the starter method is named `stableSoftmax`.
+
+> **Note:** Softmax is the single most reused tool in this course.
+
+**Worksheet:** to see if you understand what the table holds, do [questions 4.4 and 4.5](WORKSHEET.md).
 
 ## <font color="#388bfd">One Row Is a Forecast</font>
 
@@ -117,6 +130,8 @@ divide by sum 1.5348:     [ 0.6516,  0.2169,  0.1315]
 
 Now the forecast has an opinion: 65% `pizza`, 22% `pineapple`, 13% `pepperoni`. That forecast is nonsense (the history never once shows `pizza pizza`) but the table has no way to know that yet. This **worked row** is the row every calculation below follows, and your Tester reproduces each of its numbers.
 
+**Worksheet:** to see if you understand how one row becomes a forecast, do [questions 4.6 to 4.8](WORKSHEET.md).
+
 ## <font color="#388bfd">Grading One Guess: the Loss</font>
 
 The order history knows what actually came next. At this point in the history, the next token is `pineapple`: index 1. The true next token is called the **target**, and it is often written as a **one-hot vector**: an answer sheet with one box filled in:
@@ -132,6 +147,15 @@ $$L = -\ln(p_{\text{target}}) = -\ln(0.2169) = 1.5284$$
 
 That number is the **loss**: the grade for a single guess, near zero when the model was confident in the truth, huge when it called the truth nearly impossible. The objective of training is to minimize the loss, to steer the logits toward forecasts that make the observed answer less surprising. Because the loss is the quantity the whole process works to minimize, it is also called the **objective function**.
 
+Each symbol in that line, spelled out:
+
+| Symbol | Read it as | In the worked row | In the starter code |
+| --- | --- | --- | --- |
+| $p$ | the forecast: one probability for each possible next token | `[0.6516, 0.2169, 0.1315]` | what `probabilities(currentToken)` returns |
+| $p_{\text{target}}$ | the one probability the forecast gave to the token that really came next | 0.2169, the entry for `pineapple` | `probabilities(currentToken)[targetToken]` |
+| $\ln$ | the natural logarithm | $\ln(0.2169) = -1.5284$ | `Math.log` |
+| $L$ | the loss for this one guess | 1.5284 | what `loss(currentToken, targetToken)` returns |
+
 This particular recipe for the loss has a formal name, the one Chapter 2 promised you would meet again: **cross-entropy loss**. *Entropy* is the mathematician's word for surprise, and the *cross* records that two distributions are being compared: the model's forecast against the one-hot answer sheet. It is one single term of the **negative log-likelihood (NLL)** you built in Chapter 2: the sum of $-\ln(p_{\text{target}})$ penalties over every prediction in a whole text. Chapter 2 charged that total to finished models as a report card; this chapter charges one term of it mid-training, because the loss is about to become a *steering signal*, not just a grade.
 
 The dial, for intuition:
@@ -141,32 +165,27 @@ The dial, for intuition:
 | 1.00 | 0.000 | Perfect confidence in the truth |
 | 0.90 | 0.105 | Nearly sure, nearly free |
 | 0.50 | 0.693 | A coin flip's worth of doubt |
-| 0.33 | 1.099 | The uniform model's score when $V = 3$: that is $\ln 3$ |
+| 0.33 | 1.099 | The uniform model's score when the vocabulary size $V$ is 3: that is $\ln 3$ |
 | 0.10 | 2.303 | Badly surprised |
 | 0.01 | 4.605 | Arrogantly wrong |
 
 One quiet gift of the architecture: Chapter 2 needed **smoothing** to dodge $-\ln(0) = \infty$. This table cannot produce that disaster at all, because softmax never outputs an exact zero: the same fact you proved about attention weights in Chapter 3. The loss is always finite.
 
-### <font color="#79c0ff">Check yourself - Set A</font>
-
-Answers are in the [Answer Key](#answer-key) below. Do these on paper before moving on.
-
-1. A row of logits reads `[0, 0, 0]`. What forecast does it make, and what loss does it pay no matter which token the log shows next?
-2. Can a logit be $-3.8$? Can a probability? Can a loss?
-3. From Chapter 3 you already know softmax of `[2, 1, 0]` is `[0.6652, 0.2447, 0.0900]`. If the target is index 2, what is the loss?
-4. One guess gave the truth $p = 0.5$; another gave it $p = 0.25$. Compute both losses. What pattern do you notice about halving?
+**Worksheet:** to see if you understand the loss, do [questions 4.9 to 4.14](WORKSHEET.md).
 
 ## <font color="#388bfd">The Wiggle Experiment</font>
 
 The loss is 1.5284, and the worked row's three logits `[1.2, 0.1, -0.4]` are the numbers responsible. Which direction should each move to shrink it? Do not philosophize: **measure**.
 
-First, give the three logits names: write them $z_0, z_1, z_2$, one per column of the row, 
+First, give the three logits names: write them $z_0, z_1, z_2$, one per column of the row:
 
 ```text
-z0 = 1.2   pizza's logit
-z1 = 0.1   pineapple's logit
-z2 = -0.4  pepperoni's logit
+z0 = 1.2   pizza's logit       logits[0][0] in the starter code
+z1 = 0.1   pineapple's logit   logits[0][1]
+z2 = -0.4  pepperoni's logit   logits[0][2]
 ```
+
+The first `0` in each starter-code name says "the row for `pizza`"; the second number picks the column.
 
 The target was `pineapple`, so $z_1$ is the logit of the truth, and the experiment asks one question about it: *if $z_1$ were a touch bigger or a touch smaller, would the loss shrink?* You cannot answer that by staring. The number passes through softmax before it reaches the loss, and softmax stirs all three logits together. The only way to know is to try it, under two rules that keep the measurement honest:
 
@@ -180,7 +199,7 @@ z1 = 0.09  ->  softmax  ->  loss = 1.53622     (lowering z1 hurt)
 slope at z1  =  (1.52056 - 1.53622) / 0.02  =  -0.783
 ```
 
-The loss falls about $0.783$ per unit of raise, *at this location*. Now give $z_0$ (the `pizza` logit) its turn, with $z_1$ and $z_2$ frozen this time. Its slope comes out to $+0.6516$: raising it makes things worse. Every number now has a measured direction.
+The loss falls about $0.783$ per unit of raise, *at this location*. Now give $z_0$ (the `pizza` logit) its turn, with $z_1$ and $z_2$ frozen this time. Its slope comes out to $+0.6516$: raising it makes things worse. The last logit, $z_2$ for `pepperoni`, gets the same treatment, and its slope comes out to $+0.132$. Every number now has a measured direction.
 
 Names, now that you have done the thing:
 
@@ -193,13 +212,26 @@ Notice what the slope did **not** tell you. It never said "the answer is pineapp
 
 And notice the cost. Three knobs took six full recomputations. A GPT-class model has hundreds of billions of knobs; two full evaluations per knob per example is impossible. The slopes have to come from a formula.
 
+**Worksheet:** to see if you understand the wiggle experiment, do [questions 4.15 to 4.18](WORKSHEET.md).
+
 ## <font color="#388bfd">The Shortcut: Prediction Minus Answer Sheet</font>
 
-For this exact pipeline (one row of logits, softmax, cross-entropy) the slope of the loss with respect to each logit in the used row has a closed form, and it is almost insultingly simple:
+For this exact pipeline (one row of logits, softmax, cross-entropy) the slope of the loss with respect to each logit in the used row can be written as one exact formula, with no nudging at all, and it is almost insultingly simple:
 
 $$\frac{\partial L}{\partial z_i} = p_i - \mathbf{1}[i = y]$$
 
-Here $y$ is the target's index, and $\mathbf{1}[i=y]$ is $1$ when $i$ is the target and $0$ otherwise, which is precisely the one-hot answer sheet. In words: **the gradient is the prediction distribution minus the one-hot target.** Apply it to the worked row, target index 1:
+Here $y$ is the target's index, and $\mathbf{1}[i=y]$ is $1$ when $i$ is the target and $0$ otherwise, which is precisely the one-hot answer sheet. Each symbol in that line, spelled out:
+
+| Symbol | Read it as | In the worked row | In the starter code |
+| --- | --- | --- | --- |
+| $i$ | which column of the row is being asked about | 0 for `pizza`, 1 for `pineapple`, 2 for `pepperoni` | `nextToken` |
+| $z_i$ | the logit in column $i$ | 1.2, 0.1, −0.4 | `logits[currentToken][nextToken]` |
+| $p_i$ | the probability the forecast gave to column $i$ | 0.6516, 0.2169, 0.1315 | `probabilities(currentToken)[nextToken]` |
+| $y$ | the column of the token that really came next | 1, for `pineapple` | `targetToken` |
+| $\mathbf{1}[i = y]$ | 1 in the target's column and 0 in every other column | 0, 1, 0 | `(nextToken == targetToken ? 1.0 : 0.0)` |
+| $\frac{\partial L}{\partial z_i}$ | the slope of the loss when only $z_i$ is nudged | what the wiggle measured: $+0.6516$, $-0.783$, $+0.132$ | what `accumulateGradients` computes for column `nextToken` |
+
+In words: **the gradient is the prediction distribution minus the one-hot target.** Apply it to the worked row, target index 1:
 
 ```text
 prediction p:      [ 0.6516,   0.2169,   0.1315 ]
@@ -213,11 +245,13 @@ Compare with the wiggle experiment: $-0.783$ and $+0.6516$, reproduced exactly, 
 
 Three things worth saying about it:
 
-- **The signs are the story.** The target's entry is $p_y - 1$, which is negative until $p_y = 1$, and you are about to *subtract* the gradient, so a negative slope means that logit gets raised. Wrong answers carry $p_i > 0$, so they always get pushed down: hardest when the model was most confident in them.
+- **The signs are the story.** Write $p_y$ for the probability given to the target (0.2169 in the worked row, the number the loss called $p_{\text{target}}$). The target's entry is $p_y - 1$, which is negative until $p_y = 1$, and you are about to *subtract* the gradient, so a negative slope means that logit gets raised. Wrong answers carry $p_i > 0$, so they always get pushed down: hardest when the model was most confident in them.
 - **The entries sum to zero.** The $p_i$ sum to 1, and you subtract a single 1. Belief is conserved: whatever the wrong answers lose, the right answer gains.
 - **Only the used row gets slopes.** The other rows never touched this prediction, so this example says nothing about them. Hold that thought too.
 
-Where does the formula come from? Calculus: the chain rule pushed through the logarithm and the softmax. Deriving it is an optional extension, not a requirement; *using* it requires no calculus at all. But you should not take a formula on faith: on the second day of this lesson you will make the wiggle experiment the **referee**, and require the two to agree to six decimal places. That referee has a name (the gradient check) and it is a required test.
+Where does the formula come from? Calculus: a rule for following one nudge through several stages in a row, here the softmax and then the logarithm. Deriving it is an optional extension, not a requirement; *using* it requires no calculus at all. But you should not take a formula on faith: on the second day of this lesson you will make the wiggle experiment the **referee**, and require the two to agree to six decimal places. That referee has a name (the gradient check) and it is a required test.
+
+**Worksheet:** to see if you understand the shortcut, do [questions 4.19 to 4.24](WORKSHEET.md).
 
 ## <font color="#388bfd">One Step Downhill</font>
 
@@ -243,19 +277,15 @@ The loss fell: $1.5284 \rightarrow 1.0474$. Look closely at what one step did an
 
 The learning rate is a number *you* choose. Chapter 2 gave you the word for that: a **hyperparameter**, tuned on validation data, never on test data. The second day of this lesson shows exactly what happens when you choose it badly.
 
-### <font color="#79c0ff">Check yourself - Set B</font>
+**Worksheet:** to see if you understand one step downhill, do [questions 4.25 to 4.27](WORKSHEET.md).
 
-1. A row's forecast is $[0.6516, 0.2169, 0.1315]$ and the target is index 1. Write the gradient without computing anything new.
-2. In your answer to problem 1, why is entry 1 the only negative number? What will *subtracting* a negative slope do to that logit?
-3. Add up the three gradient entries. What total must they always give, and why?
-4. A different guess put $p = 0.98$ on the truth. What is the target's slope, and what does its small size mean the update will do?
-5. Wiggle time: with the worked row, nudging $z_2$ gives $L(z_2 + 0.01) = 1.52970$ and $L(z_2 - 0.01) = 1.52707$. Compute the slope. Which entry of the shortcut formula did you just confirm?
-
-**Day 1 of 2 homework:** [Assignment](ASSIGNMENT.md) Part 1: implement the stable softmax, the forecast, the loss, and the gradient (TODOs 1–4), and bring problem sets A and B worked on paper.
+**Day 1 of 2 homework:** finish [worksheet](WORKSHEET.md) questions 4.1 to 4.27 and bring them to class, then do [Assignment](ASSIGNMENT.md) Part 1: implement the stable softmax, the forecast, the loss, and the gradient (TODOs 1 to 4).
 
 ---
 
 ## <font color="#388bfd">Vocabulary - Day 2 of 2</font>
+
+Every term below is used on the second day. The first two were named at the end of the first day, and each of the others is explained where it first comes up.
 
 | Term | Definition | Picture to hold |
 |---|---|---|
@@ -268,7 +298,6 @@ The learning rate is a number *you* choose. Chapter 2 gave you the word for that
 | Epoch | One conceptual pass through all training examples. | Once through the whole deck |
 | Stochastic Gradient Descent (SGD) | Gradient descent using a random example or small batch per update. | Descent steered by random handfuls |
 | Gradient check | Comparing an implemented gradient against a finite-difference estimate. | The wiggle experiment, hired as referee |
-| Numerical stability | Avoiding invalid or inaccurate floating-point results. | No `Infinity`, no `NaN`, no overflow |
 
 ## <font color="#388bfd">Day 2 of 2 - A Hundred Guesses: The Training Loop</font>
 
@@ -286,9 +315,21 @@ The deck is not balanced, and that matters later:
 
 Notice `pizza`'s cards *disagree with each other*: forty say one thing, twenty say another. No table can be right every time; the best any model can do on this deck is match the mixture. Remember that when you watch the loss refuse to reach zero.
 
+**Worksheet:** to see if you understand the flashcards, do [questions 4.28 to 4.30](WORKSHEET.md).
+
 ## <font color="#388bfd">The Loop: Reset, Accumulate, Average, Step</font>
 
-One **training step** has a five-beat rhythm, built entirely from your TODOs, and in this chapter the trainer is yours to write as well: one pass through the rhythm is `stochasticGradientDescentStep` (TODO 8), and the `repeat 300 times` around it is the loop you write inside `train` (TODO 9):
+The loop needs one thing the first day did not: somewhere to keep slopes while it works through more than one flashcard. Beside the table of logits sits a second table of the same shape, with one slot for the slope of each logit. This page calls it the **gradient bucket**, and the starter code calls it `gradients`. Pour in the one flashcard the first day worked (front `pizza`, back `pineapple`, written `pizza -> pineapple`) with the worked row in place, and the bucket holds:
+
+| The gradient bucket | `pizza` | `pineapple` | `pepperoni` |
+|---|---:|---:|---:|
+| row for `pizza` | 0.6516 | −0.7831 | 0.1315 |
+| row for `pineapple` | 0 | 0 | 0 |
+| row for `pepperoni` | 0 | 0 | 0 |
+
+Only the row that made the forecast holds anything. Each new flashcard adds its three slopes to the row of its own front, on top of whatever is already there.
+
+One **training step** has a four-beat rhythm (reset, accumulate, average, step), built entirely from your TODOs, and in this chapter the trainer is yours to write as well: one pass through the rhythm is the method `stochasticGradientDescentStep` (TODO 8; its long name is explained just below), and the `repeat 300 times` around it is the loop you write inside `train` (TODO 9):
 
 ```text
 repeat 300 times:
@@ -303,21 +344,14 @@ repeat 300 times:
 
 One function in there deserves a gloss: `accumulateGradients` computes the first day's shortcut gradient (`p` minus one-hot) for a single flashcard and adds it to the bucket. The name says exactly what the method does, but the operation also has a standard name worth learning now. Computing the loss runs the pipeline *forward*: row → softmax → probability of the target → loss. Computing the gradient walks the same road in reverse (from the loss back to the logits that caused it) so every training library calls this the **backward pass** and names the method `backward`; Chapter 6 will use that name. Forward makes the prediction; backward finds out what to blame.
 
-The 24 flashcards graded together are a **batch**, and pouring their gradients into one running total is **gradient accumulation**. Because the flashcards are drawn *at random*, this is **Stochastic Gradient Descent**: stochastic is a formal word for random. With 121 flashcards and 24 per step, about five steps consume one deck's worth, one **epoch**, though with random draws the term is a unit of accounting rather than a strict pass.
+The 24 flashcards graded together are a **batch**, and pouring their gradients into one running total is **gradient accumulation**. Because the flashcards are drawn *at random*, this is **Stochastic Gradient Descent**, SGD for short: stochastic is a formal word for random. With 121 flashcards and 24 per step, about five steps consume one deck's worth, one **epoch**, though with random draws the term is a unit of accounting rather than a strict pass.
 
 Two design choices in the loop deserve a *why*:
 
 - **Why divide by the number of examples before stepping?** The batch votes. Twenty-four gradients summed would be one gradient roughly 24 times louder, and then changing the batch size would secretly change the stride length. Averaging keeps the learning rate meaning what it says, whatever the batch size. (Your `step` does this division; the Tester checks it.)
 - **Why reset to zero after every update?** A gradient is a snapshot: it describes the table *as it was* when `accumulateGradients` ran. The moment `step` moves the logits, every accumulated slope is stale. Forgetting `zeroGradients` is the classic training bug: old slopes contaminate every future step, and the loss chart goes haywire while each individual method still looks correct.
 
-### <font color="#79c0ff">Check yourself - Set C</font>
-
-One full training step by hand, on a one-card batch. An empty row for `pizza` reads `[0, 0, 0]`; the flashcard says `pizza -> pepperoni` (index 2); the learning rate is $0.3$.
-
-1. What is the forecast, and what loss does the card charge?
-2. Write the gradient.
-3. Write the row after the step.
-4. Compute the new forecast and the new loss, and confirm the step helped.
+**Worksheet:** to see if you understand the training loop, do [questions 4.31 to 4.39](WORKSHEET.md).
 
 ## <font color="#388bfd">Watching It Learn</font>
 
@@ -345,12 +379,14 @@ step,training loss,validation loss
 Three observations, each load-bearing:
 
 1. **Step 0 is $\ln 3$.** Before any training, the loss is $1.0987 \approx \ln 3 = 1.0986$. A nearly empty table's near-zero random logits softmax to nearly uniform rows: **a nearly empty table is the uniform model in disguise**, and Chapter 2 told you exactly what the uniform model scores: $\ln V$, perplexity $V$. This is a free correctness test. If your step-0 line prints anything else, the bug is in your code, not in the randomness.
-2. **The loss falls fast, then flattens near 0.33, not near 0.** The floor is real: `pizza`'s flashcards genuinely disagree (40 vs 20), so the best possible average loss on this history is about $0.3156$. The remaining loss is the deck's own uncertainty, and no model, however trained, can go below it. Zero loss is not the goal: the floor is. (The same is true of every real language model: English itself has a floor.)
+2. **The loss falls fast, then flattens near 0.33, not near 0.** The floor is real: `pizza`'s flashcards genuinely disagree (40 vs 20). The best any table can do after `pizza` is forecast two thirds `pineapple` and one third `pepperoni`, and that forecast still pays $-\ln\frac{2}{3} = 0.4055$ on 40 cards and $-\ln\frac{1}{3} = 1.0986$ on 20. The other 61 cards can pay almost nothing, so the best possible average loss over all 121 cards is about $0.3156$. The remaining loss is the deck's own uncertainty, and no model, however trained, can go below it. Zero loss is not the goal: the floor is. (The same is true of every real language model: English itself has a floor.)
 3. **The validation column hugs the training column.** Both histories come from the same tiny process, so a table that learns one fits the other. Keep this pair of columns in mind: in Chapter 11, watching them *separate* becomes the most important diagnostic in the course, the sign that a model has begun memorizing its training data instead of learning the process behind it.
+
+**Worksheet:** to see if you understand the loss trace and its floor, do [questions 4.40 to 4.44](WORKSHEET.md).
 
 ## <font color="#388bfd">Learning-Rate Sensitivity</font>
 
-Every run above used learning rate $0.5$. How much did that choice matter? This section's point: **with the model, the data, and the code all held fixed, the learning rate alone decides whether training crawls, converges, or thrashes.** The provided bench in `Trainer` demonstrates it by rerunning the same 300 steps at three settings: same table, same flashcards, same seeds; only the stride changes:
+Every run above used learning rate $0.5$. How much did that choice matter? This section's point: **with the model, the data, and the code all held fixed, the learning rate alone decides whether training crawls, converges (settles on an answer), or thrashes.** The provided bench in `Trainer` demonstrates it by rerunning the same 300 steps at three settings: same table, same flashcards, same seeds; only the stride changes:
 
 | Learning rate | Final training loss | What the trace looks like |
 |---:|---:|---|
@@ -367,6 +403,8 @@ new forecast:        [ ~0.000000002,  ~0.999999996,  ~0.000000002 ]
 ```
 
 One example, and the table is now more certain that `pineapple` follows `pizza` than you are that the sun will rise. The very next flashcard that says `pizza -> pepperoni` (a third of them do) is charged $-\ln(0.000000002) \approx 20.0$. An untrained table would have paid $1.0986$. The giant stride replaced honest ignorance with confident error, and the next conflicting example punishes it savagely; repeat forever and the row lurches from one overconfidence to the other. That is the bouncing in the table above.
+
+**Worksheet:** to see if you understand what the size of the learning rate does, do [questions 4.45 to 4.47](WORKSHEET.md).
 
 ## <font color="#388bfd">Smooth Enough to Steer By</font>
 
@@ -385,6 +423,8 @@ Go back to the worked row `[1.2, 0.1, -0.4]`, with `pineapple` as the true next 
 The loss improved on every row. Right-or-wrong sat still for four rows and then flipped. A grade that sits still gives the wiggle experiment nothing to measure: its slope is zero almost everywhere, so it can never say which way to turn a dial.
 
 **The machine can only be steered by a grade that moves when a dial moves.** That is the real reason for softmax and for the loss, here and in every later chapter.
+
+**Worksheet:** to see if you understand why the loss can steer and right-or-wrong cannot, do [questions 4.48 and 4.49](WORKSHEET.md).
 
 [The Downhill Table](https://harvard-westlake.github.io/Topics/MiniGPT/TrainableBigram/demos/downhill-table.html) ([source](demos/downhill-table.html))
 
@@ -416,9 +456,25 @@ The referee is the wiggle experiment from the first day of this lesson, applied 
 
 $$\text{numerical slope} = \frac{L(z_i + h) - L(z_i - h)}{2h}$$
 
+This is the first day's measurement written with letters. Each piece, spelled out:
+
+| Symbol | Read it as | In the first day's wiggle of $z_1$ | In the Tester |
+| --- | --- | --- | --- |
+| $z_i$ | the one logit being nudged, in column $i$ of the row | $z_1 = 0.1$, the logit of `pineapple` | column `nextToken` of the worked row |
+| $h$ | the size of the nudge | 0.01 | `h`, set to 0.0001 |
+| $L(z_i + h)$ | the loss recomputed after that one logit is raised by $h$ | 1.52056 | `lossUp` |
+| $L(z_i - h)$ | the loss recomputed after that one logit is lowered by $h$ | 1.53622 | `lossDown` |
+| numerical slope | the measured slope | $(1.52056 - 1.53622) / 0.02 = -0.783$ | `numerical` |
+
+The Tester's printout calls the shortcut's slope *analytical*, because it comes from a formula, and the wiggle's slope *numerical*, because it comes from measuring.
+
 Formula and experiment must agree to within $10^{-6}$; a correct implementation lands near $10^{-10}$. This **gradient check** is a required test, and the habit generalizes: every serious training system ever built includes one.
 
-> **Warning:** A passing gradient check certifies exactly one thing: that your slope formula matches reality. It says nothing about whether the model is good, the learning rate sane, or the data sensible. It is a referee, not a coach.
+A passing gradient check certifies exactly one thing: that your slope formula matches reality. It says nothing about whether the model is good, the learning rate sane, or the data sensible.
+
+> **Warning:** A passing gradient check is a referee, not a coach.
+
+**Worksheet:** to see if you understand the gradient check, do [questions 4.50 and 4.51](WORKSHEET.md).
 
 ## <font color="#388bfd">The Table It Learns</font>
 
@@ -436,29 +492,26 @@ pepperoni     [0.970, 0.015, 0.015]         [1.000, 0.000, 0.000]
 Two details in the comparison reward a close look:
 
 - **No exact zeros, no exact ones.** The counted table says `pizza -> pizza` is *impossible*: probability $0.000$, the very overconfidence Chapter 2 needed smoothing to repair. The learned table says $0.009$: rare, not impossible. Softmax cannot output an exact zero (Chapter 3's fact, now doing Chapter 2's job), so a trained table arrives *pre-hedged*. To push a probability all the way to 0 or 1, a logit would have to reach infinity.
-- **If counting gives the same answer, why bother with gradients?** Because counting worked only because this model *is* a lookup table: every parameter maps to one countable event. Chapter 5's network computes its forecasts through shared internal machinery, and no count on Earth fills in those numbers. Gradient descent does not care what the machine looks like inside, so long as slopes exist. **This is the last model in the course simple enough to check against a count, which is exactly why it is the right place to build trust in the method.**
+- **If counting gives the same answer, why bother with gradients?** Because counting worked only because this model *is* a lookup table: every parameter maps to one countable event. The machine in Chapter 5 computes its forecasts through shared internal machinery, and no count on Earth fills in those numbers. Gradient descent does not care what the machine looks like inside, so long as slopes exist. **This is the last model in the course simple enough to check against a count, which is exactly why it is the right place to build trust in the method.**
+
+**Worksheet:** to see if you understand the learned table, do [questions 4.52 to 4.54](WORKSHEET.md).
 
 ## <font color="#388bfd">Every Row Learns Alone</font>
 
-One more experiment is hiding in that comparison table. Both topping rows learned the same true rule: `pizza` always follows. But look at the confidence:
+One more experiment is hiding in that comparison table. Both topping rows learned the same true rule: `pizza` always follows. But look at the confidence, written in Chapter 2's notation, where `P(pizza | pineapple)` is the probability that `pizza` comes next when the current token is `pineapple`:
 
 ```text
 P(pizza | pineapple) = 0.986     learned from 41 flashcards
 P(pizza | pepperoni) = 0.970     learned from 20 flashcards
 ```
 
-Same rule, same training run, different certainty, because `pepperoni`'s row received half as many nudges. **Nothing either row learned helped the other, ever.** A row is updated only when its token is the *front* of the flashcard; appearing on the back teaches a row nothing (problem D1 makes you prove this to yourself).
+Same rule, same training run, different certainty, because `pepperoni`'s row received half as many nudges. **Nothing either row learned helped the other, ever.** A row is updated only when its token is the *front* of the flashcard; appearing on the back teaches a row nothing (worksheet question 4.56 makes you prove this to yourself).
 
 Now scale the flaw. A real vocabulary has 50,000 tokens, so this table would need $50{,}000^2 = 2.5$ **billion** parameters, and a rare word's row, seen a handful of times, would stay nearly random forever, no matter how many times its close cousins were trained. The table has no concept of *cousins*. That missing concept is where the course goes next.
 
-### <font color="#79c0ff">Check yourself - Set D</font>
+**Worksheet:** to see if you understand why every row learns alone, do [questions 4.55 to 4.57](WORKSHEET.md).
 
-1. A batch contains three flashcards: `pizza -> pineapple`, `pineapple -> pizza`, `pizza -> pepperoni`. Which rows of the gradient table are nonzero when `step` runs, and why is `pepperoni`'s row *not* one of them?
-2. A row is trained forever on a deck where two thirds of its flashcards say `pineapple` and one third say `pepperoni`. Where do its probabilities settle, and why can its loss never reach zero?
-3. With 121 flashcards and a batch of 24, roughly how many steps make one epoch, and why is "epoch" only approximate in our loop?
-4. A classmate reports final training loss $0.0001$ on this order history. Without reading a line of their code, what do you know, and what is the likeliest kind of bug?
-
-**Day 2 of 2 homework:** [Assignment](ASSIGNMENT.md) Part 2: implement the update, the reset, and the evaluation (TODOs 5–7), run the training and learning-rate experiments, and answer the concept questions.
+**Day 2 of 2 homework:** finish [worksheet](WORKSHEET.md) questions 4.28 to 4.57, then do [Assignment](ASSIGNMENT.md) Part 2: implement the update, the reset, the evaluation, and the training loop (TODOs 5 to 9), run the training and learning-rate experiments, and answer the concept questions.
 
 ---
 
@@ -513,36 +566,111 @@ Five observations your finished code must produce:
 - Training reduces both training and validation loss, and the learned table matches the counted one.
 - A fixed seed reproduces the initial table and the entire training run exactly.
 
-## <font color="#388bfd">Answer Key</font>
+## <font color="#388bfd">Worksheet Answers - Part 1</font>
 
-**Set A**
+Check your work after you have tried each question. Part 2 of the worksheet has no answers here: it is collected.
 
-1. The uniform forecast $[\frac{1}{3}, \frac{1}{3}, \frac{1}{3}]$; loss $\ln 3 = 1.0986$ no matter which target the history shows.
-2. A logit can be any real number, so yes. A probability cannot leave $[0, 1]$. A loss is $-\ln p$ with $p \le 1$, so it can never be negative: it runs from 0 upward.
-3. $-\ln(0.0900) = 2.41$.
-4. $-\ln(0.5) = 0.693$ and $-\ln(0.25) = 1.386$: halving the truth's probability *adds* a constant $0.693$ to the loss; logarithms turn ratios into sums.
+**The setup**
 
-**Set B**
+1. **4.1:** small random numbers; the training loop only; trains on orders that already happened; scored, never trained on.
+2. **4.2:** Chapter 2: counting a training corpus. Chapter 3: rules you wrote by hand. Chapter 4: a random start, then corrections the table measures for itself.
+3. **4.3:** `1, 0, 1, 0, 2, 0`. The vocabulary has 3 tokens, so the table has 3 rows and 3 columns: 9 numbers in all.
 
-1. $[0.6516, -0.7831, 0.1315]$: the forecast with 1 subtracted at the target.
-2. It is the only entry where the answer sheet holds a 1, and $p - 1 < 0$; subtracting a negative slope *raises* that logit.
-3. Zero, always: the $p_i$ sum to 1 and exactly one 1 is subtracted.
-4. $0.98 - 1 = -0.02$; the update will barely move it: a nearly satisfied prediction generates almost no pressure.
-5. $(1.52970 - 1.52707) / 0.02 = 0.1315$: the third entry, confirming that a wrong answer's slope equals its probability.
+**The same table, a different filling**
 
-**Set C**
+1. **4.4:** neither. One of the three numbers is negative, which a count or a probability can never be, and the three add up to 0.002, not to 1. The standard name is a logit.
+2. **4.5:** a probability must stay between 0 and 1, and its row must add up to exactly 1. Every nudge would break one of those rules, so the row would need repairing after each one. The blank is parameter.
 
-1. Forecast $[\frac{1}{3}, \frac{1}{3}, \frac{1}{3}]$; loss $\ln 3 = 1.0986$.
-2. $[\frac{1}{3}, \frac{1}{3}, -\frac{2}{3}]$.
-3. $[-0.1, -0.1, 0.2]$.
-4. New forecast $[0.2985, 0.2985, 0.4030]$; new loss $-\ln(0.4030) = 0.9089 < 1.0986$: the step helped.
+**One row is a forecast**
 
-**Set D**
+1. **4.6:** one row, the row for `pizza`. No: making a forecast only reads the table.
+2. **4.7:** subtract 1.2 to get `0.0, −1.1, −1.6`; raise $e$ to each to get `1.0000, 0.3329, 0.2019`; divide by 1.5348 to get `0.6516, 0.2169, 0.1315`. The blank is distribution.
+3. **4.8:** about $\frac{1}{3}$ for each token. Every row holds three scores that are almost equal, and almost equal scores get almost equal shares, so every row makes the same shrug.
 
-1. Rows `pizza` and `pineapple`: they appeared as flashcard *fronts*. `pepperoni` appeared only as a back (a target), and targets receive no row update; the gradient lands in the row that made the prediction.
-2. At the mixture $[\,0, \frac{2}{3}, \frac{1}{3}]$ (approached, never exactly reached); the loss floor is the deck's own disagreement: no single forecast can satisfy conflicting cards.
-3. About 5 steps ($121 / 24$); the loop draws cards at random, so some cards repeat and others are skipped in any given "pass".
-4. The number is impossible: the deck's disagreement sets a floor near $0.3156$, so a loss of $0.0001$ means the *measurement* is broken (evaluating the wrong thing, scoring the current token instead of the next, or training on the data being scored), not that the model is brilliant.
+**Grading one guess: the loss**
+
+1. **4.9:** the order history. One: the probability the forecast gave to the token that really came next.
+2. **4.10:** the target is `0, 1, 0`. Loss $= -\ln(0.2169) = 1.5284$. The blanks are cross-entropy and negative log-likelihood (NLL).
+3. **4.11:** the uniform forecast $[\frac{1}{3}, \frac{1}{3}, \frac{1}{3}]$; loss $\ln 3 = 1.0986$ no matter which target the history shows.
+4. **4.12:** a logit can be any real number, so yes. A probability cannot: it stays between 0 and 1. A loss is $-\ln p$ with $p \le 1$, so it can never be negative: it runs from 0 upward.
+5. **4.13:** $-\ln(0.0900) = 2.4076$, about 2.41.
+6. **4.14:** $-\ln(0.5) = 0.6931$ and $-\ln(0.25) = 1.3863$. Halving the truth's probability *adds* the same amount, about 0.693, to the loss: the natural logarithm turns ratios into sums.
+
+**The wiggle experiment**
+
+1. **4.15:** $z_0$ and $z_2$ stay exactly where they are. If all three moved at once and the loss changed, you could not tell which one caused the change.
+2. **4.16:** $(1.52056 - 1.53622) \div 0.02 = -0.01566 \div 0.02 = -0.783$. Raised. Six reruns: two for each logit.
+3. **4.17:** derivative: how fast one quantity changes when another is nudged. Partial derivative: a slope for one number, measured while every other number is frozen. Gradient: the whole list of slopes, one for each parameter. Finite difference: measuring a slope by nudging a number and recomputing.
+4. **4.18:** no. It says only this: if the `pizza` logit is raised a little, the loss rises, at a rate of about 0.6516 for each unit of raise. So that logit should come down. A slope never names the right token.
+
+**The shortcut: prediction minus answer sheet**
+
+1. **4.19:** three, the logits in the row for `pizza`. It says nothing about the other two rows: they were never read to make this forecast, so their six slopes are 0.
+2. **4.20:** $[0.6516, -0.7831, 0.1315]$: the forecast with 1 subtracted at the target.
+3. **4.21:** it is the only entry where the answer sheet holds a 1, and $p - 1 < 0$. Subtracting a negative slope *raises* that logit.
+4. **4.22:** zero, always: the probabilities add up to 1 and exactly one 1 is subtracted.
+5. **4.23:** $0.98 - 1 = -0.02$. The update will barely move that logit: a prediction that is nearly right makes almost no pressure.
+6. **4.24:** $(1.52970 - 1.52707) \div 0.02 = 0.1315$: the third entry, which confirms that a wrong answer's slope equals its probability.
+
+**One step downhill**
+
+1. **4.25:** you. A hyperparameter.
+2. **4.26:** learning rate × gradient: `0.3258, −0.3916, 0.0658`. New logits: `0.8742, 0.4916, −0.4658`. New loss $= -\ln(0.3509) = 1.0474$, down from 1.5284, so yes.
+3. **4.27:** `pizza`, with 0.5144. A nudge: the truth's probability rose from 0.2169 to 0.3509, but the row did not jump to the answer.
+
+**Every adjacent pair is a flashcard**
+
+1. **4.28:** from the order history itself: every two tokens that sit side by side make one flashcard. The front is the current token, and the back is the token that came next, the target.
+2. **4.29:** `1 -> 0`, `0 -> 1`, `1 -> 0`, `0 -> 2`, `2 -> 0`. 121 flashcards and 41 flashcards: always one fewer than the number of tokens.
+3. **4.30:** $[0, \frac{2}{3}, \frac{1}{3}]$. No: 40 of its cards say `pineapple` and 20 say `pepperoni`, so no single forecast is right on all 60.
+
+**The training loop**
+
+1. **4.31:** step. The training history.
+2. **4.32:** 24 gradients added together are about 24 times as large as one. Dividing by 24 brings the total back to the size of one gradient, so the learning rate means the same thing for any batch size. With 48 cards and no dividing, the step would be about twice as large.
+3. **4.33:** a gradient describes the table as it was when the slopes were measured. Once the step moves the logits, a leftover slope describes a table that no longer exists, and it would be added into every later step.
+4. **4.34:** batch; accumulation; Stochastic; backward.
+5. **4.35:** forecast $[\frac{1}{3}, \frac{1}{3}, \frac{1}{3}]$; loss $\ln 3 = 1.0986$.
+6. **4.36:** $[\frac{1}{3}, \frac{1}{3}, -\frac{2}{3}]$.
+7. **4.37:** $[-0.1, -0.1, 0.2]$.
+8. **4.38:** new forecast $[0.2985, 0.2985, 0.4030]$; new loss $-\ln(0.4030) = 0.9089 < 1.0986$: the step helped.
+9. **4.39:** about 5 steps ($121 \div 24$). The loop draws cards at random, so some cards repeat and others are skipped in any given "pass".
+
+**Watching it learn**
+
+1. **4.40:** the training loss; the validation loss; no, grading only reads the table. The two columns staying close says that what the table learned from its practice cards also holds on orders it never practiced on.
+2. **4.41:** 1.0986, the entry under $\frac{1}{3}$: both numbers round to 1.099. A nearly empty table holds logits close to 0, so every row forecasts about $\frac{1}{3}$ for each token, and every flashcard pays about $-\ln\frac{1}{3} = \ln 3$.
+3. **4.42:** each `pizza -> pineapple` card pays 0.4055, a total of 16.22. Each `pizza -> pepperoni` card pays 1.0986, a total of 21.972. All cards: 38.192. Average $= 38.192 \div 121 = 0.3156$. The trace's 0.3300 is above the floor.
+4. **4.43:** at the mixture $[0, \frac{2}{3}, \frac{1}{3}]$ (approached, never exactly reached). The loss floor is the deck's own disagreement: no single forecast can satisfy cards that conflict.
+5. **4.44:** the number is impossible: the deck's disagreement sets a floor near $0.3156$. A loss of $0.0001$ means the *measurement* is broken (grading the wrong thing, scoring the current token instead of the next, or training on the data being scored), not that the model is brilliant.
+
+**Learning-rate sensitivity**
+
+1. **4.45:** any three of: the table and its starting numbers, the flashcards, the seeds, the code, the 300 steps. Only the learning rate changes.
+2. **4.46:** 0.01: 0.7855, crawls. 0.5: 0.3300, settles on the floor. 20: 0.4992, bounces.
+3. **4.47:** new logits `−6.67, 13.33, −6.67`. The next card is charged about 20.0. An untouched empty row would have been charged 1.0986.
+
+**Smooth enough to steer by**
+
+1. **4.48:** yes: it falls on every row, from 1.5284 to 0.8451. No: the row's top pick is wrong all four times. At a score of 1.3.
+2. **4.49:** the wiggle measures how a grade responds to a tiny nudge. The loss moves every time a score moves, so it has a slope to follow. Right-or-wrong sits still almost everywhere, so its slope is zero and it cannot say which way to turn.
+
+**The referee: the gradient check**
+
+1. **4.50:** the shortcut (the forecast minus the one-hot target, which `accumulateGradients` computes) and the wiggle experiment (a finite difference that nudges each logit by 0.0001 both ways). The wiggle experiment is the referee. The two must agree to within $10^{-6}$, about six decimal places.
+2. **4.51:** it proves that your slope formula matches what the loss really does. It does not prove that the model is good, that the learning rate is sensible, or that the data is sensible (any one of these).
+
+**The table it learns**
+
+1. **4.52:** no. The only signal was the loss: each step nudged the logits in the direction that made the observed next token less surprising.
+2. **4.53:** softmax can never output an exact 0: a logit would have to reach infinity to get there. That stands in for smoothing.
+3. **4.54:** counting worked only because this model is a lookup table, where every parameter matches one event that can be counted. The machine in Chapter 5 computes its forecasts through shared internal parts that no count can fill in. Gradient descent works on any machine that has slopes.
+
+**Every row learns alone**
+
+1. **4.55:** the front only.
+2. **4.56:** rows `pizza` and `pineapple`: they appeared as flashcard *fronts*. `pepperoni` appeared only as a back (a target), and targets receive no row update: the gradient lands in the row that made the prediction.
+3. **4.57:** `pineapple` was the front of 41 flashcards and `pepperoni` of only 20, so the `pepperoni` row got about half as many nudges. $50{,}000^2 = 2.5$ billion parameters. The row of a rare token would stay nearly random, close to where it started.
 
 ## <font color="#388bfd">Misconception Checkpoint</font>
 
@@ -566,11 +694,11 @@ More traps worth defusing now:
 
 1. **Momentum:** an update that retains a fraction of the previous update's direction; watch it smooth the too-hot trace.
 2. **Learning-rate decay:** start bold, finish careful; can you beat 0.3300 in 300 steps?
-3. **Factorized table:** replace the $V \times V$ table with two skinny matrices $W \approx E\,O$ and count the parameters; you have just invented the reason for Chapter 5.
+3. **Factorized table:** the table has $V \times V$ logits, where $V$ is the vocabulary size ($3 \times 3$ here). Replace it with two skinny tables that are multiplied together to rebuild it, written $W \approx E\,O$ (read $W$ as the full table and $E$ and $O$ as the two skinny ones), and count the parameters; you have just invented the reason for Chapter 5.
 4. **Regularization:** add a penalty that discourages extreme logits, and watch what it does to the near-zero entries.
 5. **Convergence race:** how many training steps until every learned probability is within 0.01 of the counted one?
 6. **A training debugger:** halt the instant any logit, gradient, or loss becomes `NaN` or infinite, and report where.
-7. **Derive the shortcut:** push the chain rule through $-\ln(\text{softmax})$ and prove $p_i - \mathbf{1}[i=y]$.
+7. **Derive the shortcut:** if you know calculus, follow one nudge through the softmax and then through $-\ln$ (the rule for doing that is the chain rule, which Chapter 6 builds), and prove $p_i - \mathbf{1}[i=y]$.
 8. **Close the loop:** hand your trained table to Chapter 2's sampler and generate a fresh order history with a fixed seed.
 
 ---

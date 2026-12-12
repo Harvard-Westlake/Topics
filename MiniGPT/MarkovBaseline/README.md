@@ -13,6 +13,8 @@
 
 > **What can be predicted when the model remembers only the previous token?**
 
+**Worksheet:** this chapter has a printable [worksheet](WORKSHEET.md). Stop at each Worksheet line below and do the questions it names.
+
 ## <font color="#388bfd">Vocabulary</font>
 
 Every term below is used in this chapter, roughly in the order it appears.
@@ -88,6 +90,8 @@ Four questions carry the chapter, and each answer raises the next one:
 3. [What breaks when a count is zero, and how is it repaired?](#why-smoothing-exists)
 4. [Which text may the grade be measured on?](#prediction-not-memorization-the-experiment-boundary)
 
+**Worksheet:** to see if you understand what this chapter keeps from your Markov chain and what it changes, do [questions 2.1 to 2.3](WORKSHEET.md).
+
 ## <font color="#388bfd">Assigning Probability to Reality</font>
 
 To understand **negative log-likelihood** (NLL), start with what a language model is actually trying to do: **assign a probability to reality.**
@@ -161,6 +165,8 @@ $$\text{NLL} = -\sum_{i=1}^{N} \ln P(w_i \mid w_{i-1})$$
 Lower NLL means better forecasts. Each term $-\ln P$ has a natural reading as **surprise**: an outcome the model expected costs little; an outcome the model called nearly impossible costs enormously. (Note the extreme case: if the model assigns the true next token probability $0$, the penalty is $-\ln 0 = \infty$. Hold that thought: it is exactly why smoothing exists later in this lesson.)
 
 A longer document always has a larger total, so the last move is to divide by the number of predictions: $1.386 \div 4 = 0.347$. This **average loss** is the measuring stick: the surprise per next-token prediction. The detour through the whole line ends where it started, with a score for predicting the next token. The whole line was only the way to make that score fair, by averaging over every prediction instead of trusting one.
+
+**Worksheet:** to see if you understand how four forecasts become one loss, do [questions 2.4 to 2.6](WORKSHEET.md).
 
 ### <font color="#79c0ff">Why not accuracy?</font>
 
@@ -241,6 +247,8 @@ There is one measurement: the **total NLL**, the summed surprise over every grad
 
 When this course says "the measuring stick" or "the loss," it means the **average loss**. Perplexity and bits per byte never disagree with it about which of two models is better on the same tokens. They only make the number easier to read: one as a count of choices, the other as a file size.
 
+**Worksheet:** to see if you understand why this loss was chosen and how to read it, do [questions 2.7 to 2.10](WORKSHEET.md).
+
 ## <font color="#388bfd">The Ladder of Three Models</font>
 
 The measuring stick is built: average loss, read off text the model never counted. But a ruler with nothing to measure tells you nothing, and one loss on its own tells you almost as little. Is $0.8$ good? A loss only means something next to another loss.
@@ -267,6 +275,8 @@ Read the ladder as two subtractions:
 - **Model 2's loss minus model 3's loss** is the value of remembering **one** token of context.
 
 Later chapters add rungs to this same ladder, always judged by the same loss.
+
+**Worksheet:** to see if you understand the ladder of three models, do [questions 2.11 and 2.12](WORKSHEET.md).
 
 ## <font color="#388bfd">From Counts to Probabilities</font>
 
@@ -310,6 +320,8 @@ A bigram model is not merely a table of frequent pairs. Each **row** of the tabl
 > **Conceptual hinge:** Asking the model "what comes next?" means selecting one row and reading it as a forecast.
 
 But look at what the calculation just claimed: $P(1 \mid 1) = 0$. After seeing `pizza` exactly twice, the model has concluded that `pizza` can **never** be followed by `pizza`: not "rarely," but *impossible*. You already know from Step C what that costs. The first customer who orders `pizza pizza` makes one term of the loss $-\ln 0 = \infty$, and one infinite term makes the whole evaluation infinite.
+
+**Worksheet:** to see if you understand how a row of counts becomes a forecast, do [questions 2.13 to 2.15](WORKSHEET.md).
 
 ## <font color="#388bfd">Why Smoothing Exists</font>
 
@@ -417,6 +429,8 @@ Two things to understand about $\alpha$, not just memorize:
 - **Smoothing does not invent evidence: it hedges.** The model still prefers what it saw; it just refuses to bet *everything* on a finite sample.
 - **$\alpha$ is a dial between data and ignorance.** As $\alpha \to 0$ the model trusts raw counts completely (and courts the zero catastrophe); as $\alpha$ grows every row flattens toward uniform. Choosing $\alpha$ is your first *hyperparameter* decision, made by comparing validation losses, never test losses.
 
+**Worksheet:** to see if you understand smoothing, do [questions 2.16 to 2.19](WORKSHEET.md).
+
 ## <font color="#388bfd">Prediction, Not Memorization: The Experiment Boundary</font>
 
 One question is left: which text is the grade measured on?
@@ -495,6 +509,8 @@ Run the same ten tickets in that order and `anchovies` stays nine separate bytes
 
 </details>
 
+**Worksheet:** to see if you understand the experiment boundary, do [questions 2.20 to 2.22](WORKSHEET.md).
+
 ## <font color="#388bfd">What You Are Given</font>
 
 The programming this week is reinforcement: familiar counting and lookup patterns, kept short so your effort goes to the measurement ideas above. The starter code is in [starter/](starter/): eight files. Three contain TODOs; the rest are complete infrastructure:
@@ -571,6 +587,8 @@ Use a **fixed seed** while debugging so every run reproduces the same text. Befo
 Generated output is a list of token identifiers. If you ran with raw bytes ($V = 256$, zero merges), each token *is* a byte: collect them into a `byte[]` and build a `String` to read your model's prose. If you trained BPE merges, token identifiers above 255 have no direct byte meaning: reading that output requires the decode stretch goal from Chapter 1.
 
 > **Note:** Make your first run with raw bytes, so you can read what the model writes.
+
+**Worksheet:** to see if you understand what each method reads and how the model writes a token, do [questions 2.23 and 2.24](WORKSHEET.md).
 
 ## <font color="#388bfd">Evidence Checkpoint</font>
 
@@ -649,6 +667,66 @@ Every counting model hits this wall. Each extra token of context multiplies the 
 *(Standalone file: [activities/03-climb-the-context-ladder.md](activities/03-climb-the-context-ladder.md))*
 
 </details>
+
+**Worksheet:** to see if you understand why a longer memory is not a free fix, do [questions 2.25 to 2.27](WORKSHEET.md).
+
+## <font color="#388bfd">Worksheet Answers - Part 1</font>
+
+Check your work after you have tried each question. Part 2 of the worksheet has no answers here: it is collected.
+
+**What is actually new here**
+
+1. **2.1:** a review of the Markov chain you built; the current token only.
+2. **2.2:** four moves. `pineapple` then `pizza` once, `pizza` then `pepperoni` once, `pizza` then `pineapple` once, and `pepperoni` then `pizza` once. After `pizza`: `pepperoni` half the time and `pineapple` half the time.
+3. **2.3:** giving a probability to every possible next token; a score measured on text it never counted; it gets a small probability, so it is unlikely instead of impossible.
+
+**Grading a forecast: Steps A, B, and C**
+
+1. **2.4:** no, it is a new line the tally never counted. Four predictions are graded. The first token is not graded, because it has nothing before it.
+2. **2.5:** probabilities $\frac{1}{2}, 1, \frac{1}{2}, 1$, and $-\ln$ of each is `0.6931, 0, 0.6931, 0`. Likelihood $\frac{1}{4}$. Total NLL 1.386. Average loss $1.386 \div 4 = 0.347$.
+3. **2.6:** Step A: one prediction can be right by luck, so a fair grade has to cover every prediction in the document at once. Step B: arithmetic underflow, where a product of thousands of fractions rounds to exactly 0.0 in a `double`. Step C: a loss is something to minimize, and the sum of logarithms is a negative number, so it is flipped into a positive penalty where lower is better. The average: a longer document always has a larger total, so the total is divided by the number of predictions.
+
+**Why this loss, and how to read it**
+
+1. **2.7:** a probability for every possible next token; labels, so their difference means nothing; the average loss. The second answer rules out mean squared error.
+2. **2.8:** accuracy gives both models 0. NLL charges Model A 0.713 and Model B 4.605. NLL tells them apart.
+3. **2.9:** $e^{0.347} = 1.41$; 512; 1.
+4. **2.10:** 0, 1, 2, and 3 bits. The line costs 2 bits, and $1.386 \div 0.693 = 2$. That is $2 \div 32 = 0.0625$ bits per byte, where plain text costs 8. Bits per byte is the fair readout across tokenizers.
+
+**The ladder of three models**
+
+1. **2.11:** Uniform: no, no, no. Unigram: yes, no, no. Bigram: yes, yes, no.
+2. **2.12:** Uniform $\frac{1}{3}, \frac{1}{3}, \frac{1}{3}$. Unigram $\frac{2}{5}, \frac{2}{5}, \frac{1}{5}$. Bigram $\frac{1}{2}, 0, \frac{1}{2}$. The first subtraction is the value of knowing how often each token appears. The second is the value of remembering one token of context.
+
+**From counts to probabilities**
+
+1. **2.13:** `[0, 1, 2, 1, 0]`, and $V = 3$. Each row must become a probability for every possible next token: a row of fractions that add up to 1.
+2. **2.14:** row 0: `0, 1, 0`, total 1. Row 1: `1, 0, 1`, total 2. Row 2: `0, 1, 0`, total 1. The line ends on `pineapple`, and a last token starts no transition.
+3. **2.15:** 0.5, 0, and 0.5, which add up to 1. $P(0 \mid 1)$ is the probability that token 0, `pineapple`, comes next given that the current token is 1, `pizza`.
+
+**Why smoothing exists**
+
+1. **2.16:** infinity, and that one term makes the whole evaluation infinite. The value of $\alpha$ is chosen by the person running the experiment.
+2. **2.17:** rows 0 and 2: $\frac{1}{4} = 0.25$, $\frac{2}{4} = 0.50$, $\frac{1}{4} = 0.25$. Row 1: $\frac{2}{5} = 0.40$, $\frac{1}{5} = 0.20$, $\frac{2}{5} = 0.40$. Every row sum is 1. $P(1 \mid 1)$ went from 0 to 0.20, which costs $-\ln 0.20 = 1.609$, and `pineapple` after `pizza` fell to 0.40. The denominator gains $\alpha V$ because $\alpha$ was added to each of the $V$ cells in the row, so the row still adds up to 1. Smoothing moved probability away from the counted moves. It never creates any.
+3. **2.18:** Uniform: `0.333` four times, total 4.394, average 1.099, perplexity 3.00. Unigram: `0.375, 0.375, 0.250, 0.375`, total 4.329, average 1.082, perplexity 2.95. Bigram: `0.40, 0.50, 0.40, 0.50`, total 3.219, average 0.805, perplexity 2.24. Frequencies were worth $1.099 - 1.082 = 0.017$. One token of memory was worth $1.082 - 0.805 = 0.277$. The bigram's loss is now 0.805, and the extra loss bought a model that no line of text can send to infinity.
+4. **2.19:** $10{,}000 + 50{,}000 = 60{,}000$, and five sixths of it is pretend. Every row flattens toward the uniform model. Laplace smoothing, also called add-one smoothing.
+
+**The experiment boundary**
+
+1. **2.20:** training: yes, it builds the tables. Validation: no, it is for choosing settings such as $\alpha$. Test: no, it is for the final report. Keep the $\alpha$ with the lowest validation loss. The test loss is the one read once.
+2. **2.21:** text repeats itself nearby: "stir the sauce" on one line and "stir the sauce again" two lines later. Dealt into different piles, the test pile holds a near-copy of a line the model counted, and the model gets it right from memory. One clean cut keeps neighbors on the same side. The pair that straddles the cut is not counted and not graded.
+3. **2.22:** all ten tickets: 2 tokens, 1 prediction, 0.68 bits per byte. Split first: 12 tokens, 11 predictions, 7.42 bits per byte. The split-first score is the honest one: the model has never seen `anchovies`, so its score should sit close to the 8 of plain storage. The other order is data leakage.
+
+**The six methods, and making the model speak**
+
+1. **2.23:** Count: yes. Forecast: no. Grade: no. Speak: no. Starting at position 1 means all three models are scored on identical targets.
+2. **2.24:** `pineapple` owns 0 up to 0.40, `pizza` owns 0.40 up to 0.60, and `pepperoni` owns 0.60 up to 1. $r = 0.73$ picks `pepperoni`, $r = 0.10$ picks `pineapple`, and $r = 0.45$ picks `pizza`. The model writes `pizza` after `pizza` one time in five, and a chain that keeps raw counts never could. A fixed seed makes every run write the same text.
+
+**How far back should it read?**
+
+1. **2.25:** how many tokens back the table reads. The validation loss.
+2. **2.26:** it sees `A` on both tickets, so it must give the same forecast for both. A reader has to look back five tokens to reach the topping after the first `A`.
+3. **2.27:** one back: 9 rows, 1.334, 1.351, 0%. Five back: 527 rows, 0.618, 1.752, 37%. The training loss went down and the validation loss went up. The 527 rows were filled from only 120 tickets, so most rows were seen once and more than a third of the new contexts were never seen: the table remembers its tickets instead of predicting new ones. With 2,000 tickets the five-back table is the best, at 0.862, so more memory needs more evidence.
 
 ## <font color="#388bfd">Misconception Checkpoint</font>
 

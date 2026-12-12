@@ -374,7 +374,8 @@ def list_quizzes():
     base = EXAMS_DIR / EXAMS_CLASS
     if not base.is_dir():
         return out
-    for meta_path in sorted(base.glob("*/Quizzes/*/quiz.meta.json")):
+    # quizzes: <Topic>/Quizzes/<slug>/ · tests: tests/<slug>/ (same quiz.meta.json, flagged is_test)
+    for meta_path in sorted(base.glob("*/Quizzes/*/quiz.meta.json")) + sorted(base.glob("tests/*/quiz.meta.json")):
         try:
             meta = json.loads(meta_path.read_text())
         except (OSError, json.JSONDecodeError):
@@ -382,6 +383,7 @@ def list_quizzes():
         if not meta.get("quiz_id"):
             continue
         folder = meta_path.parent
+        is_test = folder.parent.name == "tests"
         unlocked = (folder / "quiz.json").exists()
         live_hash = None
         if unlocked:
@@ -391,7 +393,9 @@ def list_quizzes():
                 live_hash = None
         meta_hash = meta.get("content_hash") or None
         out.append({"quiz_id": str(meta["quiz_id"]), "title": meta.get("title") or folder.name,
-                    "topic": meta.get("topic") or folder.parent.parent.name, "slug": folder.name,
+                    "topic": meta.get("topic") or ("Tests" if is_test else folder.parent.parent.name),
+                    "slug": folder.name, "is_test": is_test,
+                    "covers": meta.get("covers"), "minutes": meta.get("minutes"),
                     "lesson": meta.get("lesson"), "points": meta.get("points"),
                     "questions": meta.get("questions"),
                     "folder": str(folder.relative_to(EXAMS_DIR)),
@@ -411,7 +415,7 @@ def api_quizzes():
     return jsonify({"available": exams_available(), "dir": str(EXAMS_DIR / EXAMS_CLASS),
                     "quizzes": list_quizzes()})
 
-_QUIZ_ID_RE = re.compile(r"Quiz ID:\s*(?:<code>)?([0-9a-f]{8,64})")
+_QUIZ_ID_RE = re.compile(r"(?:Quiz|Test) ID:\s*(?:<code>)?([0-9a-f]{8,64})")
 
 def quiz_id_in(description):
     """The quiz_id marker a synced quiz assignment's description carries, or None."""
@@ -1230,10 +1234,11 @@ def validate_module(mod):
             lesson_dir = TOPICS / a.get("_module", "") / a.get("path", "")
             if not (lesson_dir / "README.md").exists():
                 problems.append(f"lesson '{a.get('_module')}/{a.get('path')}' does not exist")
-        elif a.get("kind") == "quiz":
+        elif a.get("kind") in ("quiz", "test"):
             qid = a.get("quiz_id")
             if not qid:
-                problems.append(f"quiz row '{a.get('title')}' has no quiz_id — pick a quiz in the Planner")
+                if a.get("kind") == "quiz":   # a test row without an id just reserves its day
+                    problems.append(f"quiz row '{a.get('title')}' has no quiz_id — pick a quiz in the Planner")
             elif exams_available() and quiz_by_id(qid) is None:
                 problems.append(f"quiz_id '{qid}' is not in {EXAMS_DIR / EXAMS_CLASS} — pull the Exams repo, "
                                 f"or the quiz was removed")
@@ -2001,16 +2006,27 @@ def _expected_block_items(block, ref):
                 # placeholder: 'quiz' syncs an assignment carrying the quiz_id (or the
                 # real New Quiz when pushed); 'page' syncs a Canvas Page (no assignment);
                 # 'test' / plain reserve the day number and create nothing
-                if a.get("kind") == "quiz" and a.get("quiz_id"):
+                if a.get("kind") in ("quiz", "test") and a.get("quiz_id"):
                     q = quiz_by_id(a["quiz_id"])
-                    desc = (f"<p>In-class quiz — {html.escape((q or {}).get('title') or a['title'])}. "
-                            "Questions are delivered in Canvas; the source stays in the private Exams repo.</p>"
-                            f'<p style="color:#57606a;font-size:12px">Quiz ID: <code>{html.escape(str(a["quiz_id"]))}</code></p>')
+                    if a.get("kind") == "test":
+                        # a test tied to Exams/<Class>/tests/<slug>/: a dated, pointed assignment that
+                        # says what it covers. The questions never come through here.
+                        facts = [f"<li>Covers: {html.escape(str(q['covers']))}</li>" if (q or {}).get("covers") else "",
+                                 f"<li>Length: {html.escape(str(q['minutes']))} minutes</li>" if (q or {}).get("minutes") else ""]
+                        desc = (f"<p>In-class test: {html.escape((q or {}).get('title') or a['title'])}. "
+                                "Taken in class on a school exam laptop.</p>"
+                                + ("<ul>" + "".join(facts) + "</ul>" if any(facts) else "")
+                                + f'<p style="color:#57606a;font-size:12px">Test ID: <code>{html.escape(str(a["quiz_id"]))}</code></p>')
+                    else:
+                        desc = (f"<p>In-class quiz — {html.escape((q or {}).get('title') or a['title'])}. "
+                                "Questions are delivered in Canvas; the source stays in the private Exams repo.</p>"
+                                f'<p style="color:#57606a;font-size:12px">Quiz ID: <code>{html.escape(str(a["quiz_id"]))}</code></p>')
                     it = item(name, "Assignment", f"quiz:{a['quiz_id']}",
                               row_points(a, (q or {}).get("points") or 100),
                               group_end(s), s.get("date"), desc)
                     it["points_raw"] = row_base(a, (q or {}).get("points") or 100)
                     it["quiz"] = {"quiz_id": str(a["quiz_id"]), "known": q is not None,
+                                  "is_test": a.get("kind") == "test",
                                   "unlocked": bool(q and q["unlocked"]), "folder": (q or {}).get("folder"),
                                   "version": (q or {}).get("version"),
                                   "meta_stale": bool(q and q.get("meta_stale"))}
@@ -2324,7 +2340,7 @@ def _apply_module_sync(course_id, plan, ref, due_at, unlock_at, options=None):
                 out["created"].append(page)
                 e["_canvas"] = ("Page", page.get("page_url"))
             continue
-        if e.get("quiz") and options.get("push_quizzes"):
+        if e.get("quiz") and not e["quiz"].get("is_test") and options.get("push_quizzes"):
             asgn_id, perr = _push_new_quiz(course_id, e, due_at, unlock_at)
             if asgn_id:
                 e["_canvas"] = ("Assignment", asgn_id)
@@ -2960,9 +2976,11 @@ def _activity_header(file):
     m = re.match(r"(\d+)-", file)
     num = f" {int(m.group(1))}" if m else ""
     return f'### <font color="#79c0ff">Activity{num}</font>'
-# an embed's opening, old format ("👉 <details>") or current (header line + "<details>")
+# an embed's opening, old format ("👉 <details>") or current (header line + "<details>").
+# A blank line between the header and <details> is tolerated: editors that format
+# Markdown on save insert one, and the next sync writes the header back without it.
 _ACTIVITY_OPEN_RE = re.compile(
-    r'(?:^### <font color="#79c0ff">Activity(?: \d+)?</font>\n|👉 )?<details>', re.MULTILINE)
+    r'(?:^### <font color="#79c0ff">Activity(?: \d+)?</font>\n+|👉 )?<details>', re.MULTILINE)
 
 def _activity_toggle(file, title, body):
     # "Activity" is its own large header; the dropdown right under it is named
@@ -2986,11 +3004,25 @@ def _find_activity_toggle(text, file):
             return m.start(), end
     return None
 
+def _activity_embed_page(topic, path, file):
+    """The lesson page that holds an activity's embedded toggle. Usually the
+    README; a lesson split into day pages (Day1.md, Day2.md, ...) keeps each
+    toggle on the page that teaches its concept, so every .md in the lesson
+    folder is searched. Falls back to the README, where a new toggle goes."""
+    lesson_dir = TOPICS / topic / path
+    readme = lesson_dir / "README.md"
+    pages = [readme] + sorted(f for f in lesson_dir.glob("*.md")
+                              if f.name not in ("README.md", "ASSIGNMENT.md", "WORKSHEET.md"))
+    for page in pages:
+        if page.exists() and _find_activity_toggle(page.read_text(), file):
+            return page
+    return readme
+
 def _sync_activity_toggle(topic, path, file, title, body):
-    """Regenerate (or insert) the README's embedded toggle for one activity.
+    """Regenerate (or insert) the lesson's embedded toggle for one activity.
     The standalone file and the embed are duplicates by convention — this keeps
-    them from drifting. Returns True if the README changed."""
-    rf = TOPICS / topic / path / "README.md"
+    them from drifting. Returns True if a lesson page changed."""
+    rf = _activity_embed_page(topic, path, file)
     if not rf.exists():
         return False
     # the one permitted divergence between the two copies: the activity file
@@ -3021,7 +3053,7 @@ def _sync_activity_toggle(topic, path, file, title, body):
     return False
 
 def _remove_activity_toggle(topic, path, file):
-    rf = TOPICS / topic / path / "README.md"
+    rf = _activity_embed_page(topic, path, file)
     if not rf.exists():
         return False
     text = rf.read_text()
@@ -3052,6 +3084,10 @@ def api_editor_bundle():
             parts.append(f"===== {label} =====\n{p.read_text().strip()}")
 
     add("LESSON README", lesson_dir / "README.md")
+    # sibling pages: day pages (Day1.md ...), variants (Mac.md / PC.md), the worksheet
+    for f in sorted(lesson_dir.glob("*.md")):
+        if f.name not in ("README.md", "ASSIGNMENT.md"):
+            add(f"LESSON PAGE: {f.name}", f)
     add("ASSIGNMENT", lesson_dir / "ASSIGNMENT.md")
     for f in _sub_md_files(topic, path, "docs"):
         add(f"DOC: {f}", lesson_dir / "docs" / f)

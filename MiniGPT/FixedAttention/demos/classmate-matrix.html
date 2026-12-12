@@ -214,8 +214,8 @@
     <h2><span class="step-no">Step 2</span>The class attention matrix</h2>
     <p class="explain">Cell (row <em>i</em>, column <em>j</em>) is how much of student <em>i</em>'s
     attention lands on student <em>j</em>: <code>score = (q &middot; k) / &radic;d</code> over the
-    normalized features, then softmax across each row. Darker cell, louder volume. Every row sums
-    to 1. Cell shade is scaled within each row so the loudest classmate stands out — the printed
+    normalized features, then softmax across each row. Darker cell, bigger share. Every row sums
+    to 1. Cell shade is scaled within each row so the classmate with the biggest share stands out: the printed
     number is the true weight. Hover a cell for the raw score.</p>
     <div class="controls">
       <label><input type="checkbox" id="causalBox"> causal mask (roster order — a student may only attend to themselves and earlier rows)</label>

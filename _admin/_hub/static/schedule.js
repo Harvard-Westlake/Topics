@@ -1090,7 +1090,8 @@ async function previewPlan() {
   if (plainCreate.length) h += row('+', 'result-ok', 'Add ' + plainCreate.length + ' day' + (plainCreate.length > 1 ? 's' : ''),
     plainCreate.length <= 3 ? plainCreate.map(x => x.title).join(', ') : 'marked ↑ below');
   quizCreate.forEach(x => h += row('+', 'result-ok', x.title,
-    x.quiz.known ? 'add quiz ' + x.quiz.quiz_id + (x.quiz.unlocked ? ' (unlocked: questions can be pushed)' : ' (locked: placeholder only)')
+    x.quiz.is_test ? (x.quiz.known ? 'add test ' + x.quiz.quiz_id + ' (dated assignment, no questions)' : 'test ' + x.quiz.quiz_id + ' is not in ../Exams')
+    : x.quiz.known ? 'add quiz ' + x.quiz.quiz_id + (x.quiz.unlocked ? ' (unlocked: questions can be pushed)' : ' (locked: placeholder only)')
                  : 'quiz ' + x.quiz.quiz_id + ' is not in ../Exams'));
   update.forEach(x => h += row('&#x21bb;', 'result-ok', x.title, (x.changes || []).join('; ')));
   retire.forEach(x => h += row('&#x25CC;', 'result-err', x.title, 'unpublish (no longer on the schedule)'));
@@ -1122,7 +1123,7 @@ function isSyncableSlot(s) {
   const a = s.lesson;
   if (!a) return false;
   if (a._module && a.path) return true;
-  return a.kind === 'page' || (a.kind === 'quiz' && !!a.quiz_id);
+  return a.kind === 'page' || ((a.kind === 'quiz' || a.kind === 'test') && !!a.quiz_id);
 }
 
 function syncLabel(blockId) {
