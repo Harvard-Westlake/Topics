@@ -53,7 +53,7 @@ After Part 1, `Ch3_FixedAttention_Tester` must confirm: uniform rows sum to one 
 
 ## Part 2 - After Day 2 of 2
 
-**On paper:** finish [worksheet](WORKSHEET.md) questions 3.22 to 3.35.
+**On paper:** finish [worksheet](WORKSHEET.md) questions 3.22 to 3.39.
 
 **In code:** implement the remaining TODOs, in order:
 
@@ -69,7 +69,7 @@ Then two experiments, and one last sheet of paper:
 1. **Run the full `Ch3_FixedAttention_Tester`.** It prints all three attention matrices for the three-card fixture, the uniform-versus-dot-product comparison at position 2, the Order A retrieval run, and the future-change demonstration.
 2. **Write your own `ScoreRule`.** The provided `ORDER_RULE` scores the retrieval sequence with +3 for a matching order identifier, +1 for a matching category, minus a distance penalty. Write a second rule of your own design that still concentrates the earlier-position weight on the `Order A` cards, and be ready to defend your point values. There is no single correct rule, which is exactly the point of Stage 2.
 
-3. **Do worksheet Part 2.** Close both day pages and answer [worksheet](WORKSHEET.md) questions 3.36 to 3.48. This part is collected.
+3. **Do worksheet Part 2.** Close both day pages and answer [worksheet](WORKSHEET.md) questions 3.40 to 3.54. This part is collected.
 
 ---
 

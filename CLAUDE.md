@@ -474,7 +474,7 @@ A lesson folder may hold a `WORKSHEET.md`: a printable sheet that asks every con
 </div>
 
 <div class="exercise-starter-code">
-<div class="exercise-starter-code__head"><span>Reference (3.1 to 3.35)</span></div>
+<div class="exercise-starter-code__head"><span>Reference (3.1 to 3.39)</span></div>
 
 <div class="exercise-body-text">
 
@@ -522,7 +522,7 @@ In Stage 1, does anything about a card change the share it gets?
 **What a Topics worksheet adds (content, not formatting):**
 
 - **Two parts, every concept in both.** `## Part 1: As You Read` is formative: it follows the lesson section by section (one `###` group per section, each followed by its own grid), is answered with the page open, and uses the lesson's own running example. `## Part 2: On Your Own` is summative: the same concepts once more, on a fresh example with different numbers, answered with the lesson closed, with no hints and no `###` groups. Part 2 is handed in on its own, so it repeats the Name / Date / Block strip and prints starting on a new page.
-- **The card id is the question number, `chapter.question`**, counted straight through both parts (`3.1` … `3.48`). The chapter number is the lesson's place in its topic's `LESSONS.md` (FixedAttention is the third MiniGPT lesson, so `3.N`). It replaces ACS's `EX 01`, because lesson pages point at questions by number.
+- **The card id is the question number, `chapter.question`**, counted straight through both parts (`3.1` … `3.54`). The chapter number is the lesson's place in its topic's `LESSONS.md` (FixedAttention is the third MiniGPT lesson, so `3.N`). It replaces ACS's `EX 01`, because lesson pages point at questions by number.
 - **Ground-rule questions.** Each Part 1 group opens with a card whose hint is `ground rule`: a question about a scope or setup decision made before that point (what is given and what is computed, what is fixed and what changes, whether any logic is being applied yet). Part 2 opens with a `ground rule` card holding a short true/false table on the same decisions.
 - **The lesson points at the worksheet.** Right after the section that teaches a concept, the lesson has one line: `**Worksheet:** to see if you understand this, do [questions 3.5 to 3.10](WORKSHEET.md).` Write ranges with "to", not a dash. This line replaces in-lesson "Check yourself" question sets: the questions live in Part 1 and the lesson keeps only the pointer.
 - **Answers.** Part 1 answers stay public for self-checking, in a `## Worksheet Answers - Part 1` section at the end of the lesson page (or of each day page), grouped under the same group names, one numbered line per question (`1. **3.5:** …`). Part 2 answers never enter this repo: it is the part a teacher collects. (ACS keeps a `worksheet-solutions.md` beside each sheet; a public repo cannot.)

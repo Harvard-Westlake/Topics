@@ -196,7 +196,7 @@ Every chapter has a printable worksheet. Part 1 is answered while you read, at e
 |---|---|---|---|
 | 1 | [Patterns Become Tokens](Tokenizer/WORKSHEET.md) | 1.1 to 1.23 | 1.24 to 1.35 |
 | 2 | [The Reader with One-Step Memory](MarkovBaseline/WORKSHEET.md) | 2.1 to 2.27 | 2.28 to 2.42 |
-| 3 | [The Hand-Built Spotlight](FixedAttention/WORKSHEET.md) | 3.1 to 3.35 | 3.36 to 3.48 |
+| 3 | [The Hand-Built Spotlight](FixedAttention/WORKSHEET.md) | 3.1 to 3.39 | 3.40 to 3.54 |
 | 4 | [A Table That Learns](TrainableBigram/WORKSHEET.md) | 4.1 to 4.57 | 4.58 to 4.78 |
 | 5 | [From Exact Symbols to Features](ObjectNetwork/WORKSHEET.md) | 5.1 to 5.54 | 5.55 to 5.78 |
 | 6 | [Following the Error Backward](ScalarAutograd/WORKSHEET.md) | 6.1 to 6.49 | 6.50 to 6.72 |

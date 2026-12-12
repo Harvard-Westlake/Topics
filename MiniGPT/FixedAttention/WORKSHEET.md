@@ -26,7 +26,7 @@
 </div>
 
 <div class="exercise-starter-code">
-<div class="exercise-starter-code__head"><span>Reference (3.1 to 3.35)</span></div>
+<div class="exercise-starter-code__head"><span>Reference (3.1 to 3.39)</span></div>
 
 <div class="exercise-body-text">
 
@@ -544,12 +544,83 @@ What must each row of any attention matrix add up to? ________ Which required te
 
 </div>
 
+### What the mix is for (Day 2)
+
+<div class="worksheet-grid">
+
+<section class="exercise exercise--wide">
+<div class="exercise__head"><span class="exercise__id">3.34</span><span class="exercise__hint">ground rule</span></div>
+
+<div class="exercise-body-text">
+
+Circle one in each pair, then fill in the blank.
+
+- The card being guessed is: **on the table** / **not on the table**.
+- The choices for the guess are: **the positions on the table** / **the cards in the vocabulary**.
+
+The mix built at position 2 is used to guess the card at position ________.
+
+</div>
+</section>
+
+<section class="exercise exercise--wide">
+<div class="exercise__head"><span class="exercise__id">3.35</span><span class="exercise__hint">fill in</span></div>
+
+<div class="exercise-body-text">
+
+Standing at position 2 of the lesson's table, what share of the mix does the asking card get from each reader?
+
+| Reader | Share of the asking card |
+| --- | ---: |
+| Chapter 2: the current token only | |
+| Filling 1: equal scores | |
+| Filling 2: manual scores | |
+| Filling 3: computed scores | |
+
+Which reader used the asking card and nothing else? ________________ What did the spotlight add to it? ________________________
+
+</div>
+</section>
+
+<section class="exercise exercise--wide">
+<div class="exercise__head"><span class="exercise__id">3.36</span><span class="exercise__hint">trace / table</span></div>
+
+<div class="exercise-body-text">
+
+Stand at position 0 of the lesson's table. Its mix is the `PINEAPPLE` stat card alone, `[1, 1, 0, 0]`. Use the lesson's hand-written rule to turn that mix into a forecast for position 1. The third vocabulary card, `GYM SOCK`, is `[0, 0, 0, 1]`.
+
+| Step | `PINEAPPLE` | `PEPPERONI` | `GYM SOCK` |
+| --- | ---: | ---: | ---: |
+| Dot product with the mix | | | |
+| Subtract the largest score | | | |
+| Raise $e$ to each | | | |
+| Divide by the total, which is ________ | | | |
+
+The rule guesses: ________ The card really at position 1: ________ The probability the rule gave it: ________
+
+</div>
+</section>
+
+<section class="exercise exercise--response">
+<div class="exercise__head"><span class="exercise__id">3.37</span><span class="exercise__hint">explain</span></div>
+
+<div class="exercise-body-text">
+
+Two tables end in the same card: `PINEAPPLE, PEPPERONI, PINEAPPLE` and `PEPPERONI, PEPPERONI, PINEAPPLE`. Does Chapter 2's reader give them the same forecast for position 3? Does the spotlight reader? Explain what changed.
+
+</div>
+
+<div class="response-box"></div>
+</section>
+
+</div>
+
 ### A lookup made soft (Day 2)
 
 <div class="worksheet-grid">
 
 <section class="exercise exercise--response">
-<div class="exercise__head"><span class="exercise__id">3.34</span><span class="exercise__hint">explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.38</span><span class="exercise__hint">explain</span></div>
 
 <div class="exercise-body-text">
 
@@ -561,7 +632,7 @@ Give one difference between what `HashMap.get` returns and what the spotlight re
 </section>
 
 <section class="exercise exercise--wide">
-<div class="exercise__head"><span class="exercise__id">3.35</span><span class="exercise__hint">choose</span></div>
+<div class="exercise__head"><span class="exercise__id">3.39</span><span class="exercise__hint">choose</span></div>
 
 <div class="exercise-body-text">
 
@@ -588,7 +659,7 @@ Write the four steps of the calculation in order. Circle the one step that diffe
 </div>
 
 <div class="exercise-starter-code">
-<div class="exercise-starter-code__head"><span>Reference (3.36 to 3.48)</span></div>
+<div class="exercise-starter-code__head"><span>Reference (3.40 to 3.54)</span></div>
 
 <div class="exercise-body-text">
 
@@ -616,7 +687,7 @@ Stat card slots, in order: `[topping, sweet, savory, laundry]`.
 <div class="worksheet-grid">
 
 <section class="exercise exercise--wide">
-<div class="exercise__head"><span class="exercise__id">3.36</span><span class="exercise__hint">ground rule</span></div>
+<div class="exercise__head"><span class="exercise__id">3.40</span><span class="exercise__hint">ground rule</span></div>
 
 <div class="exercise-body-text">
 
@@ -628,12 +699,14 @@ Write **T** or **F** beside each statement.
 | The cards on the table are the text the machine was trained on. |   |
 | The card at position 0 may use the card at position 2 in its mix. |   |
 | Every score and every stat card in this chapter was written by a person. |   |
+| The mix built at position 2 is the evidence for guessing the card at position 3. |   |
+| The card with the largest attention weight is the machine's guess for the next card. |   |
 
 </div>
 </section>
 
 <section class="exercise exercise--wide">
-<div class="exercise__head"><span class="exercise__id">3.37</span><span class="exercise__hint">fill in</span></div>
+<div class="exercise__head"><span class="exercise__id">3.41</span><span class="exercise__hint">fill in</span></div>
 
 <div class="exercise-body-text">
 
@@ -649,7 +722,7 @@ Fill in the whole grid for Filling 1, equal scores.
 </section>
 
 <section class="exercise exercise--response">
-<div class="exercise__head"><span class="exercise__id">3.38</span><span class="exercise__hint">compute / explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.42</span><span class="exercise__hint">compute / explain</span></div>
 
 <div class="exercise-body-text">
 
@@ -661,7 +734,7 @@ Under Filling 1, what fraction of the mix at position 2 is `SAVORY`? ________ Di
 </section>
 
 <section class="exercise exercise--wide">
-<div class="exercise__head"><span class="exercise__id">3.39</span><span class="exercise__hint">fill in / explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.43</span><span class="exercise__hint">fill in / explain</span></div>
 
 <div class="exercise-body-text">
 
@@ -688,7 +761,7 @@ Now fill in Filling 2's bottom row.
 </section>
 
 <section class="exercise">
-<div class="exercise__head"><span class="exercise__id">3.40</span><span class="exercise__hint">correct / explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.44</span><span class="exercise__hint">correct / explain</span></div>
 
 <div class="exercise-body-text">
 
@@ -700,7 +773,7 @@ A classmate says: "`HONEY` scored 0, so its weight is 0." Correct them. Then say
 </section>
 
 <section class="exercise">
-<div class="exercise__head"><span class="exercise__id">3.41</span><span class="exercise__hint">fill in</span></div>
+<div class="exercise__head"><span class="exercise__id">3.45</span><span class="exercise__hint">fill in</span></div>
 
 <div class="exercise-body-text">
 
@@ -716,7 +789,7 @@ Standing at position 2 of this table, name the query, one key, and one value.
 </section>
 
 <section class="exercise exercise--wide">
-<div class="exercise__head"><span class="exercise__id">3.42</span><span class="exercise__hint">fill in</span></div>
+<div class="exercise__head"><span class="exercise__id">3.46</span><span class="exercise__hint">fill in</span></div>
 
 <div class="exercise-body-text">
 
@@ -731,7 +804,7 @@ Compute the two dot products, then scale each one. The cards have 4 slots.
 </section>
 
 <section class="exercise exercise--wide">
-<div class="exercise__head"><span class="exercise__id">3.43</span><span class="exercise__hint">trace / table</span></div>
+<div class="exercise__head"><span class="exercise__id">3.47</span><span class="exercise__hint">trace / table</span></div>
 
 <div class="exercise-body-text">
 
@@ -748,11 +821,11 @@ Fill in Filling 3's bottom row: the weights at position 2.
 </section>
 
 <section class="exercise exercise--response">
-<div class="exercise__head"><span class="exercise__id">3.44</span><span class="exercise__hint">fill in / explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.48</span><span class="exercise__hint">fill in / explain</span></div>
 
 <div class="exercise-body-text">
 
-Blend the three stat cards using your weights from 3.43, and compare with the equal mix.
+Blend the three stat cards using your weights from 3.47, and compare with the equal mix.
 
 | Mix at position 2 | topping | sweet | savory | laundry |
 | --- | ---: | ---: | ---: | ---: |
@@ -767,7 +840,7 @@ Which features rose under Filling 3, and why those?
 </section>
 
 <section class="exercise exercise--response">
-<div class="exercise__head"><span class="exercise__id">3.45</span><span class="exercise__hint">explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.49</span><span class="exercise__hint">explain</span></div>
 
 <div class="exercise-body-text">
 
@@ -779,7 +852,7 @@ The `HONEY` card at position 1 is replaced with `GYM SOCK`, `[0, 0, 0, 1]`. Whic
 </section>
 
 <section class="exercise exercise--wide">
-<div class="exercise__head"><span class="exercise__id">3.46</span><span class="exercise__hint">choose</span></div>
+<div class="exercise__head"><span class="exercise__id">3.50</span><span class="exercise__hint">choose</span></div>
 
 <div class="exercise-body-text">
 
@@ -791,11 +864,11 @@ Write the four steps of the calculation in order. Circle the one step that diffe
 </section>
 
 <section class="exercise exercise--response">
-<div class="exercise__head"><span class="exercise__id">3.47</span><span class="exercise__hint">explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.51</span><span class="exercise__hint">explain</span></div>
 
 <div class="exercise-body-text">
 
-Under the manual rule in 3.39 the asking card scored 0. Under Filling 3 in 3.43 it took one of the largest shares of its own mix. Explain why Filling 3 could not give it 0.
+Under the manual rule in 3.43 the asking card scored 0. Under Filling 3 in 3.47 it took one of the largest shares of its own mix. Explain why Filling 3 could not give it 0.
 
 </div>
 
@@ -803,7 +876,7 @@ Under the manual rule in 3.39 the asking card scored 0. Under Filling 3 in 3.43 
 </section>
 
 <section class="exercise exercise--response">
-<div class="exercise__head"><span class="exercise__id">3.48</span><span class="exercise__hint">explain</span></div>
+<div class="exercise__head"><span class="exercise__id">3.52</span><span class="exercise__hint">explain</span></div>
 
 <div class="exercise-body-text">
 
@@ -812,6 +885,46 @@ The lesson calls the spotlight a lookup made soft: a dial where `HashMap.get` is
 </div>
 
 <div class="response-box"></div>
+</section>
+
+<section class="exercise exercise--response">
+<div class="exercise__head"><span class="exercise__id">3.53</span><span class="exercise__hint">fill in / explain</span></div>
+
+<div class="exercise-body-text">
+
+Change card 0, so the table reads `HONEY, HONEY, BACON`. Fill in Filling 3's weights at position 2.
+
+| Step | Card 0 `HONEY` | Card 1 `HONEY` | Card 2 `BACON` |
+| --- | ---: | ---: | ---: |
+| The scaled scores | | | |
+| Subtract the largest score | | | |
+| Raise $e$ to each | | | |
+| Divide by the total, which is ________ | | | |
+
+This table and the original both end in `BACON`. Is the mix at position 2 the same on both? Would a reader that uses only the current card tell the two tables apart?
+
+</div>
+
+<div class="response-box"></div>
+</section>
+
+<section class="exercise exercise--wide">
+<div class="exercise__head"><span class="exercise__id">3.54</span><span class="exercise__hint">trace / table</span></div>
+
+<div class="exercise-body-text">
+
+Go back to the original table and stand at position 0. Its mix is the `BACON` stat card alone, `[1, 0, 1, 0]`. The vocabulary is two cards, `BACON` and `HONEY`. Turn the mix into a forecast for position 1: score each vocabulary card against the mix, then run softmax.
+
+| Step | `BACON` `[1, 0, 1, 0]` | `HONEY` `[0, 1, 0, 0]` |
+| --- | ---: | ---: |
+| Dot product with the mix | | |
+| Subtract the largest score | | |
+| Raise $e$ to each | | |
+| Divide by the total, which is ________ | | |
+
+The rule guesses: ________ The card really at position 1: ________ The probability the rule gave it: ________
+
+</div>
 </section>
 
 </div>

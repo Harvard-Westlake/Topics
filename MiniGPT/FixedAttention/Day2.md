@@ -10,6 +10,17 @@
 
 Read [Day 1](Day1.md) first. This page keeps the same three cards, the same grid, and the same softmax, and replaces only the way the scores are written.
 
+Keep one picture from the [chapter overview](README.md) in view all the way down this page:
+
+```text
+position:      0            1            2            3
+card:          PINEAPPLE    PEPPERONI    PINEAPPLE    ?
+                                         ^            ^
+                                    standing here    the card to guess
+```
+
+The card at position 2 is the newest card read. The mix it builds is what a guess about position 3 is made from, and this page ends by making that guess.
+
 ## <font color="#388bfd">Vocabulary</font>
 
 Every term below is used on this page, in the order it appears. Each one is explained again where it first comes up.
@@ -22,6 +33,7 @@ Every term below is used on this page, in the order it appears. Each one is expl
 | Dot product | Multiply two vectors slot by slot, then add up the products. | Compare two cards slot by slot |
 | Causal mask | The step that takes the cards to the right out of the calculation, so softmax never sees them. | A hand covering the cards to the right |
 | Weighted sum | A sum in which each item is first multiplied by its weight. | 38% of this card plus 23% of that one |
+| Forecast | A probability for every card that could come next (Chapter 2). | The guess, with a number on every choice |
 
 Every table on this page can be recomputed live, with any card swapped, in this demo:
 
@@ -142,7 +154,7 @@ $$s_{ij} = \frac{q_i \cdot k_j}{\sqrt{d}}$$
 
 The divisor depends only on how long the cards are. It never depends on the scores themselves, because a divisor that changed with the score would change the very order it is supposed to keep.
 
-**One card, three roles.** On Day 1 a card had a face (its key) and something it carried (its value), and the asking card wrote a query. This week one stat card does all three jobs: `query = key = value`, the same four numbers. That has an honest consequence. Every card matches *itself* perfectly, so Stage 3 cannot make Day 1's exception of giving the asking card 0. The asking card always gets a large share of its own mix. That is expected, not a bug. Chapter 7 gives each role its own learned list of numbers, which is when the roles separate.
+**One card, three roles.** On Day 1 a card had a face (its key) and something it carried (its value), and the asking card wrote a query. This week one stat card does all three jobs: `query = key = value`, the same four numbers. That has an honest consequence. These cards are made of 0s and 1s, so a card compared with itself scores one point for every feature it has, and no other card can score more against it. Stage 3 therefore cannot make Day 1's exception of giving the asking card 0: the asking card always holds the largest share of its own row, or ties for it. That is expected, not a bug, and *What the Mix Is For*, below, shows why it does not make the row pointless. Chapter 7 gives each role its own learned list of numbers, which is when the roles separate.
 
 **Worksheet:** to see if you understand the dot product, do [questions 3.24 to 3.29](WORKSHEET.md).
 
@@ -235,7 +247,7 @@ row 2  PINEAPPLE   1.0     1.0    0.0     0.0
 
 A stack of vectors is all a **matrix** is. Running your dot-product loop once per row, one query against the whole stack, gives one score per row in a single sweep. Mathematicians call that sweep a matrix multiplication. **Matrix notation is bookkeeping for the loop you already wrote, not new math.** This course keeps the loops, and Chapter 8 makes them fast.
 
-Do the four steps for *every* position's query, and collect each row of weights. That is the attention matrix from the overview, and your code must print it. A 4-position example in the required format:
+Do the four steps for *every* position's query, and collect each row of weights. That is the attention matrix from the overview, and your code must print it. A 4-position example in the required format, with made-up weights that show the layout only:
 
 ```text
                  pos0    pos1    pos2    pos3
@@ -248,6 +260,80 @@ position 3      0.080   0.690   0.100   0.130
 Every row adds up to 1. Everything above the diagonal is exactly 0: the mask's staircase.
 
 **Worksheet:** to see if you understand the whole calculation, do [questions 3.30 to 3.33](WORKSHEET.md).
+
+## <font color="#388bfd">What the Mix Is For</font>
+
+The four steps end in a mix, `[1.0000, 0.7673, 0.2327, 0.0000]`, and a fair question is what anyone does with it. This section answers three things students ask at this point: why the asking card is inside its own mix, whether its own share always wins, and how a mix becomes a guess about the next card.
+
+### <font color="#79c0ff">Why the asking card is in its own mix</font>
+
+Row 2 of the grid has one job: collect the evidence for guessing the card at position 3.
+
+- **The asking card writes the query because the guess is made from where it stands.** Position 2 is the last card read, so the card that follows it is the one to guess.
+- **The asking card is in the mix because it is evidence too.** It is the newest card on the table. Leaving it out would mean guessing the next card while ignoring the one just read.
+
+Chapter 2's reader did the opposite: it used the newest card and nothing else. Written as a row of this grid, that reader hands the current card the whole mix:
+
+| Reader, standing at position 2 | Card 0 `PINEAPPLE` | Card 1 `PEPPERONI` | Card 2 `PINEAPPLE`, the asking card |
+| --- | ---: | ---: | ---: |
+| Chapter 2: the current token only | 0 | 0 | 1 |
+| Filling 1: equal scores | 0.333 | 0.333 | 0.333 |
+| Filling 2: manual scores | 0.965 | 0.018 | 0.018 |
+| Filling 3: computed scores | 0.384 | 0.233 | 0.384 |
+
+So the spotlight did not add the current card to the calculation. The current card was all Chapter 2 had. What the spotlight added is the two columns to its left.
+
+### <font color="#79c0ff">Does the asking card's own share always win?</font>
+
+In Filling 3 the asking card always holds the largest share or ties for it, for the reason given under *One card, three roles*. The largest share is not the same as most of the mix. Keep the asking card and change only card 0:
+
+| Table of cards | Share of card 0 | Share of card 1 | Share of the asking card | Mix: `sweet` | Mix: `savory` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `PINEAPPLE, PEPPERONI, PINEAPPLE` | 0.3837 | 0.2327 | 0.3837 | 0.7673 | 0.2327 |
+| `PEPPERONI, PEPPERONI, PINEAPPLE` | 0.2741 | 0.2741 | 0.4519 | 0.4519 | 0.5481 |
+
+On the second table the asking card has the largest share, 45%, and the two earlier cards together still hold 55%. Their `savory` outweighs its `sweet`. Both tables end in the same `PINEAPPLE`, and the two mixes are different. That difference is the information the earlier cards added.
+
+A weight is also not an answer. Standing at position 1 of the lesson's table, `PEPPERONI` gave itself 62% and the earlier `PINEAPPLE` 38%. The card that came next was `PINEAPPLE`. A weight says where the mix was collected from. It does not say what comes next.
+
+### <font color="#79c0ff">From a mix to a guess</font>
+
+Nothing so far has guessed a card. Here is one way to do it, written by hand like everything else this week. It is not in the starter code. It is on this page so you can watch a mix being used.
+
+The guess is about a card that is **not on the table**, so the choices cannot be positions. The choices are every card the machine knows, which Chapter 1 called its vocabulary. This week that is three cards: `PINEAPPLE`, `PEPPERONI`, and `GYM SOCK`. The rule has two steps, and you already own both tools:
+
+1. **Score every vocabulary card against the mix,** with the plain dot product. A card that resembles the mix scores high.
+2. **Run softmax on those scores.** The result is a probability for every card that could come next. Chapter 2 called that a **forecast**, and it is what Chapter 2's loss grades.
+
+At position 2 of the lesson's table the mix is `[1.0000, 0.7673, 0.2327, 0.0000]`:
+
+| Vocabulary card | Its stat card | Dot product with the mix | After softmax |
+| --- | --- | ---: | ---: |
+| `PINEAPPLE` | `[1, 1, 0, 0]` | 1.0000 + 0.7673 = 1.7673 | 0.5693 |
+| `PEPPERONI` | `[1, 0, 1, 0]` | 1.0000 + 0.2327 = 1.2327 | 0.3335 |
+| `GYM SOCK` | `[0, 0, 0, 1]` | 0.0000 | 0.0972 |
+
+The forecast for position 3 is 57% `PINEAPPLE`, 33% `PEPPERONI`, 10% `GYM SOCK`. Now run the same rule on the second table from above, which ends in the same card:
+
+| Table of cards | The mix at position 2 | `PINEAPPLE` | `PEPPERONI` | `GYM SOCK` | Guess |
+| --- | --- | ---: | ---: | ---: | --- |
+| `PINEAPPLE, PEPPERONI, PINEAPPLE` | `[1.0000, 0.7673, 0.2327, 0.0000]` | 0.5693 | 0.3335 | 0.0972 | `PINEAPPLE` |
+| `PEPPERONI, PEPPERONI, PINEAPPLE` | `[1.0000, 0.4519, 0.5481, 0.0000]` | 0.4282 | 0.4715 | 0.1003 | `PEPPERONI` |
+
+**Two tables end in the same card and get two different forecasts.** Chapter 2's reader could never do that: it reads only the last card, so it has to answer both tables the same way. That is what the earlier columns of the grid buy, and it is the reason for every calculation on this page.
+
+Is the rule any good? Check it where the answer is already on the table. Standing at position 1, the mix is `[1.0000, 0.3775, 0.6225, 0.0000]`, and the rule's forecast is 0.3953 `PINEAPPLE`, 0.5050 `PEPPERONI`, 0.0997 `GYM SOCK`. Uncover position 2: the card is `PINEAPPLE`. The rule gave the right card a probability of 0.3953, and Chapter 2's loss charges $-\ln(0.3953) = 0.928$ for that.
+
+So the rule guessed wrong, and that is no surprise: "the next card resembles the mix" is something a person made up in a minute. Two things in this chapter were written by a person, and later chapters replace both with numbers the machine finds for itself:
+
+| Written by hand this week | What replaces it | Where |
+| --- | --- | --- |
+| The rule that turns a mix into a forecast | Numbers the machine adjusts until the loss goes down | Chapters 4 and 5 |
+| The numbers on the stat cards, which produce the scores | Learned cards, then a learned query, key, and value | Chapters 5 and 7 |
+
+The only teacher either one ever gets is the one used above: uncover the next card and grade the forecast.
+
+**Worksheet:** to see if you understand what the mix is for, do [questions 3.34 to 3.37](WORKSHEET.md).
 
 ## <font color="#388bfd">A Lookup Made Soft</font>
 
@@ -301,18 +387,28 @@ one current token                       one current position
 look up ONE row of                      compare its query against the key of
 transition counts                       EVERY allowed position (itself + earlier)
         |                                       |
-next-token probabilities                one score per allowed position
-                                                |
-                                        softmax: scores -> weights (sum to 1)
-                                                |
-                                        weighted blend of those positions' values
+        |                               one score per allowed position
+        |                                       |
+        |                               softmax: scores -> weights (sum to 1)
+        |                                       |
+        |                               weighted blend of those positions' values
+        |                                       |
+next-token probabilities                next-token probabilities
+(counted from the training text)        (a hand-written rule this week,
+                                         learned from Chapter 4 on)
 ```
 
-The bigram reader's whole context was one token and one table lookup. The spotlight reader's context is every allowed position, each weighted by how well it matched.
+The bigram reader's whole context was one token and one table lookup. The spotlight reader's context is every allowed position, each weighted by how well it matched. Both readers end in the same place: a probability for every token that could come next.
 
-Students always ask whether this is part of training, or evaluation, or generation. It is the **engine all three call**. Whether a model is training, being graded on held-out text, or writing for a user, this same score, mask, softmax, blend calculation is how it reads its context. In this chapter nothing is trained at all, which is why the mechanism is easy to see.
+Students always ask whether this is part of training, or evaluation, or generation. It is the **engine all three call**. Whether a model is training, being graded on held-out text, or writing for a user, this same score, mask, softmax, blend calculation is how it reads its context. What differs is what happens to the forecast afterwards:
 
-**Worksheet:** to see if you understand the soft lookup, do [questions 3.34 and 3.35](WORKSHEET.md).
+- **Training** uncovers the next token, grades the forecast, and uses the grade to improve the machine.
+- **Evaluation** uncovers the next token and grades the forecast. It improves nothing.
+- **Generation** has no next token to uncover. It draws one from the forecast, puts it on the table, and reads again from the new position.
+
+In this chapter nothing is trained at all, which is why the mechanism is easy to see.
+
+**Worksheet:** to see if you understand the soft lookup, do [questions 3.38 and 3.39](WORKSHEET.md).
 
 ## <font color="#388bfd">In-Class Activity: The Classmate Matrix</font>
 
@@ -332,9 +428,9 @@ Feature vectors feel abstract until the vector is *you*. In this activity the cl
 
 Say that out loud before showing the matrix. It is the same reason a large attention weight is never a complete explanation of a model's decision.
 
-**Day 2 homework:** finish [worksheet](WORKSHEET.md) questions 3.22 to 3.35 on paper, do [Assignment](ASSIGNMENT.md) Part 2 (TODOs 4 to 7 and the concept questions), then do worksheet Part 2 with both day pages closed.
+**Day 2 homework:** finish [worksheet](WORKSHEET.md) questions 3.22 to 3.39 on paper, do [Assignment](ASSIGNMENT.md) Part 2 (TODOs 4 to 7 and the concept questions), then do worksheet Part 2 with both day pages closed.
 
-## <font color="#388bfd">Worksheet Answers - Part 1, Questions 3.22 to 3.35</font>
+## <font color="#388bfd">Worksheet Answers - Part 1, Questions 3.22 to 3.39</font>
 
 Check your work after you have tried each question. Part 2 of the worksheet has no answers here: it is collected.
 
@@ -359,10 +455,17 @@ Check your work after you have tried each question. Part 2 of the worksheet has 
 3. **3.32:** position 3 is to the right of position 1. The mask removed it before softmax, so it never had a small score: it had no score.
 4. **3.33:** 1, approximately, in floating point. The required test that each attention-matrix row sums to approximately one.
 
+**What the mix is for**
+
+1. **3.34:** not on the table; the cards in the vocabulary; position 3.
+2. **3.35:** Chapter 2's reader 1; Filling 1 0.333; Filling 2 0.018; Filling 3 0.384. Chapter 2's reader used the asking card and nothing else. The spotlight added the earlier cards.
+3. **3.36:** dot products `2, 1, 0`; subtract 2 to get `0, −1, −2`; raise $e$ to each to get `1.0000, 0.3679, 0.1353`; divide by 1.5032 to get `0.6652, 0.2447, 0.0900`. The rule guesses `PINEAPPLE`. The card at position 1 is `PEPPERONI`, which got 0.2447, so the rule guessed wrong.
+4. **3.37:** Chapter 2's reader gives both tables the same forecast, because it reads only the last card and that is `PINEAPPLE` both times. The spotlight reader gives different forecasts: card 0 changed, so the mix went from 0.7673 `sweet` and 0.2327 `savory` to 0.4519 `sweet` and 0.5481 `savory`, and the guess went from `PINEAPPLE` to `PEPPERONI`.
+
 **A lookup made soft**
 
-1. **3.34:** `HashMap.get` returns all of one entry or nothing, and the spotlight returns a share of every allowed card. The spotlight responds to a small change: every weight shifts a little.
-2. **3.35:** score, mask, softmax, blend. Only the score step differs between the fillings.
+1. **3.38:** `HashMap.get` returns all of one entry or nothing, and the spotlight returns a share of every allowed card. The spotlight responds to a small change: every weight shifts a little.
+2. **3.39:** score, mask, softmax, blend. Only the score step differs between the fillings.
 
 ---
 

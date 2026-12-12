@@ -46,7 +46,7 @@ The table of cards does not change while this happens. All three cards stay wher
 | position 1 | $\frac{1}{2}$ | $\frac{1}{2}$ | not allowed: 0 |
 | position 2 | $\frac{1}{3}$ | $\frac{1}{3}$ | $\frac{1}{3}$ |
 
-That table is the grid from the overview: Filling 1 of the attention matrix. The columns are the cards on the table, and they never move. Each row is one place to stand.
+That table is the grid from the overview: Filling 1 of the attention matrix. The columns are the cards on the table, and they never move. Each row is one place to stand. No column stands for a card that might come next: every number in the grid is about cards already read.
 
 ### <font color="#79c0ff">Can position 0 mix all three cards?</font>
 
@@ -54,7 +54,7 @@ No. The cards at positions 1 and 2 are on the table the whole time, but position
 
 The rule exists because of what the mix is for:
 
-- Later in the course, the mix built at each position is what the machine uses to forecast the token that comes right after that position.
+- The mix built at each position is what the machine uses to forecast the token that comes right after that position. [Day 2](Day2.md) ends by doing that once by hand.
 - For position 0, the token that comes right after it is the card at position 1.
 - If position 0's mix already contained card 1, the machine would read the answer before guessing it. That is the data leakage Chapter 2 warned about, happening inside one sequence.
 
@@ -96,7 +96,7 @@ Stage 3, on Day 2, replaces Part A only. Parts B and C are built once, here, and
 
 ### <font color="#79c0ff">Part A: Score the cards already on the table</font>
 
-**What is being scored.** Nothing here guesses the next card. The three cards are already on the table. We stand at one position and give one score to every card that position is allowed to use. A score answers a single question: *how useful is that card to the card I am standing at?*
+**What is being scored.** A score is not a guess about the next card. The three cards are already on the table. We stand at one position and give one score to every card that position is allowed to use. A score answers a single question: *how useful is that card to the card I am standing at?* The guess about the next card comes afterwards, from the finished mix.
 
 **Where we stand.** Every position gets a turn, and each turn fills one row of the grid. This page works the turn of position 2, because it has the most cards to choose from. The card standing there is called the **asking card**.
 
@@ -127,8 +127,8 @@ Applying the rule while standing at position 2:
 
 Three questions students ask about those numbers:
 
-- **Why does the asking card get a score at all?** Because it is one of the cards position 2 is allowed to mix: itself and everything to its left. Every allowed card needs a score before Part B can run.
-- **It is a `PINEAPPLE`. Why is its score not 4?** Because our rule rewards an *earlier* card with the same face. The asking card already holds its own information, so finding itself teaches it nothing. A rule that gave it 4 as well would be just as legal: the mix would then split almost evenly between the two pineapples.
+- **Why does the asking card get a score at all?** Because it is one of the cards position 2 is allowed to mix: itself and everything to its left. It is also the newest card read, the only card Chapter 2's reader ever used, so a mix that left it out would throw away the most recent evidence. Every allowed card needs a score before Part B can run.
+- **It is a `PINEAPPLE`. Why is its score not 4?** Because this rule has one job, finding an *earlier* card with the same face, and the asking card is not an earlier card. A score of 0 does not take it out of the mix: Part B still leaves it a small share. A rule that gave it 4 as well would be just as legal: the mix would then split almost evenly between the two pineapples.
 - **Why 4?** No reason. It could have been 100, or 4 for a match and −50 for a mismatch. In Stage 2 a person picks the points. What matters is the order they put the cards in: which card counts most, which counts least.
 
 A hand-written rule should make sense for the job, and this one does: it says *find my earlier appearance*. The assignment gives you a second rule, for the Order A sentence above, and asks you to write a third.
@@ -207,6 +207,8 @@ The weights say how much of each card goes into the mix at position 2:
 | position 2: `PINEAPPLE` | `SWEET` | 0.0177 |
 
 Add up the weights by what is carried: `SWEET` gets 0.9647 + 0.0177 = 0.982, and `SAVORY` gets 0.018. The mix at position 2 is 98% sweet and 2% savory. Under Stage 1 it was 67% sweet and 33% savory. The earlier pineapple was found, and the mix shows it. That is the spotlight.
+
+Read the 98% carefully. It describes the mix at position 2: almost all of it came from cards carrying `SWEET`. It is not a 98% chance that the next card is a pineapple. No guess about the next card has been made yet.
 
 The whole thing (score the cards, turn the scores into weights, mix by the weights) is called **attention**. Because the cards being scored sit in the same sequence as the asking card, it is **self-attention**.
 

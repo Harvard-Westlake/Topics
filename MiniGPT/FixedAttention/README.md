@@ -34,6 +34,23 @@ Three ground rules:
 2. **Position means order, nothing more.** Position 0 is the first card, position 1 the second, position 2 the third.
 3. **The table is not the library.** The cards on the table are only the tokens of *this* sequence. They are not the training text and not the vocabulary. This chapter has no training text at all: every number in it is written by hand.
 
+### <font color="#79c0ff">What the reading is for</font>
+
+The reason to read these three cards at all is the card that comes after them, which nobody has turned over yet:
+
+```text
+position:      0            1            2            3
+card:          PINEAPPLE    PEPPERONI    PINEAPPLE    ?
+                                         ^            ^
+                                    standing here    the card to guess
+```
+
+- **The card to guess is one position ahead of the reader.** Standing at position 2, the newest card read, the job is a guess about position 3, which is not on the table.
+- **Chapter 2's reader guessed from the current card alone.** It looked at the `PINEAPPLE` at position 2 and nothing else, so any two tables that end in `PINEAPPLE` got the same guess.
+- **This chapter lets the current card collect from the cards before it first.** What it collects, together with what it holds itself, is what the guess is made from.
+
+Almost all of this chapter is about the collecting: which earlier cards count, and for how much. [Day 2](Day2.md) ends by turning what was collected into a guess, so you can see what the collecting was for.
+
 ### <font color="#79c0ff">Why each card now carries something</font>
 
 In Chapters 1 and 2 a token was only a name: one integer in a list. The only thing the machine knew about a token was which tokens tended to follow it. This chapter asks each token for one more thing, and the reason is in the question above: to *use information* from an earlier card, that card has to hold some.
@@ -97,9 +114,9 @@ Each class period has its own page. Nothing on either page trains: you first lea
 | Day | Page | What happens | Homework |
 | --- | --- | --- | --- |
 | 1 | [Day 1: Mixing by Hand](Day1.md) | Stage 1 fills the grid with equal shares. Stage 2 fills it from scores you write by hand, and shows how scores become shares. | [Worksheet](WORKSHEET.md) questions 3.5 to 3.21, then [Assignment](ASSIGNMENT.md) Part 1 |
-| 2 | [Day 2: Mixing by Arithmetic](Day2.md) | Cards become lists of numbers. Stage 3 computes the scores from those numbers, and the whole calculation runs at one position. | [Worksheet](WORKSHEET.md) questions 3.22 to 3.35, then [Assignment](ASSIGNMENT.md) Part 2 |
+| 2 | [Day 2: Mixing by Arithmetic](Day2.md) | Cards become lists of numbers. Stage 3 computes the scores from those numbers, the whole calculation runs at one position, and the finished mix is turned into a guess about the next card. | [Worksheet](WORKSHEET.md) questions 3.22 to 3.39, then [Assignment](ASSIGNMENT.md) Part 2 |
 
-Part 2 of the [worksheet](WORKSHEET.md) (questions 3.36 to 3.48) asks every idea once more on a table of cards you have not seen. Do it with both pages closed.
+Part 2 of the [worksheet](WORKSHEET.md) (questions 3.40 to 3.54) asks every idea once more on a table of cards you have not seen. Do it with both pages closed.
 
 ## <font color="#388bfd">The Starter Code</font>
 
@@ -143,13 +160,15 @@ Each trap below caught a real learner. The page that settles each one is named b
 | --- | --- | --- |
 | "The positions are being generated as we go." | The sequence is given. Attention reads, and Chapter 2's sampler is off. | This page |
 | "All previous positions means everything in the training text." | Only the cards on the table. This chapter has no training text at all. | This page |
-| "Scoring a card means guessing the card that comes next." | Scores go to cards already on the table. Nothing in this chapter predicts. | Day 1 |
+| "Scoring a card means guessing the card that comes next." | Scores go to cards already on the table. The guess about the next card is made afterwards, from the finished mix. | Day 1 |
 | "A score of 4 means a probability of 4." | Scores are arbitrary numbers. Only after softmax do they become weights that add up to 1. | Day 1 |
 | "Softmax gave PEPPERONI weight zero." | Softmax never gives an allowed card exactly zero. Exact zeros come only from the cards to the right. | Day 1 |
 | "The query is built from the whole sentence." | The query comes from the current position alone. It is *compared against* every allowed key. | Day 1 |
 | "Just multiply the token identifiers from Chapter 1." | Identifiers are labels. Only a list of properties can be compared by arithmetic. | Day 2 |
 | "Matrices are new math I haven't learned." | A matrix here is a stack of cards, and matrix multiplication is your loop run once per row. | Day 2 |
 | "Stage 3 is built on top of Stage 1's matrix." | The three fillings never stack: each one replaces the scores of the one before. | Day 2 |
+| "The asking card should not be in its own mix." | It is the newest card read, and the only card Chapter 2's reader used. The spotlight adds the earlier cards to it. | Day 2 |
+| "The card with the largest weight is the machine's guess." | A weight says where the mix was collected from. The guess is about a card that is not on the table. | Day 2 |
 | "A large attention weight explains the model's decision." | A weight says where information was collected from, which is not the whole reason for an output. | Day 2 |
 
 ## <font color="#388bfd">Optional Extensions</font>
